@@ -538,11 +538,18 @@ $('#sheet').addEventListener('click', async e => {
 const toggle = () => { if (!st.ready) return; hush(); if (st.playing) pl.pause(); else { done(); pl.play(); } };
 $('#play').onclick = toggle; $('#screen').onclick = toggle;
 $('#undo').onclick = () => { if (base) done(); step(undo, redo, 'Undo'); }; $('#redo').onclick = () => step(redo, undo, 'Redo');
+// full screen and the place in the film are in the address, so a copied link opens the same picture
+let telling = 0;
+function address() {
+  const q = new URLSearchParams(location.search), on = document.body.classList.contains('full'); telling = 0;
+  for (const [k, v] of [['full', 1], ['t', st.t.toFixed(1)]]) on ? q.set(k, v) : q.delete(k);
+  history.replaceState(null, '', '?' + q);
+}
 $('#full').onclick = () => {
-  const on = document.body.classList.toggle('full');
+  const on = document.body.classList.toggle('full'); address();
   if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen();
 };
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); drawTL(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); address(); drawTL(); });
 function playButton() {
   const b = $('#play'), n = Math.floor(st.loaded * 100); b.disabled = !st.ready;
   b.innerHTML = st.ready ? icon(st.playing ? 'pause' : 'play') : `${n}%`; b.setAttribute('aria-label', st.ready ? st.playing ? T('Pause') : T('Play') : T('Getting ready to play, {0}%', n));
@@ -552,6 +559,7 @@ st.onstate = () => { document.body.classList.toggle('playing', st.playing); play
 let lastTick = 0;
 st.onframe = () => {
   if (!grab) $('#now').textContent = clock(st.t);
+  if (document.body.classList.contains('full')) telling ||= setTimeout(address, 500); // Safari allows 100 changes in 30 seconds
   if (st.playing) { if (view !== 'board' && view !== 'script') drawTL(); }
   else if (!sel && wide.matches && !base && clips[st.i]?.id !== sideFor && !document.activeElement?.closest?.('#side')) { clearTimeout(lastTick); lastTick = setTimeout(() => { drawSide(); sideFor = clips[st.i]?.id; }, 120); }
   follow();
@@ -574,11 +582,12 @@ addEventListener('pagehide', () => { if (P) { remember(); if (dirty.size || base
 
 /* ---------- start ---------- */
 (async () => {
-  const want = new URLSearchParams(location.search).get('v') || '';
+  const q = new URLSearchParams(location.search), want = q.get('v') || '';
   [LIB, all, P] = await Promise.all([fetch('data/library.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/samples/index.json', { cache: 'no-cache' }).then(r => r.json()), api('projects/' + encodeURIComponent(want))]);
   for (const i of LIB.items) lib.set(i.id, i);
   document.title = `${P.id} ${P.name}`; $('#name').innerHTML = `<span class="no">${P.id}</span>${esc(P.name)}`; st.base = P.settings.bgm_gain ?? .35;
   const ui = recall('ui:' + P.id) || {}, u = recall('undo'), d = recall('draft:' + P.id); pps = ui.pps || (wide.matches ? 80 : 60); st.t = ui.t || 0;
+  if (q.has('full')) { document.body.classList.add('full'); st.t = Math.max(0, +q.get('t') || 0); } // the browser's own full screen needs a tap, so this fills the window
   use(P.clips); if (u?.id === P.id && u.rev === P.rev) undo = u.undo;
   setView(wide.matches || ui.view !== 'big' ? ui.view || 'edit' : 'edit'); say(T('Saved')); if (wide.matches) drawItems();
   if (d && !same(d.clips, P.clips)) { undo.push(clips); use(d.clips); P.memo = d.memo; dirty.add('Unsent edits'); refresh(); if (d.rev === P.rev) save(); else conflict(); } else store('draft:' + P.id, null);
