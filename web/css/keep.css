@@ -47,7 +47,7 @@ body.kp { display: block; height: auto; padding: 0; }
 
 #big { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border-radius: 0; background: #000; overflow: hidden; animation: none; }
 #big[open] { display: block; } html:has(dialog[open]) { overflow: hidden; }
-#stage { position: absolute; inset: 0; display: grid; place-items: center; touch-action: pan-y; } #stage:focus { outline: 0; } #stage.clip { inset: 64px 0 170px; }
+#stage { position: absolute; inset: 0; display: grid; place-items: center; touch-action: pan-y; } #stage:focus { outline: 0; } #stage.film { inset: 64px 0 170px; }
 #stage img, #stage video { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 #shut { position: absolute; z-index: 2; top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; background: rgb(30 28 23 / .85); font-size: 1.25rem; }
 #big .nav { position: absolute; z-index: 1; top: 50%; width: 48px; height: 72px; margin-top: -36px; border-radius: 12px; background: rgb(0 0 0 / .55); font-size: 1.75rem; } #big .prev { left: 8px; } #big .next { right: 8px; }
