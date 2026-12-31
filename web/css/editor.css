@@ -148,6 +148,16 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--yellow); touc
 #board p { font-size: .8125rem; line-height: 1.4; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #board .here .thumb { box-shadow: 0 0 0 3px var(--yellow); }
 #board .over { box-shadow: -4px 0 0 var(--yellow); }
+@media (max-width: 899px) { /* a phone: one cut a row, the caption beside its picture */
+  #board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px; padding: 8px; }
+  #board > button { position: relative; display: grid; grid-template-columns: 40% 1fr; gap: 14px; padding: 8px; border-radius: 12px; contain-intrinsic-size: auto 98px; }
+  #board .thumb { position: static; }
+  #board .no { left: 13px; top: 13px; }
+  #board .long { inset: auto auto 8px calc(8px + (100% - 16px) * .4 + 14px); padding: 0; background: none; color: var(--soft); font-size: .8125rem; }
+  #board p { margin: 2px 0 24px; font-size: 1rem; }
+  #board .here { background: var(--line); } #board .here .thumb { box-shadow: none; }
+}
+@media (max-width: 899px) and (orientation: portrait) { [data-view=board]:not(.full) { & #stage { background: none; } & #screen { width: 66%; } } } /* more room for the list */
 #script { flex: 1; overflow-y: auto; padding: 8px 16px; }
 #script section { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 80px; }
 #script .go { text-align: left; font-size: .75rem; color: var(--soft); align-self: start; }
