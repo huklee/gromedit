@@ -1,5 +1,5 @@
 // Loopback server for web/ (Range support is needed for video on iPhone) and for the edits in projects/. Reached through tailscale serve.
-// It writes only uploaded photos and videos (out/uploads/), uploaded songs (out/music/), projects/<id>.json, their history, the requests to Claude (projects/asks/) and the Claude thread id, and starts only `.venv/bin/python -m gromedit.project render <id>`. A deleted video goes to the Trash of this Mac.
+// It writes only uploaded photos and videos (out/uploads/), uploaded songs (out/music/), projects/<id>.json, their history, what to keep of a trip (projects/trips/), the requests to Claude (projects/asks/) and the Claude thread id, and starts only `.venv/bin/python -m gromedit.project render <id>`. A deleted video goes to the Trash of this Mac.
 // It also passes requests on to that Claude thread through the bridge's local relay, which refuses browsers.
 // config.mjs has the places, api.mjs the addresses; one file for each thing they do.
 import http from 'node:http';
@@ -35,7 +35,7 @@ http.createServer({ requestTimeout: 0 }, async (req, res) => { // a long video f
     const target = name.startsWith('/data/samples/') ? path.join(OUT, name.slice(14)) : path.join(WEB, name.endsWith('/') ? name + 'index.html' : name);
     if (!(target.startsWith(WEB + path.sep) || target.startsWith(OUT + path.sep)) || !TYPE[path.extname(target)]) return end(404);
     const { size } = await fs.stat(target);
-    const head = { 'Content-Type': TYPE[path.extname(target)], 'Accept-Ranges': 'bytes', 'Cache-Control': name.startsWith('/data/media/') ? 'max-age=31536000, immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff' };
+    const head = { 'Content-Type': TYPE[path.extname(target)], 'Accept-Ranges': 'bytes', 'Cache-Control': /^\/data\/(media|keep)\/[^/]+\.(jpg|mp4)$/.test(name) ? 'max-age=31536000, immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff' };
     const film = name === '/editor.html' && /[?&]v=(\d{1,4})(&|$)/.exec(req.url)?.[1], made = film && await preview(film, `${req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${host}`).catch(() => null); // without it the page says itself what is wrong
     const zip = /^(text|application\/json)/.test(head['Content-Type']) && /gzip/.test(req.headers['accept-encoding'] || '');
     if (zip || made) {

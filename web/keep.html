@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#14130f">
+<meta name="robots" content="noindex">
+<title>gromedit</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/keep.css">
+<script src="js/ko.js"></script>
+<script src="js/i18n.js"></script>
+</head>
+<body class="kp">
+<header id="head">
+  <div class="line">
+    <a class="back" href="./" aria-label="Back to my films">‹</a><h1 id="title">Sort the trip photos</h1>
+    <button type="button" id="queue" class="tap" aria-label="AI queue"></button>
+  </div>
+  <div id="days" role="group" aria-label="Day"></div>
+  <div class="line tools" id="tools" hidden>
+    <div class="seg" id="views" role="group" aria-label="View"><button type="button" data-view="moments">Moments</button><button type="button" data-view="wall">At a glance</button></div>
+    <div class="seg" id="only" role="group" aria-label="Photos shown"><button type="button" data-only="all">All</button><button type="button" data-only="keep">Only what stays</button></div>
+    <button type="button" id="undo" class="text">Back to the suggestion</button>
+  </div>
+  <p id="sum" role="status"></p>
+  <p id="load" hidden></p>
+</header>
+<main id="main"></main>
+<dialog id="big" aria-label="Large view"></dialog>
+<dialog id="warn" aria-labelledby="h-warn">
+  <h2 id="h-warn">The film is not finished yet</h2>
+  <p>Without the original photos and videos a film cannot be made again in full quality. Export these films first, then sort the photos.</p>
+  <ul id="films"></ul>
+  <div class="acts"><a href="./">Back to my films</a><button type="button" id="anyway">Look anyway</button></div>
+</dialog>
+<p id="say" role="status"></p>
+<script>translatePage()</script>
+<script src="js/prompt.js"></script>
+<script src="js/relay.js"></script>
+<script type="module" src="js/keep.js"></script>
+</body>
+</html>

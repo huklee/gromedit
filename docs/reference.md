@@ -35,6 +35,7 @@ The cut format is described at the top of `gromedit/render.py`.
 | `projects/history/` | Earlier versions of each edit |
 | `projects/asks/` | Requests to Claude and their summaries |
 | `projects/trips/<year>.json` | Trips found in Google Photos |
+| `projects/trips/keep/<trip>.json` | Photos to keep: Claude's suggestion and your changes |
 | `web/data/library.json` | Source files with their notes and transcripts |
 | `web/data/<trip>/notes.json` | Clip notes and ratings |
 | `web/data/media/` | 540p previews, film strips, and the music, sounds and fonts for the editor |
@@ -42,6 +43,7 @@ The cut format is described at the top of `gromedit/render.py`.
 | `out/pieces/` | 360p preview pieces for phones, up to 1 GB |
 | `out/uploads/<trip>/` | Files uploaded on the create page. HEIC becomes JPG and the rest are kept as they are. Never deleted automatically. |
 | `out/music/` | The music list. Songs uploaded on the Music page are levelled like the others and kept in `cc/`, with their titles in `mine.json`. |
+| `web/data/keep/` | Small copies of the photos of a trip, for sorting them |
 | `out/trips/` | Files downloaded from Google Photos |
 
 All of these are personal, so Git ignores them. `samples.py`, which holds the first cuts of earlier films, is ignored too because it contains real conversations. `tools/dry.py` and `tools/music.py` need it. Back up `samples.py` and `projects/` separately.
@@ -54,6 +56,7 @@ To rebuild a film defined in `samples.py`, run `.venv/bin/python -m gromedit.mus
 |---|---|
 | `web/index.html`, `web/js/app.js` | Film list, create page and storage |
 | `web/js/find.js` | Trip finder |
+| `web/keep.html`, `web/js/keep.js` | Sorting the photos of a trip |
 | `web/editor.html`, `web/js/editor.js` | Editor |
 | `web/js/dom.js`, `web/js/icons.js` | Small helpers and icons of the editor |
 | `web/js/ops.js` | Editing operations |
@@ -94,6 +97,18 @@ Choose a year to have Claude look for trips in that year of Google Photos. It ne
 Photo counts per year come from the list of capture times that gphotos-sidecar keeps on this Mac. Set `TRIP_LIBRARY` to use another file. Google Photos opens photos that only your partner shared under the partner's address. To make those links work, save the id after `partner/` in `projects/google-partner.txt`.
 
 Making a film from a found trip asks Claude to download that period to `out/trips/` first.
+
+## Sorting the photos of a trip
+
+After a film is finished, open its ⋯ menu and choose **Sort the trip photos**. The page shows every photo and video of that trip in Google Photos, day by day, and what stays and what goes. **Nothing is deleted**: the page only saves your choice.
+
+- **Moments** puts photos taken less than 90 seconds apart side by side. **At a glance** fits a whole day on one screen. **Only what stays** gathers the photos to keep. Tap a photo to see it over the whole screen.
+- Claude suggests up to 10 photos and 3 videos a day. You can keep as many as you like. A day without a suggestion counts nothing as going.
+- If a film of the trip is not exported, or has changes that are not in the finished film, the page warns you first.
+- The first time you open a trip, its previews are made from the files already on this computer, and they fill in as they are ready. Claude gets the ones that are not here when you ask for a suggestion.
+- The trip must be in the trip finder, because the list of its photos comes from there. Photos that only your partner has are not included.
+
+The steps Claude follows are in [`profile/keep-photos.md`](../profile/keep-photos.md). They use `gromedit/keep.py`.
 
 ## YouTube upload
 

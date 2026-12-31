@@ -186,6 +186,14 @@ const scanPrompt = (year, key) => [
   T('- Do not make a film. Only save the list of candidates with .venv/bin/python -m gromedit.trips save {0}.', year),
   T('- When everything is done, always finish by running .venv/bin/python -m gromedit.project done scan {0} "<how many you found and which stand out, in one or two English sentences>". Run it also when you could not because the sign-in had expired, and write that.', key)].join('\n');
 
+// Choosing what stays of the photos of a trip
+const keepPrompt = (trip, key) => [
+  T('Suggest which Google Photos of the trip that began on {0} should stay.', trip), '',
+  T('- Work in {0}. First read profile/keep-photos.md and follow it.', HOME),
+  T('- Only look at Google Photos. Do not delete, share, edit or download originals.'),
+  T('- Do not delete anything, also not later. Only save the suggestion with .venv/bin/python -m gromedit.keep save {0}.', trip),
+  T('- When everything is done, always finish by running .venv/bin/python -m gromedit.project done free {0} "<how many of how many stay, and the days you could not do, in one or two English sentences>". Run it also when you could not because the sign-in had expired, and write that.', key)].join('\n');
+
 // Typed in the queue. v: the video that is open
 const freePrompt = (text, v, key) => [text, '', '---', T('(sent from the AI queue of gromedit)'),
   T('- Work in {0}. When you change or make a film, follow CLAUDE.md and profile/vlog.md.', HOME),

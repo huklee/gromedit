@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { PROJECTS } from './config.mjs';
 import { remove, save } from './films.mjs';
+import { choose, look } from './keep.mjs';
 import { exported, file, past, versions } from './projects.mjs';
 import { relay, setThread, thread } from './relay.mjs';
 import { current, render, stop } from './render.mjs';
@@ -26,6 +27,7 @@ export async function api(req, url) {
   if (kind === 'uploads') { if (req.method === 'POST') return folder(await bodyOf(req)); if (req.method === 'PUT') return upload(req, id, what); }
   if (kind === 'music' && req.method === 'PUT') return song(req, id);
   if (kind === 'trips') { if (req.method === 'POST') await takeOut(await bodyOf(req)); return trips(); }
+  if (kind === 'keep' && id) return req.method === 'PUT' ? choose(id, await bodyOf(req)) : look(id);
   if (kind === 'settings') return req.method === 'PUT' ? setThread((await bodyOf(req))?.thread) : { thread: await thread() };
   if (kind === 'relay' && req.method === 'POST') { const b = await bodyOf(req); return relay(b?.text, b?.ask); }
   if (kind === 'queue' && id === 'done') return finished();
