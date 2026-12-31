@@ -7,3 +7,5 @@ __pycache__/
 projects/
 # cut lists with what was really said on the trips
 samples.py
+# the family's own editing rules and film list
+profile/vlog.md

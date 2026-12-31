@@ -135,7 +135,7 @@ curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/res
 ## 문서
 
 - [자세한 설명](docs/reference.md): 명령, 자료 파일, 대기열, 영상 지우기와 되살리기 (영어)
-- [편집 기준](profile/vlog.md): 모든 영상이 따르는 규칙
+- `profile/vlog.md`: 나만의 편집 기준. 직접 만들어 두면 Claude가 모든 요청에서 이 기준을 따라요. Git에는 올라가지 않아요
 - [유튜브에 올리기](profile/youtube.md), [여행 찾기](profile/find-trips.md): Claude가 따르는 순서
 
 ## 개발
