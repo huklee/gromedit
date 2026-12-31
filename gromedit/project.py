@@ -123,6 +123,7 @@ def finish(id):
     finally:
         new.unlink(missing_ok=True)
     if OUT == ROOT / "web/data/samples":
+        WORK.mkdir(parents=True, exist_ok=True)  # not there yet in a new installation
         write(WORK / f"{id}.json", {**cut, "output": str(final)})  # what tools/ compares the finished file with
     write(OUT / f"{id}.done.json", {"rev": p["rev"]})  # beside the video, so an export never fights with an edit being saved
     index()

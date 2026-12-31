@@ -19,6 +19,10 @@
 
 gromedit은 여행 폴더를 자막과 음악이 있는 vlog로 만들어요. [Claude Code](https://claude.com/claude-code)가 장면을 골라 첫 편집을 하고, 폰에서도 되는 웹 편집기에서 고쳐요. 둘 다 같은 편집 파일을 쓰기 때문에 번갈아 가며 고칠 수 있어요.
 
+<p align="center">
+  <img src="docs/screenshots/editor.webp" width="100%" alt="컴퓨터의 편집 화면: 소스, 미리보기, 컷 설정, 타임라인">
+</p>
+
 > [!NOTE]
 > Mac 한 대에서 돌리는 개인 프로젝트예요.
 
@@ -33,6 +37,16 @@ gromedit은 여행 폴더를 자막과 음악이 있는 vlog로 만들어요. [C
 - **여행 찾기**: 시킬 때만 Claude가 구글 포토에서 한 해의 여행을 찾아요.
 - **영어와 한국어**: 처음에는 영어로 나오고, 설정에서 바꿀 수 있어요. Claude에게 보내는 요청도 같은 언어로 써요.
 - **유튜브에 올리기**: Claude가 로그인된 브라우저로 완성 영상을 올리고 링크를 저장해요.
+
+## 화면
+
+**여행과 스타일을 고르면 Claude가 첫 편집을 해요**
+
+<img src="docs/screenshots/create.webp" width="100%" alt="여행, 스타일, 요청 칸이 있는 만들기 화면">
+
+**폰에서 고치거나 Claude에게 부탁해요**
+
+<img src="docs/screenshots/phone.webp" width="100%" alt="폰 화면 세 개: 영상 목록, 편집기, Claude에게 부탁하기">
 
 ## 시작하기
 
@@ -149,6 +163,7 @@ npm test
 ## 출처
 
 - 음악: Kevin MacLeod ([incompetech.com](https://incompetech.com)), 공유마당, Internet Archive의 음악가들. 출처는 `gromedit/bgm.py`에 있어요. **영상을 공개할 때는 쓴 곡마다 출처를 적으세요.**
+- 스크린샷은 예시로 만든 여행이고, 사진은 [Lorem Picsum](https://picsum.photos)에서 받은 [Unsplash](https://unsplash.com) 사진이에요
 - 지도 자료 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 기여자, ODbL
 - [FFmpeg](https://ffmpeg.org), [whisper.cpp](https://github.com/ggerganov/whisper.cpp), [Silero VAD](https://github.com/snakers4/silero-vad), 주아체와 검은고딕 글꼴
 
