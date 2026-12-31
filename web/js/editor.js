@@ -242,7 +242,7 @@ tl.addEventListener('click', e => {
 
 function seek(t) { pl.pause(); pl.show(t); drawTL(); }
 function pick(s, stay) { // select; the playhead goes there, so what is edited is what is seen
-  done(); sel = s; panel = s?.type === 'text' ? 'words' : s?.type === 'sound' ? 'sounds' : s?.type === 'bgm' ? 'tracks' : null;
+  done(); sel = s; panel = s?.type === 'text' ? 'words' : s?.type === 'sound' ? 'sounds' : s?.type === 'bgm' ? wide.matches ? 'tracks' : 'tune' : null;
   if (s && !stay) {
     const i = idx(s.id), x = s.type === 'text' && O.texts(clips[i]).find(x => x.kind === s.kind && x.k === s.k), a = st.S[i] + (x ? x.a : 0), b = x ? st.S[i] + x.b : st.S[i + 1];
     if (s.type !== 'bgm' && (st.t < a || st.t >= b)) seek(a + .001);
@@ -260,6 +260,14 @@ const SET = { // slider -> (clips before the drag, cut, value)
   zoom: [(l, i, v) => O.set(l, i, { zoom: v }), T('Zoom'), X], focus: [(l, i, v) => O.set(l, i, { focus: v }), T('Zoom position'), PC], zoom_y: [(l, i, v) => O.set(l, i, { zoom_y: v }), T('Zoom position'), PC], gamma: [(l, i, v) => O.set(l, i, { gamma: v === 1 ? undefined : v }), T('Brightness'), X],
   tune: [(l, i, v) => { const p = O.music(l).find(p => p.i === i); return O.scaleMusic(l, p.i, p.end, v, st.base); }, T('Music volume'), PC],
 };
+const SONGS = { '': T('All'), mine: T('My music'), upbeat: T('Upbeat'), cafe: T('Cafe, jazz'), calm: T('Calm'), fun: T('Playful'), song: T('With vocals'), korean: T('Korean style'), folk: T('Folk'), grand: T('Grand') }; // the groups of gromedit/bgm.py
+const songs = { q: '', kind: '', said: '', busy: false }, group = m => m.mine ? 'mine' : m.kind;
+function drawTracks() { // only the list, so the search keeps its keyboard
+  const box = $('#side .tracks'); if (!box) return;
+  const i = target(), now = st.plan.find(p => i >= p.i && i < p.end)?.key, q = songs.q.trim().toLowerCase();
+  box.innerHTML = LIB.music.filter(m => (!songs.kind || group(m) === songs.kind) && (!q || `${m.name} ${SONGS[group(m)] || ''}`.toLowerCase().includes(q))).map(m => `<div><button type="button" class="ib" data-hear="${m.key}" aria-label="${esc(T('Listen to {0}', m.name))}">${icon(hearing?.key === m.key ? 'pause' : 'play')}</button><span>${esc(m.name)}</span><button type="button" class="use" data-tune="${m.key}" aria-pressed="${now === m.key}">${sel?.type === 'bgm' ? T('Use this') : T('From here')}</button></div>`).join('') || `<p class="none">${T('No matching music.')}</p>`;
+  $$('[data-songs]').forEach(b => { if (b.dataset.songs !== 'up') b.setAttribute('aria-pressed', b.dataset.songs === songs.kind); });
+}
 const PANEL = {
   speed: c => (still(c) ? range('long', T('Length'), .3, 10, .1, O.len(c), SEC) : range('speed', T('Speed'), .25, 4, .05, c.speed || 1, X)),
   volume: c => (still(c) ? '' : range('gain', T('Clip sound'), 0, 2, .05, c.gain ?? 1, PC)) + range('music', T('Music'), 0, 1.2, .01, c.music ?? st.base, PC),
@@ -276,9 +284,11 @@ const PANEL = {
       + (x.kind === 'subs' ? `<div class="pick" role="group" aria-label="${T('Color')}">${HUES.map((h, n) => `<button type="button" class="hue" style="--c:${h === 'white' ? '#fff' : '#' + h.slice(2)}" data-hue="${h}" aria-label="${[T('White'), T('Sky blue'), T('Pink'), T('Yellow'), T('Light green')][n]}" aria-pressed="${(x.color || 'white').toLowerCase() === h.toLowerCase()}"></button>`).join('')}</div>` : '');
   },
   sounds: c => `<div class="pick">${LIB.sfx.map(n => `<button type="button" data-sound="${n}" aria-pressed="${sel?.type === 'sound' && c.sfx?.[sel.k]?.[1] === n}">${SOUND[n] || n}</button>`).join('')}</div>`,
-  tracks: (c, i) => { const p = st.plan.find(p => i >= p.i && i < p.end); return (sel?.type === 'bgm' ? range('tune', T('Volume'), 0, 2, .05, 1, PC) : '') + `<div class="tracks">${LIB.music.map(m => `<div><button type="button" class="ib" data-hear="${m.key}" aria-label="${esc(T('Listen to {0}', m.name))}">${icon('play')}</button><span>${esc(m.name)}</span><button type="button" class="use" data-tune="${m.key}" aria-pressed="${p?.key === m.key}">${sel?.type === 'bgm' ? T('Use this') : T('From here')}</button></div>`).join('')}</div>`; },
+  tune: () => sel?.type === 'bgm' ? range('tune', T('Volume'), 0, 2, .05, 1, PC) : '',
+  tracks: () => `<div class="songbar"><div><input id="song" type="search" placeholder="${T('Search music')}" aria-label="${T('Search music')}" value="${esc(songs.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="use" data-songs="up" ${songs.busy ? 'disabled' : ''}>${T('Upload')}</button></div>
+    <div class="kinds" role="group" aria-label="${T('Kind of music')}">${Object.entries(SONGS).filter(([k]) => !k || LIB.music.some(m => group(m) === k)).map(([k, n]) => `<button type="button" class="use" data-songs="${k}">${n}</button>`).join('')}</div><p class="hint" id="songsaid" role="status">${esc(songs.said)}</p></div><div class="tracks"></div>`,
 };
-const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music') };
+const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music'), tune: T('Music volume') };
 function tools() {
   const t = sel?.type, c = clips[target()], b = (act, ic, name, cls = '') => `<button type="button" class="${cls}" data-act="${act}" ${PANEL[act] ? `aria-pressed="${panel === act}"` : ''}>${icon(ic)}${name}</button>`;
   if (!c) return '';
@@ -292,11 +302,12 @@ function side() {
   if (!c) return '';
   if (!wide.matches) return panel && PANEL[panel] ? `<header><h2>${NAME[panel]}</h2><button type="button" class="ib" data-act="shut" aria-label="${T('Close')}">${icon('x')}</button></header>${PANEL[panel](c, i)}` : '';
   const it = item(c), head = `<section><h3>${T('Cut {0}', i + 1)} · ${T('{0}s', O.len(c).toFixed(1))}</h3><p class="hint">${esc(it.card ? T('Day card') : it.note || it.name)}${still(c) ? '' : ` · ${T('original {0} to {1}', clock(c.in), clock(c.out))}`}</p></section>`;
+  if (sel?.type === 'bgm') return head + sec('tune') + sec('tracks');
   if (sel && sel.type !== 'cut') return head + sec(panel || 'words');
   if (panel === 'tracks' || panel === 'sounds') return head + sec(panel);
   return head + `<section>${['speed', 'volume', 'zoom', 'light'].map(k => PANEL[k](c, i)).join('')}</section>` + sec('label') + sec('flags');
 }
-const drawSide = () => { $('#side').innerHTML = side(); $('#tools').innerHTML = tools(); drawAI(); };
+const drawSide = () => { const x = $('.kinds')?.scrollLeft; $('#side').innerHTML = side(); drawTracks(); if (x) $('.kinds')?.scrollTo(x, 0); $('#tools').innerHTML = tools(); drawAI(); };
 function buttons() { $('#undo').disabled = !undo.length && !base; $('#redo').disabled = !redo.length; exportButton(); }
 function exportButton() { const b = $('#export'), run = job?.state === 'run' && job.id === P?.id; b.textContent = run ? `${job.total ? Math.round(job.done / job.total * 100) : 0}%` : T('Export'); }
 let sideFor = '';
@@ -327,7 +338,7 @@ function removeSel() {
 }
 function act(a) {
   if (a === 'none') return pick(null);
-  if (a === 'shut') { done(); panel = null; hush(); return refresh(); }
+  if (a === 'shut') { done(); panel = null; hush(); if (!songs.busy) songs.said = ''; return refresh(); }
   if (a === 'split') return split();
   if (a === 'drop') return removeSel();
   if (a === 'copy') { const i = target(); return commit('Duplicate', l => O.duplicate(l, i), () => { sel = { type: 'cut', id: clips[i + 1].id }; pl.show(st.S[i + 1]); }); }
@@ -352,6 +363,7 @@ document.addEventListener('input', e => {
   else if (el.id === 'tint') draft('Title background', O.set(from, i, { title_color: '0x' + el.value.slice(1) }));
   else if (d.run) draft('Labels', O.setRun(from, i, d.run, el.value));
   else if (el.id === 'find') drawItems();
+  else if (el.id === 'song') { songs.q = el.value; songs.kind = ''; drawTracks(); }
   else if (el.id === 'memo') store('ask:' + P.id, JSON.stringify(el.value)); // not an edit: writing a request must not clash with what Claude changes
 });
 document.addEventListener('change', e => {
@@ -377,7 +389,21 @@ $('#side').addEventListener('click', e => {
     if (sel?.type === 'sound') commit('Sounds', l => O.setSound(l, i, sel.k, l[i].sfx[sel.k][0], d.sound)); else { const n = st.i, a = st.t - st.S[n]; commit('Sounds', l => O.setSound(l, n, undefined, a, d.sound)); }
   }
   if (d.hear) { const on = hearing?.key === d.hear; hush(); pl.pause(); $$('[data-hear]').forEach(x => { x.innerHTML = icon('play'); }); if (!on) { hearing = new Audio(url(`data/media/music/${d.hear}.m4a`)); hearing.key = d.hear; hearing.play().catch(() => {}); b.innerHTML = icon('pause'); } }
-  if (d.tune) { hush(); const n = sel?.type === 'bgm' ? i : st.i; commit('Music', l => O.set(l, n, { bgm: d.tune }), () => { sel = { type: 'bgm', id: clips[n].id }; panel = 'tracks'; }); }
+  if (d.tune) { hush(); const n = sel?.type === 'bgm' ? i : st.i; commit('Music', l => O.set(l, n, { bgm: d.tune }), () => { sel = { type: 'bgm', id: clips[n].id }; panel = wide.matches ? 'tracks' : 'tune'; }); }
+  if (d.songs === 'up') return $('#songfiles').click();
+  if (d.songs !== undefined) { songs.kind = d.songs; songs.q = $('#song').value = ''; drawTracks(); $('#side').scrollTop = 0; }
+});
+$('#songfiles').addEventListener('change', async e => {
+  const files = [...e.target.files], bad = []; e.target.value = ''; if (!files.length) return;
+  const tell = (said, busy) => { Object.assign(songs, { said, busy }); if ($('#songsaid')) { $('#songsaid').textContent = said; $('[data-songs=up]').disabled = busy; } };
+  for (const [n, f] of files.entries()) {
+    tell(`${T('Uploading {0}/{1}', n + 1, files.length)} ${f.name}`, true);
+    try { const r = await fetch(`api/music/${encodeURIComponent(f.name.replaceAll('/', ' '))}`, { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: f }); if (!r.ok) throw new Error((await r.json()).error); }
+    catch (err) { bad.push(`${f.name} (${err.message})`); }
+  }
+  if (bad.length < files.length) { LIB.music = (await fetch('data/library.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => LIB)).music; Object.assign(songs, { q: '', kind: 'mine' }); }
+  tell([files.length > bad.length && T('{0} song{s} added.', files.length - bad.length), bad.length && T('Not added: {0}', bad.join(', '))].filter(Boolean).join(' '), false);
+  if (panel === 'tracks') { drawSide(); $('.kinds').scrollLeft = 0; }
 });
 
 /* ---------- sources ---------- */

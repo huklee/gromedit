@@ -2,7 +2,7 @@
 
 제목, 설명, 음악 표기 기준은 `vlog.md`의 "유튜브에 올릴 때"를 따른다. 공개 범위는 요청에 적힌 대로 하고, 없으면 비공개. 로그인된 브라우저(Aside)로 유튜브 스튜디오에서 올린다. 채널 번호는 `projects/youtube-channel.txt`에 있다(아래 `<채널>`).
 
-1. **준비**: `projects/<번호>.json`의 `rev`와 `web/data/samples/<번호>.done.json`의 `rev`가 다르면 먼저 `.venv/bin/python -m gromedit.project render <번호>`. 쓴 음악은 `web/data/samples/index.json`의 `music`, 저작자는 `gromedit/bgm.py`에서 찾는다. 공유마당 곡은 이용 조건(CC BY, 기증저작물)도 확인해 적는다. 지도가 나오면 "지도: © OpenStreetMap contributors".
+1. **준비**: `projects/<번호>.json`의 `rev`와 `web/data/samples/<번호>.done.json`의 `rev`가 다르면 먼저 `.venv/bin/python -m gromedit.project render <번호>`. 쓴 음악은 `web/data/samples/index.json`의 `music`, 저작자는 `gromedit/bgm.py`에서 찾는다. 사용자가 직접 올린 곡(`web/data/library.json`의 `music`에서 `mine`)은 저작자와 이용 조건을 지어내지 말고, 모르면 완료 요약에 적어 알린다. 공유마당 곡은 이용 조건(CC BY, 기증저작물)도 확인해 적는다. 지도가 나오면 "지도: © OpenStreetMap contributors".
 2. **중복 확인**: `https://studio.youtube.com/channel/<채널>/videos/upload` 목록의 맨 위에 방금 올린 같은 제목이 있으면 다시 올리지 않는다. 그 링크를 등록하고 끝낸다.
 3. **세션**: `nohup .venv/bin/python -m gromedit.ytup open > /tmp/ytup.log 2>&1 &`, 5초 뒤 `echo 'console.log(pwd)' | .venv/bin/python -m gromedit.ytup run pwd`. 나온 폴더에 `artifacts/`를 만들고 `<번호>.mp4`와 썸네일(제목이 보이는 1.5초 화면, 1280x720 JPG)을 복사한다(`cp -c`). 브라우저는 이 폴더의 파일만 올릴 수 있다.
 4. **올리기** (`.venv/bin/python -m gromedit.ytup run <이름> < 파일.js`로 하나씩, 페이지는 이어진다)

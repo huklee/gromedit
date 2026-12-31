@@ -131,13 +131,13 @@ def finish(id):
 
 def index():
     from . import bgm, render
-    rows = []
+    rows, names = [], bgm.tracks()
     for f in sorted(PROJECTS.glob("*.json")):
         p = json.loads(f.read_text()); v = OUT / f"{p['id']}.mp4"
         t, music = 0, {}
         for c in p["clips"]:
             if c.get("bgm"):
-                music.setdefault(bgm.TRACKS[c["bgm"]], round(t))
+                music.setdefault(names[c["bgm"]], round(t))
             t += render.length(p["settings"], c)
         rows.append({**{k: p[k] for k in ("id", "name", "trip", "point", "part", "set") if k in p}, "seconds": round(t, 1), "cuts": len(p["clips"]), "music": [[a, n] for n, a in music.items()],
                      "version": int(v.stat().st_mtime) if v.exists() else 0})

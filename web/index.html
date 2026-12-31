@@ -27,6 +27,7 @@
     <label><input type="radio" name="mode" value="list" checked><span>My films</span></label>
     <label><input type="radio" name="mode" value="new"><span>Create</span></label>
     <label><input type="radio" name="mode" value="find"><span>Find trips</span></label>
+    <label><input type="radio" name="mode" value="music"><span>Music</span></label>
     <label><input type="radio" name="mode" value="size"><span>Storage</span></label>
   </div>
   <button type="button" id="queue" class="tap" aria-label="AI queue"></button>
@@ -40,7 +41,7 @@
 
 <main id="new" hidden>
   <section aria-labelledby="h-trip"><h2 id="h-trip">Which trip?</h2>
-    <button type="button" id="up"><svg aria-hidden="true"><use href="#i-send"/></svg>Upload photos and videos</button>
+    <button type="button" id="up" class="up"><svg aria-hidden="true"><use href="#i-send"/></svg>Upload photos and videos</button>
     <input type="file" id="files" accept="image/*,video/*,.heic,.heif,.mts,.mkv" multiple hidden>
     <div id="trips" class="row" role="radiogroup" aria-labelledby="h-trip"></div>
     <div id="newbox" hidden>
@@ -72,6 +73,17 @@
     <ul id="years"></ul>
   </section>
   <section aria-labelledby="h-found"><h2 id="h-found">Trips found</h2><div id="found"></div></section>
+</main>
+
+<main id="music" hidden>
+  <section aria-labelledby="h-music"><h2 id="h-music">My music</h2>
+    <p class="hint">Songs you upload join the music list of the editor, and Claude can choose them too.</p>
+    <button type="button" id="songup" class="up"><svg aria-hidden="true"><use href="#i-send"/></svg>Upload music</button>
+    <input type="file" id="songfiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.flac,.ogg,.opus,.wma" multiple hidden>
+    <p class="hint" id="songmsg" role="status"></p>
+    <ul class="songs" id="songs"></ul>
+    <p class="hint">Before you publish a film, check that you may use the song. YouTube can block or mute films with songs from an album.</p>
+  </section>
 </main>
 
 <main id="size" hidden>

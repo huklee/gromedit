@@ -34,3 +34,11 @@ test('upload: names, folders, refusals', async t => {
   assert.equal((await make({ dir: '2026 부산', name: '부산 여행' }))[1].dir, '부산 여행'); assert.equal(files('부산 여행').length, 2);
   assert.equal((await make({ dir: '../up', name: 'x' }))[0], 404);
 });
+test('songs: refusals leave nothing behind', async t => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'song-')), port = 23000 + process.pid % 18000, base = `http://127.0.0.1:${port}`;
+  const app = spawn(process.execPath, [path.join(import.meta.dirname, '../server/index.mjs')], { env: { ...process.env, PORT: port, TRIP_PROJECTS: dir, TRIP_MUSIC: path.join(dir, 'music') } });
+  t.after(() => { app.kill(); rmSync(dir, { recursive: true }); }); await once(app.stdout, 'data');
+  const put = async (name, origin = base) => (await fetch(`${base}/api/music/${encodeURIComponent(name)}`, { method: 'PUT', headers: { origin, 'content-type': 'application/octet-stream' }, body: 'not a song' })).status;
+  assert.equal(await put('a.jpg'), 415); assert.equal(await put('a.mp3', 'https://evil.example'), 403); assert.equal(await put('../a.mp3'), 415); assert.equal(await put('b.mp3'), 415); // the last one is only called a song
+  assert.deepEqual(readdirSync(path.join(dir, 'music')), []);
+});

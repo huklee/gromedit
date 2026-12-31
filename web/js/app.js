@@ -175,8 +175,8 @@ function drawUp() {
       + (left.length ? `<p class="bad">${esc(T('{0} not uploaded: {1}', left.length, left.why))} <button type="button" class="text" data-up="again">${T('Try again')}</button></p>` : '')
       + (skipped.length ? `<p class="bad">${esc(T('Left out because the files cannot be used: {0}', skipped.join(', ')))}</p>` : '');
 }
-const putFile = (f, on) => new Promise((ok, no) => { // fetch cannot tell how much has been sent
-  const x = new XMLHttpRequest(); x.open('PUT', `api/uploads/${encodeURIComponent(up.dir)}/${encodeURIComponent(f.name.replaceAll('/', ' '))}`);
+const putFile = (to, f, on) => new Promise((ok, no) => { // fetch cannot tell how much has been sent
+  const x = new XMLHttpRequest(); x.open('PUT', `api/${to}/${encodeURIComponent(f.name.replaceAll('/', ' '))}`);
   x.setRequestHeader('Content-Type', 'application/octet-stream'); x.setRequestHeader('X-Modified', f.lastModified);
   x.upload.onprogress = e => on(e.loaded);
   x.onload = () => { if (x.status === 200) return ok(); let why; try { why = JSON.parse(x.responseText).error; } catch { /* not from our server */ } no(Object.assign(new Error(why || T('Server error {0}', x.status)), { status: x.status })); };
@@ -193,7 +193,7 @@ async function sendFiles(files) {
     if (!up) place(await post({ name: $('#upname').value }));
     for (const [n, f] of files.entries()) {
       Object.assign(sending, { at: n + 1, name: f.name }); drawUp();
-      try { await putFile(f, b => { sending.done = (sent + b) / all; const p = $('#uplist progress'); if (p) p.value = sending.done; }); up.n++; keepUp(); }
+      try { await putFile(`uploads/${encodeURIComponent(up.dir)}`, f, b => { sending.done = (sent + b) / all; const p = $('#uplist progress'); if (p) p.value = sending.done; }); up.n++; keepUp(); }
       catch (e) { if (e.status === 415) skipped.push(f.name); else { left = files.slice(n); left.why = e.message; break; } }
       sent += f.size; sending.done = sent / all;
     }
@@ -204,7 +204,24 @@ $('#up').addEventListener('click', () => $('#files').click());
 $('#files').addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; sendFiles(l); });
 $('#uplist').addEventListener('click', e => { const a = e.target.dataset.up; if (a === 'again') sendFiles(left); if (a === 'forget') forget(); });
 $('#upname').addEventListener('change', async e => { if (up && !sending) try { place(await post({ dir: up.dir, name: e.target.value })); drawAsk(); } catch (err) { $('#status').textContent = err.message; } });
-addEventListener('beforeunload', e => { if (sending) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (sending || $('#songup').disabled) e.preventDefault(); });
+
+/* ---------- songs of my own ---------- */
+async function drawSongs() {
+  const l = (await json('data/library.json')).music.filter(m => m.mine);
+  $('#songs').innerHTML = l.map(m => `<li><b>${esc(m.name)}</b><audio controls preload="none" src="data/media/music/${m.key}.m4a" aria-label="${esc(T('Listen to {0}', m.name))}"></audio></li>`).join('');
+}
+$('#songup').addEventListener('click', () => $('#songfiles').click());
+$('#songfiles').addEventListener('change', async e => {
+  const files = [...e.target.files], bad = [], say = s => { $('#songmsg').textContent = s; }; e.target.value = ''; if (!files.length) return;
+  $('#songup').disabled = true;
+  for (const [n, f] of files.entries()) {
+    say(`${T('Uploading {0}/{1}', n + 1, files.length)} ${f.name}`);
+    try { await putFile('music', f, b => { if (b >= f.size) say(T('Evening out the volume of {0}', f.name)); }); await drawSongs(); } catch (err) { bad.push(`${f.name} (${err.message})`); }
+  }
+  $('#songup').disabled = false;
+  say([files.length > bad.length && T('{0} song{s} added.', files.length - bad.length), bad.length && T('Not added: {0}', bad.join(', '))].filter(Boolean).join(' '));
+});
 
 /* ---------- storage ---------- */
 const gb = b => b >= 1e9 ? (b / 1e9).toFixed(1) + 'GB' : Math.round(b / 1e6) + 'MB';
@@ -274,11 +291,12 @@ $('#save').addEventListener('click', () => {
 function setMode(m) {
   if (picking) pickMode(false);
   mode = m; document.body.dataset.mode = m;
-  $('#shelf').hidden = m !== 'list'; $('#new').hidden = m !== 'new'; $('#size').hidden = m !== 'size'; $('#find').hidden = m !== 'find'; $('#ask').hidden = m !== 'new';
+  $('#shelf').hidden = m !== 'list'; $('#new').hidden = m !== 'new'; $('#size').hidden = m !== 'size'; $('#find').hidden = m !== 'find'; $('#music').hidden = m !== 'music'; $('#ask').hidden = m !== 'new';
   document.querySelectorAll('[name=mode]').forEach(r => { r.checked = r.value === m; });
   scrollTo(0, 0);
   if (m === 'list' && list.length) drawList();
   if (m === 'find') drawFind();
+  if (m === 'music') drawSongs().catch(e => { $('#songmsg').textContent = T('Could not load: {0}', e.message); });
   if (m === 'size') drawSize().catch(e => { $('#sum').textContent = T('Could not read the storage: {0}', e.message); });
   drawAsk();
 }
