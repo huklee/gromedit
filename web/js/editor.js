@@ -242,7 +242,7 @@ tl.addEventListener('click', e => {
 
 function seek(t) { pl.pause(); pl.show(t); drawTL(); }
 function pick(s, stay) { // select; the playhead goes there, so what is edited is what is seen
-  done(); sel = s; panel = s?.type === 'text' ? 'words' : s?.type === 'sound' ? 'sounds' : s?.type === 'bgm' ? wide.matches ? 'tracks' : 'tune' : null;
+  done(); hush(); sel = s; panel = s?.type === 'text' ? 'words' : s?.type === 'sound' ? 'sounds' : s?.type === 'bgm' ? wide.matches ? 'tracks' : 'tune' : null;
   if (s && !stay) {
     const i = idx(s.id), x = s.type === 'text' && O.texts(clips[i]).find(x => x.kind === s.kind && x.k === s.k), a = st.S[i] + (x ? x.a : 0), b = x ? st.S[i] + x.b : st.S[i + 1];
     if (s.type !== 'bgm' && (st.t < a || st.t >= b)) seek(a + .001);
@@ -259,6 +259,7 @@ const SET = { // slider -> (clips before the drag, cut, value)
   speed: [(l, i, v) => O.speed(l, i, v), T('Speed'), X], long: [(l, i, v) => O.trim(l, i, 'out', l[i].in + v * (l[i].speed || 1), 36000), T('Length'), SEC], gain: [(l, i, v) => O.set(l, i, { gain: v }), T('Volume'), PC], music: [(l, i, v) => O.set(l, i, { music: v }), T('Music volume'), PC],
   zoom: [(l, i, v) => O.set(l, i, { zoom: v }), T('Zoom'), X], focus: [(l, i, v) => O.set(l, i, { focus: v }), T('Zoom position'), PC], zoom_y: [(l, i, v) => O.set(l, i, { zoom_y: v }), T('Zoom position'), PC], gamma: [(l, i, v) => O.set(l, i, { gamma: v === 1 ? undefined : v }), T('Brightness'), X],
   tune: [(l, i, v) => { const p = O.music(l).find(p => p.i === i); return O.scaleMusic(l, p.i, p.end, v, st.base); }, T('Music volume'), PC],
+  start: [(l, i, v) => O.set(l, i, { bgm_in: v }), T('Song start'), clock],
 };
 const SONGS = { '': T('All'), mine: T('My music'), upbeat: T('Upbeat'), cafe: T('Cafe, jazz'), calm: T('Calm'), fun: T('Playful'), song: T('With vocals'), korean: T('Korean style'), folk: T('Folk'), grand: T('Grand') }; // the groups of gromedit/bgm.py
 const songs = { q: '', kind: '', said: '', busy: false }, group = m => m.mine ? 'mine' : m.kind;
@@ -267,6 +268,11 @@ function drawTracks() { // only the list, so the search keeps its keyboard
   const i = target(), now = st.plan.find(p => i >= p.i && i < p.end)?.key, q = songs.q.trim().toLowerCase();
   box.innerHTML = LIB.music.filter(m => (!songs.kind || group(m) === songs.kind) && (!q || `${m.name} ${SONGS[group(m)] || ''}`.toLowerCase().includes(q))).map(m => `<div><button type="button" class="ib" data-hear="${m.key}" aria-label="${esc(T('Listen to {0}', m.name))}">${icon(hearing?.key === m.key ? 'pause' : 'play')}</button><span>${esc(m.name)}</span><button type="button" class="use" data-tune="${m.key}" aria-pressed="${now === m.key}">${sel?.type === 'bgm' ? T('Use this') : T('From here')}</button></div>`).join('') || `<p class="none">${T('No matching music.')}</p>`;
   $$('[data-songs]').forEach(b => { if (b.dataset.songs !== 'up') b.setAttribute('aria-pressed', b.dataset.songs === songs.kind); });
+}
+const long = {};
+function lasts(key) { // seconds of a song, once its file has told them
+  if (long[key] === undefined) { long[key] = 0; const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => { long[key] = a.duration; if (sel?.type === 'bgm') drawSide(); }; a.onerror = () => { delete long[key]; }; a.src = url(`data/media/music/${key}.m4a`); }
+  return long[key];
 }
 const PANEL = {
   speed: c => (still(c) ? range('long', T('Length'), .3, 10, .1, O.len(c), SEC) : range('speed', T('Speed'), .25, 4, .05, c.speed || 1, X)),
@@ -284,11 +290,16 @@ const PANEL = {
       + (x.kind === 'subs' ? `<div class="pick" role="group" aria-label="${T('Color')}">${HUES.map((h, n) => `<button type="button" class="hue" style="--c:${h === 'white' ? '#fff' : '#' + h.slice(2)}" data-hue="${h}" aria-label="${[T('White'), T('Sky blue'), T('Pink'), T('Yellow'), T('Light green')][n]}" aria-pressed="${(x.color || 'white').toLowerCase() === h.toLowerCase()}"></button>`).join('')}</div>` : '');
   },
   sounds: c => `<div class="pick">${LIB.sfx.map(n => `<button type="button" data-sound="${n}" aria-pressed="${sel?.type === 'sound' && c.sfx?.[sel.k]?.[1] === n}">${SOUND[n] || n}</button>`).join('')}</div>`,
-  tune: () => sel?.type === 'bgm' ? range('tune', T('Volume'), 0, 2, .05, 1, PC) : '',
+  tune: (c, i) => {
+    const p = sel?.type === 'bgm' && st.plan.find(p => p.i === i); if (!p) return '';
+    const end = lasts(p.key), from = end ? p.off % end : p.off;
+    return range('tune', T('Volume'), 0, 2, .05, 1, PC) + (end ? range('start', T('Song start'), 0, Math.floor(end), .1, from, clock) : '')
+      + `<div class="pick"><button type="button" data-hear="${p.key}" data-from>${icon(hearing?.key === p.key ? 'pause' : 'play')}${T('Listen from the start point')}</button>${end ? [-1, 1].map(n => `<button type="button" data-nudge="${n}">${n < 0 ? '−' : '+'}${T('{0}s', 1)}</button>`).join('') : ''}</div>`;
+  },
   tracks: () => `<div class="songbar"><div><input id="song" type="search" placeholder="${T('Search music')}" aria-label="${T('Search music')}" value="${esc(songs.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="use" data-songs="up" ${songs.busy ? 'disabled' : ''}>${T('Upload')}</button></div>
     <div class="kinds" role="group" aria-label="${T('Kind of music')}">${Object.entries(SONGS).filter(([k]) => !k || LIB.music.some(m => group(m) === k)).map(([k, n]) => `<button type="button" class="use" data-songs="${k}">${n}</button>`).join('')}</div><p class="hint" id="songsaid" role="status">${esc(songs.said)}</p></div><div class="tracks"></div>`,
 };
-const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music'), tune: T('Music volume') };
+const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music'), tune: T('Volume and start') };
 function tools() {
   const t = sel?.type, c = clips[target()], b = (act, ic, name, cls = '') => `<button type="button" class="${cls}" data-act="${act}" ${PANEL[act] ? `aria-pressed="${panel === act}"` : ''}>${icon(ic)}${name}</button>`;
   if (!c) return '';
@@ -334,7 +345,7 @@ function removeSel() {
   if (!sel) return;
   const s = sel, i = idx(s.id);
   if (s.type === 'cut') { if (clips.length < 2) return say(T('The last cut cannot be deleted')); return commit('Delete', l => O.remove(l, i), () => { sel = null; panel = null; pl.show(Math.min(st.S[Math.min(i, clips.length - 1)], st.t)); }); }
-  commit(s.type === 'text' ? T('Delete caption') : s.type === 'sound' ? T('Delete sound') : T('Delete music'), l => s.type === 'text' ? O.removeText(l, i, s.kind, s.k) : s.type === 'sound' ? O.setSound(l, i, s.k, 0, null) : O.set(l, i, { bgm: undefined }), () => { sel = null; panel = null; });
+  commit(s.type === 'text' ? T('Delete caption') : s.type === 'sound' ? T('Delete sound') : T('Delete music'), l => s.type === 'text' ? O.removeText(l, i, s.kind, s.k) : s.type === 'sound' ? O.setSound(l, i, s.k, 0, null) : O.set(l, i, { bgm: undefined, bgm_in: undefined }), () => { sel = null; panel = null; });
 }
 function act(a) {
   if (a === 'none') return pick(null);
@@ -357,7 +368,7 @@ let hearing = null;
 const hush = () => { hearing?.pause(); hearing = null; };
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset, i = target(), from = base || clips;
-  if (d.set) { const [f, label, fmt] = SET[d.set], v = +el.value; pl.pause(); draft(label, f(from, i, v)); el.nextElementSibling.textContent = fmt(v); pl.show(st.t); }
+  if (d.set) { const [f, label, fmt] = SET[d.set], v = +el.value; pl.pause(); draft(label, f(from, i, v)); el.nextElementSibling.textContent = fmt(v); pl.show(st.t); if (d.set === 'start' && hearing) hearing.currentTime = v; }
   else if (el.id === 'words') { draft('Caption', O.setText(clips, idx(sel.id), sel.kind, sel.k, { text: el.value })); $('#warn').hidden = !pl.tooWide(); }
   else if (d.text) { const [id, kind, k] = d.text.split('|'); draft('Caption', O.setText(clips, idx(id), kind, +k, { text: el.value })); }
   else if (el.id === 'tint') draft('Title background', O.set(from, i, { title_color: '0x' + el.value.slice(1) }));
@@ -388,8 +399,9 @@ $('#side').addEventListener('click', e => {
     pl.unlock(); pl.sound(d.sound);
     if (sel?.type === 'sound') commit('Sounds', l => O.setSound(l, i, sel.k, l[i].sfx[sel.k][0], d.sound)); else { const n = st.i, a = st.t - st.S[n]; commit('Sounds', l => O.setSound(l, n, undefined, a, d.sound)); }
   }
-  if (d.hear) { const on = hearing?.key === d.hear; hush(); pl.pause(); $$('[data-hear]').forEach(x => { x.innerHTML = icon('play'); }); if (!on) { hearing = new Audio(url(`data/media/music/${d.hear}.m4a`)); hearing.key = d.hear; hearing.play().catch(() => {}); b.innerHTML = icon('pause'); } }
-  if (d.tune) { hush(); const n = sel?.type === 'bgm' ? i : st.i; commit('Music', l => O.set(l, n, { bgm: d.tune }), () => { sel = { type: 'bgm', id: clips[n].id }; panel = wide.matches ? 'tracks' : 'tune'; }); }
+  if (d.hear) { const on = hearing?.key === d.hear; hush(); pl.pause(); $$('[data-hear] svg').forEach(x => { x.outerHTML = icon('play'); }); if (!on) { hearing = new Audio(url(`data/media/music/${d.hear}.m4a`)); hearing.key = d.hear; if (d.from !== undefined) { const a = hearing; a.onloadedmetadata = () => { a.currentTime = st.plan.find(p => p.i === i).off % a.duration; }; } hearing.play().catch(() => {}); b.querySelector('svg').outerHTML = icon('pause'); } }
+  if (d.nudge) { const p = st.plan.find(p => p.i === i), v = clamp(0, Math.round((p.off % long[p.key] + +d.nudge) * 10) / 10, Math.floor(long[p.key])); if (hearing) hearing.currentTime = v; commit('Song start', l => O.set(l, i, { bgm_in: v })); }
+  if (d.tune) { hush(); const n = sel?.type === 'bgm' ? i : st.i; commit('Music', l => O.set(l, n, { bgm: d.tune, bgm_in: undefined }), () => { sel = { type: 'bgm', id: clips[n].id }; panel = wide.matches ? 'tracks' : 'tune'; }); }
   if (d.songs === 'up') return $('#songfiles').click();
   if (d.songs !== undefined) { songs.kind = d.songs; songs.q = $('#song').value = ''; drawTracks(); $('#side').scrollTop = 0; }
 });

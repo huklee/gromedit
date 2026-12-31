@@ -8,7 +8,7 @@ usage: .venv/bin/python -m gromedit.project show <id>      -> the whole timeline
        .venv/bin/python -m gromedit.project index          -> web/data/samples/index.json
 From Python: p = load("24"); change p["clips"]; save(p, "what changed"). save() keeps the old revision in projects/history/.
 
-A clip has the fields of gromedit/render.py with ids instead of paths: "src" (out/library.json files) and "bgm" (music key), plus a stable "id".
+A clip has the fields of gromedit/render.py with ids instead of paths: "src" (out/library.json files) and "bgm" (music key, "bgm_in" is where in the song to start), plus a stable "id".
 Times: in/out and subs are seconds in the SOURCE, narr and sfx are seconds from the START OF THE CUT in the finished video.
 """
 import json, os, re, sys, time
@@ -82,7 +82,7 @@ def show(p):
     t = 0
     for n, c in enumerate(p["clips"], 1):
         i, d = lib.get(c["src"], {}), render.length(p["settings"], c)
-        said = [x[2] for x in c.get("subs", [])] + [x[2] for x in c.get("narr", [])] + [f"{k}={c[k]}" for k in ("title", "subtitle", "title_color", "note", "pop", "tag", "hud", "bgm", "speed", "zoom") if c.get(k)]
+        said = [x[2] for x in c.get("subs", [])] + [x[2] for x in c.get("narr", [])] + [f"{k}={c[k]}" for k in ("title", "subtitle", "title_color", "note", "pop", "tag", "hud", "bgm", "bgm_in", "speed", "zoom") if c.get(k)]
         print(f"{n:3} {c['id']:6} {at(t)} {d:4.1f}s {i.get('name', c['src'])} {c['in']:g}-{c['out']:g} | {' / '.join(map(str, said))}")
         t += d
     print("Recent changes:", *[f"\n  rev {x['rev']} {x['at']} {x['by']}: {x['what']}" for x in p.get("log", [])[-15:]])

@@ -26,6 +26,13 @@ test('music stays where it was when its cut leaves', () => {
   assert.deepEqual(o.move(L, 2, 0).map(c => [c.id, c.bgm]), [['c', 'riley'], ['a', undefined], ['b', undefined]]);
 });
 test('a track used again resumes', () => { const m = o.music([A, C, { ...B, bgm: 'riley' }]); assert.deepEqual(m.map(p => [p.key, p.a, p.b, p.off]), [['riley', 0, 4, 0], ['duck', 4, 5, 0], ['riley', 5, 7, 4]]); });
+test('a song can start anywhere, and that goes with its marker', () => {
+  const M = [{ ...A, bgm_in: 32.5 }, C, { ...B, bgm: 'riley' }, { ...B, id: 'd', bgm: 'riley', bgm_in: 0 }];
+  assert.deepEqual(o.music(M).map(p => p.off), [32.5, 0, 36.5, 0]);
+  const l = o.remove([{ ...A, bgm_in: 32.5 }, B], 0); assert.deepEqual([l[0].bgm, l[0].bgm_in], ['riley', 32.5]);
+  const m = o.move([{ ...A, bgm_in: 32.5 }, B], 1, 0); assert.deepEqual(m.map(c => [c.bgm, c.bgm_in]), [['riley', 32.5], [undefined, undefined]]);
+  for (const c of [o.split([{ ...A, bgm_in: 5 }], 0, 2)[1], o.duplicate([{ ...A, bgm_in: 5 }], 0)[1]]) assert.equal('bgm_in' in c, false);
+});
 test('trim stays inside the source and drops sounds past the end', () => {
   assert.equal(o.trim(L, 0, 'out', 99, 20)[0].out, 20); assert.equal(o.trim(L, 0, 'in', -3, 20)[0].in, 0);
   const s = o.trim(L, 0, 'out', 9, 20)[0]; assert.equal(s.out, 10.2); assert.deepEqual(s.sfx, [[0, 'ding']]);

@@ -7,7 +7,7 @@ import { ai, asks, asksFile } from './requests.mjs';
 import { file, past, versions } from './projects.mjs';
 import { inLine, plain, read, refuse, run, there, unused, write } from './util.mjs';
 
-const NUM = { gain: [0, 4], speed: [.25, 8], focus: [0, 1], zoom: [1, 4], zoom_y: [0, 1], gamma: [.3, 4], push: [0, .5], music: [0, 2] };
+const NUM = { gain: [0, 4], speed: [.25, 8], focus: [0, 1], zoom: [1, 4], zoom_y: [0, 1], gamma: [.3, 4], push: [0, .5], music: [0, 2], bgm_in: [0, 36000] };
 const TEXT = ['caption', 'title', 'subtitle', 'note', 'pop', 'hud', 'tag'], FLAG = ['freeze', 'stabilize'];
 const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b; // also refuses NaN
 const line = v => typeof v === 'string' && v.length <= 200 && !/[\u0000-\u0009\u000b-\u001f]/.test(v);
