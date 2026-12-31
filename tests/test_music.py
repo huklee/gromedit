@@ -24,4 +24,5 @@ with tempfile.TemporaryDirectory() as d:
             continue
         raise AssertionError(bad)
     assert len(bgm.mine()) == 2 and not list(d.glob("*.level.m4a")) and set(bgm.TRACKS) < set(bgm.tracks())
+assert set(bgm.TRACKS) <= set(bgm.KIND)  # every track can be found in a group
 print("ok")

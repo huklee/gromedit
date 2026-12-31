@@ -84,7 +84,7 @@ def songs():
             out.unlink(missing_ok=True)
             subprocess.run([FF, "-v", "error", "-nostdin", "-y", "-i", str(f), "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(out)], check=True)
     own = bgm.mine()
-    music = [{"key": k, "name": t, **({"mine": True} if k in own else {})} for k, t in bgm.tracks().items() if (bgm.OUT / f"{k}.m4a").exists()]
+    music = [{"key": k, "name": t, **({"mine": True} if k in own else {"kind": bgm.KIND[k]} if k in bgm.KIND else {})} for k, t in bgm.tracks().items() if (bgm.OUT / f"{k}.m4a").exists()]
     return music, {m["key"]: str(bgm.OUT / f"{m['key']}.m4a") for m in music}
 
 

@@ -54,6 +54,17 @@ START = {"hero": 48, "fairy": 16, "flute": 1, "boat": 1.15, "boatfast": 3.51, "f
          "summerfunk": 47.5, "breeze": 0.02, "nostalgia": 41.92, "disco": 0.02, "fine": 12.15, "sweetbossa": 0, "lovefight": 0.44,
          "perfect": 3.4, "coast": 5, "noworries": 1.9, "sweetlove": 36, "california": 53.2, "seventeen": 48.4, "wannaknow": 12, "goodtogo": 4.6}  # skip intros too quiet to hear under a short scene
 
+# the groups of the editor's music panel. POP is a group of its own; a track that is in none is still in the full list
+KIND = {k: kind for kind, keys in {
+    "upbeat": "getaway refresh normal diary sun funk sunrise summerfunk breeze nostalgia disco fine lovefight",
+    "cafe": "stroll bossa elevator cafe city jazzpop lofi jazzhop sweetbossa",
+    "calm": "waltz satie dream forest fireflies",
+    "fun": "sneaky carefree parade riley duck quirky think farmer",
+    "grand": "fairy hero magistar moonlight snowqueen",
+    "folk": "tearoots shenyang flute mcginty galway tara rivervalley",
+    "korean": "boat boatfast jindo ganggang taepyeong arirang youth tongtong haegeum southkorea",
+}.items() for k in keys.split()} | dict.fromkeys(POP, "song")
+
 
 def mine():
     return json.loads(MINE.read_text()) if MINE.exists() else {}
