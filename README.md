@@ -22,7 +22,8 @@ You came home with hundreds of clips, and they have been sitting in a folder eve
 Give that folder to gromedit. [Claude Code](https://claude.com/claude-code) looks through it, picks the scenes, writes the captions, adds music and hands you a first cut. Then you take over in a web editor, or just say what to change.
 
 <p align="center">
-  <img src="docs/screenshots/demo.webp" width="100%" alt="The editor plays a captioned film, then a request is typed: make the captions funnier">
+  <img src="docs/screenshots/demo.webp" width="100%" alt="Before and after: the request make the captions funnier is typed, and plain captions such as A small boat become Parking was easy"><br>
+  <sub>Captions really written by Claude for this request, on a made-up trip. The wait is cut out.</sub>
 </p>
 
 > [!NOTE]

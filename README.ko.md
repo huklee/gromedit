@@ -22,7 +22,8 @@
 그 폴더를 gromedit에 맡겨 보세요. [Claude Code](https://claude.com/claude-code)가 영상을 살펴보고 장면을 골라, 자막과 음악까지 넣은 첫 편집본을 만들어요. 그다음은 웹 편집기에서 직접 고치거나, 바꾸고 싶은 점을 말만 하면 돼요.
 
 <p align="center">
-  <img src="docs/screenshots/demo.webp" width="100%" alt="편집기에서 자막이 있는 영상이 재생되고, 자막을 더 웃기게 해 달라는 부탁을 적는 모습">
+  <img src="docs/screenshots/demo.webp" width="100%" alt="비포 애프터: 자막을 더 웃기게 해 달라고 적으면 A small boat 같은 밋밋한 자막이 Parking was easy로 바뀌는 모습"><br>
+  <sub>이 부탁을 받고 Claude가 실제로 쓴 자막이에요. 여행은 지어낸 것이고, 기다리는 시간은 잘라냈어요.</sub>
 </p>
 
 > [!NOTE]
