@@ -1,6 +1,5 @@
 """Synthesize three small original loops (no licence needed) -> out/music/*.wav"""
 import wave
-from pathlib import Path
 import numpy as np
 from .paths import ROOT
 

@@ -3,7 +3,7 @@
 usage: .venv/bin/python -m gromedit.scan "<folder>" [--gap-days 3]
 Originals are only ever opened for reading.
 """
-import argparse, concurrent.futures as cf, datetime as dt, hashlib, json, os, re, struct, subprocess, sys, unicodedata
+import argparse, concurrent.futures as cf, datetime as dt, hashlib, json, re, struct, subprocess, sys, unicodedata
 from pathlib import Path
 from .paths import FF, ROOT
 

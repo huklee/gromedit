@@ -4,7 +4,6 @@ usage: .venv/bin/python -m gromedit.plans [plan ...]     (once; again only to ch
 Cuts are taken from films made before (out/samples/<id>.json).
 """
 import json, subprocess, sys
-from pathlib import Path
 from . import render
 from .paths import ROOT
 

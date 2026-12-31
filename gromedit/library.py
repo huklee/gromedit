@@ -8,7 +8,7 @@ usage: .venv/bin/python -m gromedit.library          -> builds what is missing, 
   out/library.json                          {"files": {id: path}, "music": {key: path}} for gromedit/project.py
 <ver> comes from size and mtime: an unchanged source is never read again.
 """
-import hashlib, json, subprocess, sys
+import hashlib, json, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np

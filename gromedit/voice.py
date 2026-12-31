@@ -3,7 +3,6 @@ The edit uses it to cut silence; pitch helps tell the speakers apart (0 = unclea
 usage: .venv/bin/python -m gromedit.voice   (needs onnxruntime and out/models/silero_vad.onnx, see README)"""
 import json, subprocess
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from .paths import FF, ROOT

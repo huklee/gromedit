@@ -52,6 +52,7 @@ To rebuild a film defined in `samples.py`, run `.venv/bin/python -m gromedit.mus
 | `web/index.html`, `web/js/app.js` | Film list, create page and storage |
 | `web/js/find.js` | Trip finder |
 | `web/editor.html`, `web/js/editor.js` | Editor |
+| `web/js/dom.js`, `web/js/icons.js` | Small helpers and icons of the editor |
 | `web/js/ops.js` | Editing operations |
 | `web/js/player.js` | Preview player |
 | `web/js/prompt.js` | The text of requests to Claude |

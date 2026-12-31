@@ -1,8 +1,7 @@
 // Plays a cut list without rendering it: two stacked players take turns, so the next cut is already standing at its first frame.
 // An approximation of gromedit/render.py: no stabilising, no loudness levelling.
 import * as O from './ops.js';
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { $, esc } from './dom.js';
 export const url = p => new URL(p, location.href).href;
 export const lib = new Map();
 export const still = c => !!c.freeze || lib.get(c.src)?.kind === 'photo';

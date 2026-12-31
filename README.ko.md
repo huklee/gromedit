@@ -126,6 +126,20 @@ curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/res
 
 ## 개발
 
+### 폴더 구조
+
+```
+gromedit/   Python: 여행 스캔, 편집 저장, 렌더, 음악과 효과음
+server/     Node.js 서버: 하는 일마다 파일 하나, 주소는 api.mjs
+web/        화면, js/ css/ assets/
+profile/    Claude가 따르는 편집 기준
+tests/      자동 테스트
+tools/      완성 영상 검사, 속도 측정
+docs/       자세한 설명
+```
+
+### 테스트
+
 ```bash
 npm test
 ```

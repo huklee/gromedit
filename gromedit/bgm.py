@@ -3,9 +3,8 @@ usage: .venv/bin/python -m gromedit.bgm   -> out/music/cc/<key>.m4a
 TRACKS: Kevin MacLeod (incompetech.com), CC BY 4.0. GONGU: 공유마당 (gongu.copyright.or.kr), CC BY or donated for free use.
 POP: songs with vocals from the Internet Archive (archive.org), CC BY.
 Credit them wherever a video is published."""
-import re, subprocess, sys, urllib.parse, urllib.request
+import re, subprocess, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from .paths import FF, ROOT
 
 OUT = ROOT / "out/music/cc"

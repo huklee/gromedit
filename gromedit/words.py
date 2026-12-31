@@ -2,7 +2,6 @@
 Unlike gromedit/transcribe.py it works in short pieces cut at quiet points, so times are tight enough to remove pauses.
 usage: .venv/bin/python -m gromedit.words <slug-prefix> ["names and places that come up"]   (needs out/models/turbo.bin, see README)"""
 import json, subprocess, sys
-from pathlib import Path
 import numpy as np
 from pywhispercpp.model import Model
 from .paths import FF, ROOT

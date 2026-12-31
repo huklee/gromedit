@@ -126,6 +126,20 @@ Footage is processed on your Mac. When Claude edits, the frames, transcripts and
 
 ## Development
 
+### Project structure
+
+```
+gromedit/   Python: scan trips, keep edits, render films, music and sounds
+server/     Node.js server: one file per task, addresses in api.mjs
+web/        Pages, with js/, css/ and assets/
+profile/    Editing rules Claude follows (Korean)
+tests/      Automated tests
+tools/      Checks for finished films, and benchmarks
+docs/       Reference
+```
+
+### Tests
+
 ```bash
 npm test
 ```

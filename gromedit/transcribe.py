@@ -1,7 +1,6 @@
 """Local speech-to-text for every scanned clip -> web/data/<trip>/speech.json. Nothing leaves this Mac.
 usage: .venv/bin/python -m gromedit.transcribe [slug-prefix ...]   (needs out/models/turbo.bin, see README)"""
 import json, subprocess, sys
-from pathlib import Path
 import numpy as np
 from pywhispercpp.model import Model
 from .paths import FF, ROOT

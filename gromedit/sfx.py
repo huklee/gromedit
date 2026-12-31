@@ -1,7 +1,6 @@
 """Make the short comedy sounds the edits use (synthesised here, so there is no licence to credit) -> out/sfx/*.wav
 usage: .venv/bin/python -m gromedit.sfx"""
 import wave
-from pathlib import Path
 import numpy as np
 from .paths import ROOT
 
