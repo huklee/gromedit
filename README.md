@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/logo.png" width="140" alt="gromedit logo: a clay beagle with a clapperboard hat">
   <h1>gromedit</h1>
-  <p><strong>Trip photos and videos in, vlogs out.</strong><br>Claude makes the first cut. You finish it on your phone or computer.</p>
+  <p><strong>Drop in a trip. Get a vlog.</strong><br>Claude makes the first cut. You fix the jokes from your phone.</p>
   <p>
     <img src="https://img.shields.io/badge/platform-macOS-lightgrey?style=flat" alt="Platform: macOS">
     <img src="https://img.shields.io/badge/Node.js-no%20dependencies-5FA04E?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js, no dependencies">
@@ -17,34 +17,50 @@
   </p>
 </div>
 
-gromedit turns a folder of trip footage into a captioned vlog with music. [Claude Code](https://claude.com/claude-code) picks the scenes and writes the first edit, and you change it in a web editor that works on a phone. Both work on the same edit file, so you can go back and forth.
+You came home with hundreds of clips, and they have been sitting in a folder ever since.
+
+Give that folder to gromedit. [Claude Code](https://claude.com/claude-code) looks through it, picks the scenes, writes the captions, adds music and hands you a first cut. Then you take over in a web editor, or just say what to change.
 
 <p align="center">
-  <img src="docs/screenshots/editor.webp" width="100%" alt="The editor on a computer: sources, preview, settings of the cut and the timeline">
+  <img src="docs/screenshots/demo.webp" width="100%" alt="Before and after: the request make the captions funnier is typed, and plain captions such as A small boat become Parking was easy"><br>
+  <sub>Captions really written by Claude for this request, on a made-up trip. The wait is cut out.</sub>
 </p>
 
 > [!NOTE]
 > This is a personal project that runs on one Mac.
 
+## Just ask
+
+No timeline skills needed. Open a film, choose **Ask AI** and write it the way you would tell a friend:
+
+> *Make the captions funnier.*<br>
+> *Make the first scene more fun.*<br>
+> *Also make a 30-second vertical Short.*
+
+Claude changes the same edit you have open, and a red dot tells you when it is done. Don't like it? Undo it, or go back to an earlier version.
+
 ## Features
 
-- **First cut by Claude**: choose a trip, a style, a length and how many films to make, then send the request.
-- **Web editor**: trim, reorder, caption and add music on a phone or a computer.
-- **Ask for changes**: write what you want in the editor, and follow every request in one queue.
-- **Fast re-renders**: only the cuts that changed are encoded again.
-- **Originals stay untouched**: your trip folders are only ever read.
-- **Local speech tools**: speech detection and transcription run on your Mac.
-- **Trip finder**: Claude looks through one year of Google Photos for trips, only when you ask.
-- **English and Korean**: English at first; change it in the settings. Requests to Claude are written in the same language.
-- **YouTube upload**: Claude uploads a finished film through your signed-in browser and saves the link.
+- **A first cut without editing**: pick a trip, a style and a length, and Claude does the rest.
+- **A real editor on your phone**: trim, reorder, caption and add music, on the sofa or at a desk.
+- **Maps that draw your day**: the route runs from stop to stop on a real map.
+- **Forgotten trips, found**: Claude looks through a year of Google Photos for trips, only when you ask.
+- **Change one cut, wait for one cut**: everything else comes from the cache.
+- **From cut to YouTube**: Claude uploads the film through your signed-in browser and saves the link.
+- **Your originals are safe**: trip folders are only ever read, never changed.
+- **Speaks English and Korean**: the pages, and the requests to Claude.
 
 ## Screenshots
 
-**Choose a trip and a style, and Claude makes the first cut**
+**Pick a trip. Pick a style. Press Create.**
 
 <img src="docs/screenshots/create.webp" width="100%" alt="The create page with trips, styles and a request box">
 
-**Edit on the phone, or ask Claude for a change**
+**Every cut within reach, when you want it**
+
+<img src="docs/screenshots/editor.webp" width="100%" alt="The editor on a computer: sources, preview, settings of the cut and the timeline">
+
+**Finish it on the phone, or let Claude do it**
 
 <img src="docs/screenshots/phone.webp" width="100%" alt="Three phone screens: the film list, the editor and a request to Claude">
 
