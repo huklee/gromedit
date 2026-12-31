@@ -24,10 +24,10 @@ curl -sS -A 'mapcard/1' --data-urlencode "data@/tmp/q.txt" https://overpass-api.
 
 - 폭 3km 아래의 동네 지도는 `tertiary|residential|pedestrian`도 넣고, 기차 이동은 `way[railway=rail]`을 넣고 카드에 `train=True`.
 - 산이 많은 곳은 `way[natural=wood]`와 `relation[natural=wood]`도 넣는다.
-- 바다가 없는 도시는 `mapcard.py`의 `BOX`에 장소를 더한다(서, 남, 동, 북, 자료보다 넓게).
+- 바다가 없는 도시는 `cards.py`의 `BOX`에 장소를 더한다(서, 남, 동, 북, 자료보다 넓게).
 
 ## 3. 카드 만들기
-`mapcard.py`의 `CARDS["<번호>"]`에 하루 한 장씩 넣고 `.venv/bin/python -m gromedit.mapcard <번호>`를 실행한다. `out/samples/cardmap<번호>-<day>.mp4`가 생긴다. 값의 뜻은 `mapcard` 함수 설명에 있다.
+저장소 폴더의 `cards.py`(실제 동선이라 Git에 올리지 않는다, 없으면 `BOX, CARDS = {}, {}`로 만든다)의 `CARDS["<번호>"]`에 하루 한 장씩 넣고 `.venv/bin/python -m gromedit.mapcard <번호>`를 실행한다. `out/samples/cardmap<번호>-<day>.mp4`가 생긴다. 값의 뜻은 `mapcard` 함수 설명에 있다.
 
 - 보통 하루 한 장. 1박 2일처럼 짧고 들를 곳이 5곳 안쪽이면 한 장으로 합친다(`day="1박 2일"`).
 - 들를 곳은 3~6곳, 실제로 간 순서. 붙어 있는 곳은 하나로 묶고 번호를 "4·5"로 쓴다.

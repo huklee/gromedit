@@ -15,6 +15,8 @@ async function perYear() {
   }
   return counted;
 }
+// Google Photos opens a photo that only the partner has under the partner's own address: projects/google-partner.txt holds its id
+const partner = () => fs.readFile(path.join(PROJECTS, 'google-partner.txt'), 'utf8').then(s => s.trim(), () => '');
 export async function trips() {
   const { at, years } = await perYear(), done = await Promise.all((await fs.readdir(TRIPS).catch(() => [])).filter(f => /^\d{4}\.json$/.test(f)).map(f => read(path.join(TRIPS, f))));
   const here = new Set((await fs.readdir(PROJECTS)).map(f => f.replace(/\.json$/, ''))); // without the deleted ones
@@ -24,7 +26,7 @@ export async function trips() {
     t.films = [...new Set([...t.films, ...asked.filter(a => a.made && a.key.startsWith(mark(t))).flatMap(a => a.films || [a.made])])].filter(id => here.has(id));
   }
   const all = new Set([...Object.keys(years).map(Number), ...done.map(d => d.year), new Date().getFullYear()]);
-  return { at, years: [...all].sort((a, b) => b - a).map(year => { const d = done.find(d => d.year === year); return { year, photos: years[year]?.[0] || 0, videos: years[year]?.[1] || 0, at: d?.at, trips: d?.trips, run: open.some(a => a.key.startsWith(`y${year}`)) }; }) };
+  return { at, partner: await partner(), years: [...all].sort((a, b) => b - a).map(year => { const d = done.find(d => d.year === year); return { year, photos: years[year]?.[0] || 0, videos: years[year]?.[1] || 0, at: d?.at, trips: d?.trips, run: open.some(a => a.key.startsWith(`y${year}`)) }; }) };
 }
 export const takeOut = ({ id, out } = {}) => inLine(async () => {
   const f = path.join(TRIPS, `${String(id).slice(0, 4)}.json`);
