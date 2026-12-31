@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 
 test('pictures, suggestion, choices and the warning', async t => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'keep-')), port = 21000 + (process.pid + 7) % 20000, base = `http://127.0.0.1:${port}`, root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(dir, ...p);
@@ -35,6 +35,15 @@ test('pictures, suggestion, choices and the warning', async t => {
   const [code, d] = await call('32'); assert.equal(code, 200); assert.equal(d.id, '2019-08-11'); assert.equal(d.partner, 1); // from the film to its trip
   assert.deepEqual(d.items.map(x => x.keep), [...Array(10).fill(true), false, false, null]); assert.equal(d.items[0].why, 'why 0'); assert.deepEqual([d.items[0].pic, d.items[12].pic], [true, false]);
   assert.equal((await call('33'))[0], 404); assert.equal((await call('33'))[1].find, true); assert.equal((await call('99'))[0], 404); assert.equal((await call('..%2f32'))[0], 404);
+
+  // the first look makes the pictures; what is not on this Mac is not waited for
+  assert.equal(d.load, undefined); assert.equal(d.items[12].gone, true);
+  rmSync(at('data/keep'), { recursive: true }); let l = (await call('32'))[1]; assert.equal(l.load, true); assert.equal(l.items[0].pic, false);
+  for (let i = 0; l.load && i < 100; i++) { await new Promise(r => setTimeout(r, 100)); l = (await call('32'))[1]; }
+  assert.deepEqual([l.load, l.fail, l.items.filter(x => x.pic).length, l.items[12].gone], [undefined, undefined, 12, true]);
+  const good = at('good'); renameSync(at('data/keep'), good); writeFileSync(at('data/keep'), ''); l = (await call('32'))[1];
+  for (let i = 0; l.load && i < 100; i++) { await new Promise(r => setTimeout(r, 100)); l = (await call('32'))[1]; }
+  assert.equal(l.fail, true); rmSync(at('data/keep')); renameSync(good, at('data/keep')); // it says so instead of loading for ever
 
   // more than the suggestion, also on a day without one; the next suggestion leaves the choices alone
   assert.equal((await call('2019-08-11', { id: 'p10', keep: true }))[0], 200); await call('2019-08-11', { id: 'p0', keep: false }); await call('2019-08-11', { id: 'q0', keep: true });

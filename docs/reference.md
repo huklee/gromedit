@@ -105,6 +105,7 @@ After a film is finished, open its ⋯ menu and choose **Sort the trip photos**.
 - **Moments** puts photos taken less than 90 seconds apart side by side. **At a glance** fits a whole day on one screen. **Only what stays** gathers the photos to keep. Tap a photo to see it over the whole screen.
 - Claude suggests up to 10 photos and 3 videos a day. You can keep as many as you like. A day without a suggestion counts nothing as going.
 - If a film of the trip is not exported, or has changes that are not in the finished film, the page warns you first.
+- The first time you open a trip, its previews are made from the files already on this computer, and they fill in as they are ready. Claude gets the ones that are not here when you ask for a suggestion.
 - The trip must be in the trip finder, because the list of its photos comes from there. Photos that only your partner has are not included.
 
 The steps Claude follows are in [`profile/keep-photos.md`](../profile/keep-photos.md). They use `gromedit/keep.py`.

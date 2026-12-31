@@ -24,7 +24,13 @@ function why(x) {
 }
 
 /* ---------- the page ---------- */
-const shot = x => x.pic ? `<img src="${src(x, 's')}" alt="" loading="lazy" draggable="false">` : `<i>${T('No preview')}</i>`;
+const waits = x => trip.load && !x.pic && !x.gone;
+function loading() { // how far the previews are, and what cannot come from this computer
+  const all = trip.items.filter(x => !x.gone), off = items().filter(x => !x.pic && x.gone).length, p = $('#load');
+  p.innerHTML = trip.load ? `<span class="spin"></span>${T('Loading previews: {0} of {1}', all.filter(x => x.pic).length, all.length)}` : trip.fail ? T('The previews could not be made. Open this page again to try once more.') : off ? T('{0} preview{s} of this day are not on this computer. Claude gets them when you ask for a suggestion.', off) : '';
+  p.hidden = !p.innerHTML;
+}
+const shot = x => x.pic ? `<img src="${src(x, 's')}" alt="" loading="lazy" draggable="false">` : waits(x) ? `<i class="wait" data-wait="${esc(x.id)}"></i>` : `<i>${T('No preview')}</i>`;
 const card = x => `<div class="shot ${x.keep ? 'k' : ''}"><button type="button" class="p" data-open="${esc(x.id)}" aria-label="${T('{0}, large view', `${time(x)} ${state(x)}`)}">${shot(x)}</button>${x.video ? `<span class="v">▶ ${T('Video')}</span>` : ''}<button type="button" class="t" data-pick="${esc(x.id)}" aria-pressed="${x.keep === true}" aria-label="${T('Keep the one of {0}', time(x))}"></button>${x.keep ? `<small>${time(x)} ${esc(why(x))}</small>` : ''}</div>`;
 const askBox = () => ready() ? '' : `<div class="ask1"><p><b>${T('There is no suggestion for this day yet.')}</b> ${T('Nothing counts as leaving until there is one.')}</p>${trip.run ? `<p><span class="spin"></span>${T('Claude is choosing. The page updates by itself.')}</p>` : `<button type="button" id="askgo" class="main">${T('Ask Claude for a suggestion')}</button><p class="hint">${T('Claude looks at the photos of this trip in Google Photos and saves small copies on this computer. It changes nothing in Google Photos.')}</p>`}</div>`;
 function draw() {
@@ -35,7 +41,7 @@ function draw() {
   $('#undo').hidden = !l.some(x => x.keep !== x.first); $('#tools').hidden = false;
   const left = l.filter(x => x.keep === null).length, partner = trip.partner ? ` · ${T('{0} photo{s} only your partner has are not here', trip.partner)}` : '';
   $('#sum').innerHTML = `${T('Stays')} <b>${amount(k)}</b> · ${T('Goes')} <i>${amount(goes(l))}</i>${left ? ` · ${T('Not chosen yet')} ${left}` : ''}<small> · ${T('Nothing is deleted here')}${partner}</small>`;
-  document.body.style.setProperty('--h', $('#head').offsetHeight + 'px');
+  loading(); document.body.style.setProperty('--h', $('#head').offsetHeight + 'px');
   const shown = only === 'keep' ? k : l, none = `<p class="hint">${T('Nothing stays on this day yet.')}</p>`;
   if (!shown.length) $('#main').innerHTML = askBox() + none;
   else if (view === 'wall') {
@@ -69,9 +75,15 @@ async function ask(b) {
   b.disabled = true; const key = `k${trip.id.replaceAll('-', '')}${Date.now().toString(36)}`;
   try { await relay.send(keepPrompt(trip.id, key), { id: 'free', key, text: T('Choose the photos to keep: {0}', trip.title) }); trip.run = true; show(); watch(); } catch (e) { b.disabled = false; say(e.message); }
 }
-function watch() { // until Claude is done
-  clearTimeout(timer); if (!trip.run) return;
-  timer = setTimeout(async () => { if (!document.hidden) try { await saving; const d = await call(); if (JSON.stringify(d) !== JSON.stringify(trip)) { trip = d; show(); } } catch { /* the next round tries again */ } watch(); }, 8000);
+function watch() { // until the previews are there and Claude is done
+  clearTimeout(timer); if (!trip.run && !trip.load) return;
+  timer = setTimeout(async () => { if (!document.hidden) try { await saving; const now = saving, d = await call(); if (now === saving) fresh(d); } catch { /* the next round tries again */ } watch(); }, trip.load ? 1500 : 8000);
+}
+function fresh(d) { // what just arrived. While previews load only their places change, so the page does not jump and a tap is not lost
+  const was = trip, x = open && JSON.stringify(find(open)), same = t => JSON.stringify({ ...t, items: t.items.map(({ keep, first, why }) => [keep, first, why]) }); if (JSON.stringify(d) === JSON.stringify(was)) return;
+  trip = d;
+  if (same(was) === same(d)) { for (const i of $$('i[data-wait]')) { const y = find(i.dataset.wait); if (y.pic) i.outerHTML = shot(y); } loading(); } else draw();
+  if (open && JSON.stringify(find(open)) !== x) large();
 }
 
 /* ---------- one photo over the whole screen ---------- */
@@ -79,7 +91,7 @@ const around = () => { const l = items(), x = find(open); return only === 'keep'
 function large() {
   const box = $('#big'), l = around(), x = find(open), i = l.indexOf(x), was = $('#strip')?.scrollLeft, held = box.contains(document.activeElement) && document.activeElement.closest('[data-pick]');
   if (!box.open) box.showModal();
-  box.innerHTML = `<div id="stage" tabindex="-1" class="${x.clip ? 'film' : ''}">${x.clip ? `<video src="data/keep/${encodeURIComponent(x.id)}.mp4" poster="${src(x)}" controls playsinline preload="metadata"></video>` : x.pic ? `<img src="${src(x)}" alt="${time(x)}" draggable="false">` : `<p>${T('No preview')}</p>`}</div>
+  box.innerHTML = `<div id="stage" tabindex="-1" class="${x.clip ? 'film' : ''}">${x.clip ? `<video src="data/keep/${encodeURIComponent(x.id)}.mp4" poster="${src(x)}" controls playsinline preload="metadata"></video>` : x.pic ? `<img src="${src(x)}" alt="${time(x)}" draggable="false">` : `<p>${waits(x) ? '<span class="spin"></span>' : T('No preview')}</p>`}</div>
     <button type="button" id="shut" aria-label="${T('Close')}">✕</button>${i ? `<button type="button" class="nav prev" data-go="-1" aria-label="${T('Previous')}">‹</button>` : ''}${i < l.length - 1 ? `<button type="button" class="nav next" data-go="1" aria-label="${T('Next')}">›</button>` : ''}
     <div class="low"><div class="cap"><p><b>${i + 1}/${l.length} · ${time(x)}</b> ${esc(why(x))}<br><a href="${google(x)}" target="_blank" rel="noreferrer">${T('Open in Google Photos')}</a></p><button type="button" data-pick="${esc(x.id)}" class="${x.keep ? 'k' : ''}" aria-pressed="${x.keep === true}">${x.keep ? '✓ ' : ''}${state(x)}</button></div>
     <div id="strip">${l.map(y => `<button type="button" data-open="${esc(y.id)}" class="${y.keep ? 'k' : ''}" aria-current="${y === x}" aria-label="${time(y)}">${y.pic ? shot(y) : ''}</button>`).join('')}</div></div>`;

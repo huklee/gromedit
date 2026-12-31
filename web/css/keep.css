@@ -18,6 +18,9 @@ body.kp { display: block; height: auto; padding: 0; }
 #films { display: grid; gap: 10px; padding: 0; list-style: none; } #films small { display: block; }
 #films a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; }
 
+#load { margin-top: 6px; }
+.kp i.wait { background: linear-gradient(100deg, var(--key) 35%, var(--line) 50%, var(--key) 65%) 0 / 300% 100%; animation: wait 1.4s linear infinite; } @keyframes wait { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
 #moments { display: flex; flex-wrap: wrap; gap: 12px; }
 .moment { max-width: 100%; padding: 10px 10px 4px; border-radius: 14px; background: var(--desk); }
 .moment h2 { margin: 0 4px 6px; font: 700 1rem/1.5 var(--body); white-space: nowrap; } .moment h2 small { font-weight: 400; } .moment .none { color: var(--cutred); }
