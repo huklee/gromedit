@@ -19,4 +19,8 @@ test('every film has its own link preview', async t => {
   assert.equal(await get('?v=1', { 'accept-encoding': 'identity' }), await get('?v=1', { 'accept-encoding': 'gzip' }));
   const two = await get('?v=2'); assert.equal(tag(two, 'og:title'), 'Not made yet'); assert.equal(tag(two, 'og:image'), undefined);
   for (const q of ['', '?v=99', '?v=../1']) assert.match(await get(q), /<title>gromedit<\/title>/);
+  for (const page of ['/', '/editor.html?v=1']) { // the picture an iPhone puts on its home screen
+    const icon = /rel="apple-touch-icon" href="([^"]+)"/.exec(await (await fetch(base + page)).text())[1], r = await fetch(new URL(icon, base + page));
+    assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png'); assert.ok((await r.arrayBuffer()).byteLength > 1000);
+  }
 });

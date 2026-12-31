@@ -13,7 +13,7 @@ import { piece } from './pieces.mjs';
 import { preview } from './preview.mjs';
 import { storage } from './storage.mjs';
 
-const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.woff': 'font/woff', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.wav': 'audio/wav' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff': 'font/woff', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.wav': 'audio/wav' };
 
 http.createServer({ requestTimeout: 0 }, async (req, res) => { // a long video from a phone takes more than the usual five minutes
   const end = (code, head = {}) => res.writeHead(code, head).end();
