@@ -27,9 +27,11 @@
   <ellipse filter="url(#clay)" cx="240" cy="346" rx="84" ry="62" fill="#fffaf0"/>
   <path d="M240 340v24M194 364q26 28 46 0 20 28 46 0" fill="none" stroke="#5a3522" stroke-width="13" stroke-linecap="round"/>
   <path filter="url(#clay)" d="M202 298q38-24 76 0 4 40-38 48-42-8-38-48z" fill="#94573c"/>
-  <g transform="translate(174 250)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
+  <circle filter="url(#clay)" cx="174" cy="236" r="52" fill="#fff" stroke="#b9a58a" stroke-width="5"/>
+  <g transform="translate(174 238) scale(.86)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
     <path d="M-8-8 8 8M8-8-8 8" stroke="#f7e3a6" stroke-width="5" stroke-linecap="round"/><g fill="#150b05"><circle cx="-9" cy="-9" r="4"/><circle cx="9" cy="-9" r="4"/><circle cx="-9" cy="9" r="4"/><circle cx="9" cy="9" r="4"/></g></g>
-  <g transform="translate(306 250)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
+  <circle filter="url(#clay)" cx="306" cy="236" r="52" fill="#fff" stroke="#b9a58a" stroke-width="5"/>
+  <g transform="translate(306 238) scale(.86)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
     <path d="M-8-8 8 8M8-8-8 8" stroke="#f7e3a6" stroke-width="5" stroke-linecap="round"/><g fill="#150b05"><circle cx="-9" cy="-9" r="4"/><circle cx="9" cy="-9" r="4"/><circle cx="-9" cy="9" r="4"/><circle cx="9" cy="9" r="4"/></g></g>
   <g transform="rotate(-8 240 80)">
     <rect filter="url(#clay)" x="104" y="36" width="272" height="78" rx="20" fill="#f4ecdc"/>
