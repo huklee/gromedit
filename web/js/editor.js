@@ -294,12 +294,13 @@ const PANEL = {
     const p = sel?.type === 'bgm' && st.plan.find(p => p.i === i); if (!p) return '';
     const end = lasts(p.key), from = end ? p.off % end : p.off;
     return range('tune', T('Volume'), 0, 2, .05, 1, PC) + (end ? range('start', T('Song start'), 0, Math.floor(end), .1, from, clock) : '')
-      + `<div class="pick"><button type="button" data-hear="${p.key}" data-from>${icon(hearing?.key === p.key ? 'pause' : 'play')}${T('Listen from the start point')}</button>${end ? [-1, 1].map(n => `<button type="button" data-nudge="${n}">${n < 0 ? '−' : '+'}${T('{0}s', 1)}</button>`).join('') : ''}</div>`;
+      + `<div class="pick"><button type="button" data-hear="${p.key}" data-from>${icon(hearing?.key === p.key ? 'pause' : 'play')}${T('Listen from the start point')}</button>${end ? [-1, 1].map(n => `<button type="button" data-nudge="${n}">${n < 0 ? '−' : '+'}${T('{0}s', 1)}</button>`).join('') : ''}</div>`
+      + [['bgm_fade_in', T('Fade in'), false], ['bgm_fade_out', p.end === clips.length ? T('Fade out (always at the end of the film)') : T('Fade out'), p.end === clips.length]].map(([k, n, always]) => `<label class="check"><input type="checkbox" data-flag="${k}" ${always ? 'checked disabled' : c[k] ? 'checked' : ''}>${n}</label>`).join('');
   },
   tracks: () => `<div class="songbar"><div><input id="song" type="search" placeholder="${T('Search music')}" aria-label="${T('Search music')}" value="${esc(songs.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="use" data-songs="up" ${songs.busy ? 'disabled' : ''}>${T('Upload')}</button></div>
     <div class="kinds" role="group" aria-label="${T('Kind of music')}">${Object.entries(SONGS).filter(([k]) => !k || LIB.music.some(m => group(m) === k)).map(([k, n]) => `<button type="button" class="use" data-songs="${k}">${n}</button>`).join('')}</div><p class="hint" id="songsaid" role="status">${esc(songs.said)}</p></div><div class="tracks"></div>`,
 };
-const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music'), tune: T('Volume and start') };
+const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music'), tune: T('Volume, start and fades') };
 function tools() {
   const t = sel?.type, c = clips[target()], b = (act, ic, name, cls = '') => `<button type="button" class="${cls}" data-act="${act}" ${PANEL[act] ? `aria-pressed="${panel === act}"` : ''}>${icon(ic)}${name}</button>`;
   if (!c) return '';
@@ -345,7 +346,7 @@ function removeSel() {
   if (!sel) return;
   const s = sel, i = idx(s.id);
   if (s.type === 'cut') { if (clips.length < 2) return say(T('The last cut cannot be deleted')); return commit('Delete', l => O.remove(l, i), () => { sel = null; panel = null; pl.show(Math.min(st.S[Math.min(i, clips.length - 1)], st.t)); }); }
-  commit(s.type === 'text' ? T('Delete caption') : s.type === 'sound' ? T('Delete sound') : T('Delete music'), l => s.type === 'text' ? O.removeText(l, i, s.kind, s.k) : s.type === 'sound' ? O.setSound(l, i, s.k, 0, null) : O.set(l, i, { bgm: undefined, bgm_in: undefined }), () => { sel = null; panel = null; });
+  commit(s.type === 'text' ? T('Delete caption') : s.type === 'sound' ? T('Delete sound') : T('Delete music'), l => s.type === 'text' ? O.removeText(l, i, s.kind, s.k) : s.type === 'sound' ? O.setSound(l, i, s.k, 0, null) : l.map((c, n) => n === i ? O.unmark(c) : c), () => { sel = null; panel = null; });
 }
 function act(a) {
   if (a === 'none') return pick(null);

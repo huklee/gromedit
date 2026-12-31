@@ -33,6 +33,12 @@ test('a song can start anywhere, and that goes with its marker', () => {
   const m = o.move([{ ...A, bgm_in: 32.5 }, B], 1, 0); assert.deepEqual(m.map(c => [c.bgm, c.bgm_in]), [['riley', 32.5], [undefined, undefined]]);
   for (const c of [o.split([{ ...A, bgm_in: 5 }], 0, 2)[1], o.duplicate([{ ...A, bgm_in: 5 }], 0)[1]]) assert.equal('bgm_in' in c, false);
 });
+test('fades follow their song, and the last one belongs to the film', () => {
+  const F = [{ ...A, bgm_fade_in: true, bgm_fade_out: true }, { ...C, bgm_fade_out: true }], [p, q] = o.music(F), at = (x, t) => o.fade(F, x, t);
+  assert.deepEqual([0, 1, 2, 3, 4].map(t => at(p, t)), [0, .5, 1, .5, 0]); assert.deepEqual([4, 4.9].map(t => at(q, t)), [1, 1]);
+  assert.equal(o.fade([A, C], o.music([A, C])[0], 0), 1); const l = o.remove([F[0], B, C], 0)[0]; assert.deepEqual([l.bgm_fade_in, l.bgm_fade_out], [true, true]);
+  assert.equal(o.duplicate(F, 0)[1].bgm_fade_in, undefined); assert.equal(o.split(F, 0, 2)[1].bgm_fade_out, undefined);
+});
 test('trim stays inside the source and drops sounds past the end', () => {
   assert.equal(o.trim(L, 0, 'out', 99, 20)[0].out, 20); assert.equal(o.trim(L, 0, 'in', -3, 20)[0].in, 0);
   const s = o.trim(L, 0, 'out', 9, 20)[0]; assert.equal(s.out, 10.2); assert.deepEqual(s.sfx, [[0, 'ding']]);
