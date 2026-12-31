@@ -25,8 +25,7 @@
   <path filter="url(#clay)" d="M140 146C112 118 62 142 40 200c-18 46-24 92-12 128 14 42 66 40 84-2 18-44 10-96 32-136 8-16 6-34-4-44z" fill="#7a4527"/>
   <path filter="url(#clay)" d="M340 146c28-28 78-4 100 54 18 46 24 92 12 128-14 42-66 40-84-2-18-44-10-96-32-136-8-16-6-34 4-44z" fill="#7a4527"/>
   <ellipse filter="url(#clay)" cx="240" cy="346" rx="84" ry="62" fill="#fffaf0"/>
-  <path d="M240 340v24M194 364q26 28 46 0 20 28 46 0" fill="none" stroke="#5a3522" stroke-width="13" stroke-linecap="round"/>
-  <path filter="url(#clay)" d="M202 298q38-24 76 0 4 40-38 48-42-8-38-48z" fill="#94573c"/>
+  <path filter="url(#clay)" d="M202 298q38-24 76 0 4 40-38 48-42-8-38-48z" fill="#26211f"/>
   <circle filter="url(#clay)" cx="174" cy="240" r="42" fill="#fff" stroke="#b9a58a" stroke-width="5"/>
   <g transform="translate(174 241) scale(.7)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
     <path d="M-8-8 8 8M8-8-8 8" stroke="#f7e3a6" stroke-width="5" stroke-linecap="round"/><g fill="#150b05"><circle cx="-9" cy="-9" r="4"/><circle cx="9" cy="-9" r="4"/><circle cx="-9" cy="9" r="4"/><circle cx="9" cy="9" r="4"/></g></g>
