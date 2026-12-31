@@ -37,7 +37,7 @@ def serve():
     while not (IN / "close").exists():
         for f in sorted(IN.glob("*.json")):
             code = f.read_text(); f.unlink(); text = ""; i = 0
-            r = rpc("tools/call", {"name": "repl", "arguments": {"code": code, "agent": "claude-code", "title": "YouTube 업로드"}})
+            r = rpc("tools/call", {"name": "repl", "arguments": {"code": code, "agent": "claude-code", "title": "YouTube upload"}})
             for c in r.get("result", {}).get("content", []):
                 if c["type"] == "image":
                     i += 1; (DIR / f"{f.stem}_{i}.png").write_bytes(base64.b64decode(c["data"]))

@@ -1,7 +1,7 @@
 """Trips found in Google Photos, one file per year: projects/trips/<year>.json. How to look for them: profile/find-trips.md
 
 usage: .venv/bin/python trips.py days <year>          -> days with many photos, joined into runs (from the local list of capture times, no network)
-       .venv/bin/python trips.py save <year> <file>   -> checks the list Claude made and shows it on the "여행 찾기" page
+       .venv/bin/python trips.py save <year> <file>   -> checks the list Claude made and shows it on the "Find trips" page
 The file: [{"title", "place", "start": "YYYY-MM-DD", "end", "photos", "videos", "sure": true|false, "note", "films": ["20"], "cover": "/path/to/small.jpg", "photo": "AF1Qip...", "partner": ["AF1Qip..."]}]
 title, place, start, end, sure and note are needed; photo is the id of the cover in Google Photos (the last part of its address), the card links to it. partner lists the photos that only the partner's shared tab has (counted in photos too).
 from and to ("YYYY-MM-DDTHH:MM", optional) are the first and last minute of the trip and skip the ids inside them that are not of it (screenshots, work, home): with them photos and videos are counted here and what is left is listed in projects/trips/<year>.items.json as {trip: [[id, time, is video]]}. Trips the user took out stay out when a year is looked at again.
@@ -42,7 +42,7 @@ def days(year):
     lib = json.loads(LIBRARY.read_text()); usual, found = runs(year, lib["items"])
     print(f"{year}: list made {lib['at'][:10]} (later photos are not in it), usual day {usual:g} photos")
     for a, b, p, v, n in found:
-        print(f"{a} ~ {b} ({(b - a).days + 1}일) 사진 {p} 영상 {v} | {' '.join(f'{d:%m/%d}({'월화수목금토일'[d.weekday()]}):{c}' for d, c in n.items())}")
+        print(f"{a} ~ {b} ({(b - a).days + 1} days) photos {p} videos {v} | {' '.join(f'{d:%m/%d}({d:%a}):{c}' for d, c in n.items())}")
 
 
 def save(year, rows):

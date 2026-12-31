@@ -7,6 +7,7 @@
     <img src="https://img.shields.io/badge/Node.js-no%20dependencies-5FA04E?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js, no dependencies">
     <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.12">
   </p>
+  <p><b>English</b> · <a href="README.ko.md">한국어</a></p>
   <p>
     <a href="#features">Features</a> ·
     <a href="#quick-start">Quick start</a> ·
@@ -19,7 +20,7 @@
 gromedit turns a folder of trip footage into a captioned vlog with music. [Claude Code](https://claude.com/claude-code) picks the scenes and writes the first edit, and you change it in a web editor that works on a phone. Both work on the same edit file, so you can go back and forth.
 
 > [!NOTE]
-> This is a personal project that runs on one Mac. The web interface is in Korean.
+> This is a personal project that runs on one Mac.
 
 ## Features
 
@@ -30,6 +31,7 @@ gromedit turns a folder of trip footage into a captioned vlog with music. [Claud
 - **Originals stay untouched**: your trip folders are only ever read.
 - **Local speech tools**: speech detection and transcription run on your Mac.
 - **Trip finder**: Claude looks through one year of Google Photos for trips, only when you ask.
+- **English and Korean**: English at first; change it in the settings. Requests to Claude are written in the same language.
 - **YouTube upload**: Claude uploads a finished film through your signed-in browser and saves the link.
 
 ## Quick start

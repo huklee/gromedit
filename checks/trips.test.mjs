@@ -16,7 +16,7 @@ test('busy days, saving, taking out, looking again', async t => {
   const env = { ...process.env, PORT: port, TRIP_PROJECTS: dir, TRIP_OUT: path.join(dir, 'samples'), TRIP_LIBRARY: path.join(dir, 'library.json') };
   const py = (...a) => execFileSync(path.join(root, '.venv/bin/python'), [path.join(root, 'trips.py'), ...a], { env, encoding: 'utf8', stdio: 'pipe' });
   const lines = py('days', '2019').trim().split('\n').slice(1).map(l => l.split(' | ')[0]);
-  assert.deepEqual(lines, ['2019-08-11 ~ 2019-08-13 (3일) 사진 70 영상 2', '2019-12-31 ~ 2020-01-01 (2일) 사진 40 영상 0']); // the one from 2018 belongs to 2018
+  assert.deepEqual(lines, ['2019-08-11 ~ 2019-08-13 (3 days) photos 70 videos 2', '2019-12-31 ~ 2020-01-01 (2 days) photos 40 videos 0']); // the one from 2018 belongs to 2018
 
   const app = spawn(process.execPath, [path.join(root, 'serve.mjs')], { env }); t.after(() => { app.kill(); rmSync(dir, { recursive: true }); }); await once(app.stdout, 'data');
   const call = async body => { const r = await fetch(`${base}/api/trips`, body && { method: 'POST', headers: { origin: base, 'content-type': 'application/json' }, body: JSON.stringify(body) }); return [r.status, await r.json()]; };

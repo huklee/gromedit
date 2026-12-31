@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14130f">
 <meta name="robots" content="noindex">
-<meta name="description" content="여행 영상을 폰과 컴퓨터에서 편집하는 도구">
+<meta name="description" content="Edit trip videos on a phone or a computer">
 <title>gromedit</title>
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="preload" href="title.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="ko.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body data-mode="list">
 <svg hidden>
@@ -20,73 +22,73 @@
 
 <header class="top">
   <h1><img class="logo" alt="" src="data:image/webp;base64,UklGRhIaAABXRUJQVlA4WAoAAAAQAAAAdwAAdwAAQUxQSBkKAAAN8EVt2zE527Zt234cVW2kO+4rHSd3nNu2bdu2bU/d92P7eW5etm3lshXfYburzvPYt4mqru6c1fVoKiImAP+HS5AEJYdaAQGQICDlEoRQzgXNYwRJUA53QUCpa/nQ0NqeRy64ty0laF5ibVKSIJRjz0DH4PDQ0v6BjiqAVWt+818h93mFAAkCnktq71u4eGhF7+DScls5VVFfEtZ+5vQrYiY1FQGCIAAKktwhWNfwyuXrN/XEKhqUBBJGIvU/92LPHGoOkgQkuQQBEMCOtp5Fy1asHB7oyFFXEkAQMBIzUpsOjbk7mpBGzyUgtnX2dPZ29vZ0d3Z3LehcEMt01JVEwkjMJRflo0hqguC5wtLhoeGVQ+1tZSkTGpZEwkjMOTGAUSSocKHa/oJnbulHw4IggABhJE54b/mIyamCheqan/Sg1gUCBGAgiMISbf2HKAnFtrTkF1ACiUA0qdvyg3Ch2KR/A3kMaPLV+zPBi2XV9U9UQNMPHxs3V8H8SZI1GzGYjzFRRaIwAGezAYNdjwU5Ck1NdRDNTpTKkxSgIsFGuk1sMmFsaihHwRX3dXWjyaWwq391ZlChwFHraiZBCLbn8qdFGFFkwcbRJTaFagxEdsulz12XSmaFgmy0shDFVY0AEGRN5fBjDz0cnr8mK8fAQlEcH11WCNWQNUStpicPHT7wp+m2BSs2BS+Vo6HQAquPbCgEa1DJK5XqdDaeVUfGqqmts29wQXebMiuXgqHowl2bwwkSPK+MjRzaf3xsOs/BUltvR3tvV1dHRwRIi7EUSsaiSbZnQSfYmMBGBAhiiDZ55PCIejtLBrq7UpJCLJVLIZoRxffSvdUtyeqohiAggGINQVqp3Nk1uHZt98htlzxYaVM1S6LFEGMMZkRTCnb0N+/vcoAEazA9lsqdZQPRsABw0banrj1w0bmHyiUnAo1oZnnH2Zd/dAUA5FOTY6OHjg7sHG7H7AkAEk962itKl5x1XylCqEtjjRwqEmlercbTLt64JY1PVNwMO1+9EXNPQrJnv3nd5f+8uxySC2Z5Ug2CyaGC0JS7DfRV8+suPjA40NfTo953PREQOFcASDg2fGDnBf9ysF2yivevXzM4OPnw7vuOsJwEFcFYxeaXPHMA1fGjd/7m1sB8ZMtHAafhBBsc29+/7je/RZzY8M5nGYDO1f3Vq/9weynk0ImLWXrGJ4ZQWz5py+Nv/qvd2Rs/ACGggAbH0z41+auHP/FKABJgPZte+fSr/uJQeyboxDBOLfrCTsBFAsLiN+z41c5nwgMKavD4zpcDSKQREISTPrjll9d35g6dCIapJ3wPSBYIAIT0xC9l8IjimrRlpRBRlyCk533mP09uy/1EMEy96qNIFjEz6YuggCKTjoCGyTT83TNPa8/gc8Yw9Z6XIZXRuAmGghtmHbzvRydf2p5Jc8Qw9cpXwkuYLTEPmi/96l8/GHNpbsL05o/DI+ZlS1vf+KuKJ2guzBf8EB4xT5u/MZ3WnmkuaJUPwyPma8o+cebukEGzs2zTS0TM3+bbHv9fMffZ0fKPw8M8Bup9u24t59JsrLp6u4h5zRe/8jfJHWqMzJ8v2bwG6tW7b4vJMQu0vRBpvvP+p1zKXJpFtm4ZDPP+y3cdZIIaIfOnSPOe6XGDV5dzNQSGZyPNe1B40dXTcqgBS4uHQcz7xJMO7rUkzExWn1xtCVq2bFdI0kygngEP8x8Unn19npyagerdhBb5xAP7gjvqk/nyPrAVGIYGb49Jqgfmm3O0Ri89+ZbkDZjvgIeWAGzfc5yJqkPv3YoWSaxIB+hCXctWLgRbA9DXs89cqsO0OkOLpJfWPUB31JK+BrLWAGD9ngoEoTYMw1vHiuMTkACAKi9ByyQWZyP0OkBHL9gqgL7yYQoCQO/pQMskOrqOmAs1arfWAVn/CFRD0T20DqB7EhIBUJFgC/EoUQBEeRBbBwEItcwV0UIr7UL91kJMdGHmhNAyxOrkgkTWyKan+lsGMJH3iSIAcGpkSQs5jn4nBYjIDi1vGeK+nm43AoCgvSvYKoDHFraDqOvctyyIrcF0/xrQWEfhgd6FaI3i6OHVeWAdKT42uglsEXvjIrd6cBu/6XmYvTgfAXcu71EgasU8XrJlsdtsiKYX58DSrm0w1oO8dM/tb3I2Jj8+2HTTdz4BnIXbA9ObsxBmUh7//YnbU2jEw833vjGCzSQevHDnVrfGgAt39ikYZvTEg3/3kRXJOIPHfZcPdT7Jmwq4ftHFLz/JrRGPD+55UhYiZxA8K932xw+ug4MAxHDoty9ZdPZre8TmkY3uespd5314kZMzeBz57bMWeCnMBClVyzf+9gUv7kItccvZL12H2/e+1ZuJN/csDTef98E1cIKCEEf+5RnbslKwBiDPq3HvHw7v2LmsQ+OPXT31gpUVtp/89I1uzSKrXv4U5O03nfycl3UBIIi7T3n2k6dLpUg0gpRV6XfdujuLQPeOp7RXI8uHTv5Eu9g013PnFFJ578nHnrNxadf0sX03HXrBpulyjIaGXcqrebCx4xOhp79cQTmG1H7Znvd5k8imznuGkZ4Zb7nyaGzPvHPDM/oq5VgyNga5pyxLIJGkUozBlMd/3/Y0tyY5dXhLNZpSlpc0sv9Y/8K+tqpiqWTEbCVPnqckGUOIZlDysX9+2yq3JvB49z3PzGII8JRlCcE8JcRYikbMXpC7S4LRjABSVrrz9M8MiIXz+KdTntutGA1wz1NKDpqFGIyYS0GCAIgEAFeqtl9z02dMLJjHY//6gvWVcgyEJCW5RJoZMfeC0KA8r7afMfIBB4tlh/7rGdsmSzESAAQ5BJBEYSXPs/ivi96EYqfbT3v+E/MQo6GuAKHoUu7Z1N+ufrsVyR/e99Ile/Z3R2O95hQr7TuyX5WeZSwO17x8qKP/+r+RRDUPU/cvl2RTI4kokME6Bt9z66kduaNpyfx5C8FSCQUXUnjtZZPuULPAfK08CCwYQS2bmnAXmpdjPQTRhDw2EJKjicu3Le9VE8iql22mU82jtnv2PytZ4QQ7a+G2SgCbx1n9uzcvT6FYUuAF+5+eQjA0cV6+9ZzPdjlZHCnw0KnZc9oYI5tHUtZ+zmUfWQeJ4IkTZOSxS3Zte66hVApNBHiehcvPefxLlhGQZqIAcDaCEdT9N9634tnLp61UikQTS8qq5b3nPLTqaav7y5wJxBwSmDh85y2+8gnDWYqxFImmllJeMdt98z0T3csHBzs7YyBTrCIioi2GcogGZJwePbbv3qNatmVdb5aFGEuBaHJHyqtZiFPH9u8ZHcuqEmAeJDgkwMzA5GLbgjVDA72oyGIM0Yimd3nKsxwMJk/JJdADE5wVT1lWTVAHOrrby8yTM4YQghHzoeSeaiWBAIRaAgaCBCC4CzCzECwEEPOjBFfyWgki6gqCIAi1NKNZMDOSmD8Fl+SqheoBEARBNf8PEQBWUDgg0g8AAHA9AJ0BKngAeAA+PRqLRCIhoRNJPhwgA8SxgGexEG4/SnNjybu3IRD0nn/z3/7r1V7czzOftR6u3pA/0XoodS36C3Spf3n/yelnmDXa5/ovBvxt+u/bnkGxNfkv3y/W/mf7VeCfyp1BfyL+d/6D8yeJRAL+g/3z/afmJzmfN96rP65/sfzE9bHxa/KvYG/m39l/6fqef73+o/w/qk+lP/L/kvgK/l39h/4P99/envLfup7Hv63Na2QxaGUqnTFF9mU1eQTpYFCOAV4gG/zNcbsRhB5iU2KBzUfegQpwyNwECx+d5FrulB50wpG/FuhmhbuO92c4dZ7V0dxi79J7YaJvDUaS7n2uO93vLLcYRK5tiCHUT0pOQVZ4lR22VCzuLJcGM/YZY0fvesnKM/Hc3gf+NLUfE2eEyReQ7rYdZbBQs/JMr9nugDVthN1HZcaRFgGWj2JHtNYY9yODCpQNBCLDv7I9e4N/yb93nY1KYj7Qn0/GfB4ytUialQ+zro2AIvbaA4B/cqZE74i5oCH0pcKmfdkXm7odTwloQvFnqtvBi37o5agTzTlJ1hknft4iqLhVzmG2BLva0l1/WVNYRxuOo4QkdRcK4I/0/w0TJEptj4Slxg1XW585GqzfBQi6+qd7yT6uroQqK+Prgu2hUhf4NOwAAP7/DWaT/96cul+IPyS7t4GIXzn4Hsi6rvLSNG/7grBv4KC9++8U+05Vfx7PUQSmCy5PlUpeB8ViMk0b4AxA/veuG1z+s7Jcg9NWOZ+2zaGl3+DU22hyv8jvhbWctiYCZzIAuIiMXtrsl/vETqsf5poVrbiFLt3s3ckqwD0uR/UCUDKB5lfWQmwkvN+lPneNGDJ9vUQkjirIjhlfTCmt3L4W6qv3JqcPcccUOI7AfosAx4ITg89QUmxNVA8fDysQV4ZggA8vZTFvuT5Ei+iIP8Y2j/g5x4WVI4CMUtojM+OizwKqkipaOFrp6KohGB1E/8tykDivLjvakDUlDQb5RcPMMHhdY8UrEQsJTiJDurMrMzC2REPYLxMOaty8+JdI9XSbQBun6BZ/4Z2ZL9s1ZmmVkP8IN8IReUSL++eSMKXMaPOSakEN6VvzoPi8/SPK6Ft1AEiq0p50o+05zNj8uxEVVXuSHYLsnRn0K4rHzcJCTTtwcGl8Rif0DD7uTT9CprIgMx3FjMadeZPXfV6TcNi6wKKt8+oFCQ8gtBuxNXvrYiQdovm+xYcDIkWi5xbcWyKN4xijHKTs4XRRF6/k5ZCIIls0nFMUDKy/wSNc1gioKgaHaz65FFIrQdZOijknNe7SWT0K57TXVYJC+pTv4mVY9dOQ4QQeeLT9DEEaNPgPjff/TFg7QB1tEyF24FyaxrWc0J5yS+ZgWoE7fpY5X5b/2/1CZw6Rxn6YTYGLXHvbv9RFFLPPdQ010ay7/jtrt/8h4SSIYDoukzOpnuonAW8ljZ3PyaAskB36gxb95sLLHz4qsA/bBTXeqwPTGB4YjLCClk6gt5bc1RZ7i+2eM70fIVQEhzvadaPyTmhWeA+CXjDU/Jsk7a2fiqqEVmm5jAAXS6/cKxdDbdWIjM1muKOG/A0nLl/B2HArj0+kqugkz/ulWf9RHXqGLLh5MvzYT4KUDgjVszQwc+1uDONPzUAV//MvnQQOQEaHXXBOJDuBnVKiaTZoGCLcR1dwbg86ZhnOB9HKCabY82AXYuSbqaRwHmG/MAA5Bec0E12lPHeLw4+3z4+Zjyjgt/yjkY1j8nUnYq96bebYxt2ue5Rzo26iAG66Q/nDhTFW0LvSVTcLgxOBrDywr0Ctx9aDPJlLSYBXuX/IOxGnzzkqheAPNwz9TikWTHmXGzmMqi7nSNVbAXJwHzK1R91Fro72z6TLEVTTzijmwpxBiHxx1VPnkx0/qs4CZZ1d0MJmZaOLTsnh1AWeGADn9Ejf0xmjs/jvmDYF0bLZAtObfLhwxfFJWX+gfTXLLBO0hRLlztfuN+eUBo0HHK5OR62Qs81ETTcJ+Ae9L53Ya+2CmTytQJN7a7CpiyrURnxZwVuYd3p0OkAe/8tR3Z9kos5tuJ7QNoNLzYNa5mHT0unZ/mILrHqV8WZiLo74eIf7eiSpedN/oW2ojPbHovIvJAh5G751bQu2RP7V19mgie0LGMwdgMOKNsQ8O3A9KSsl2tKSJVb+C5qfJRknOUSLEA99Q334wOXhcMv6ODt6fnka2M2PlkT/eM17aBgOwfIwYK/THidEQalLK+KNNXWO8IBC4n6fT+FzrmON7j+CZPwh55gAH+EDqdKquDvaMaQvefui0/xiE0PWfaHlQ2HJItAFgTTKmDZW/8L6Z7QI83+Pi6Feftfy9gIGHk7QvvDjvhnbAoeuW5gct242NQjrc4xx7RRY9eqpp1N+A7y2rzm+Hpf7D/dfm+Ry7ruRBhMONDDfG4cXGA6f4KrCmG6h0fc26oTg7h5a8Mr4+zXvqflX9RBev8x4nPH+roH7GbxAqr0y5WrvVznZ+QYk1hX0zIavwjpkYKNIK0ye7B719rLjSlK2IvbOOTk1NBd4T97e63rAOxL3ZbeRxJTvS9q7vzEF1B6BpYgz6jNUk/1jjpOrELt2Yp0r+aTOm2PL7GyoiLtCleftrdiKO7/fGNb4drG3T9qekvx22Pbm/9Yy7FO/I2iaHcf+qSZr9Lj3dt3Z7YVcYsb9SVCF7MQa2zDX2cReYx+IKU5k1HMb+Nz0HTcVSqTrb7LKCCQNyxgc1uvQPxFMYZCLNiLZhXXV4f6OwjPAS3JPWWHR0MUA7af1t9oX//gBEyhPSRuYNFOmXf429mh+gDunVmncfWU3IiLNEhtwd96G094oPppRRAU1Lyvv1VKfrJnbX/Su2rDGSEUf04kFy2Zyu+6fvyyY4ikgowpQDtlbEZ03HlF6/cVLfoSJQUVrR/HQa5bISE1dk3jdgmiL9lTyZm8druZDML093+JTmoe/De1TEirhftX6JPb8PtPH/yXH1HNc8qgECT/OE0yZWAR8LUpMhrJh6ZF+eN/vhtWLKpyAOtY1CzHMn7hQtO/rx7wfeW+eHhvr/D+jN9seTWnobHPCw2VDYicvYhvCHYvi6OVKTPDIDAcHpYla1nt9ADpVEMwqeVFTJadRGS8t8QKBhiHNGFQByillLD8heUUqXI/4Ayl2MPOjop9B3Q/P2DaECilDpwzT100mQsvwEE/33BIlEg9EhyFMFVKXac7aCa87eXcKtd1CfK6PVgJYEi/qV0DDNnIs3Rm9r1ZTN0PFpLcrdjKvMDO2mQS50oHpWMj80OEmkAX3Id0eAsViWc7L/3cjK6/PQSr1wsVYSqXlw8IS6SX6knu6+x0oZjWJta0MyvPkX0dJrQhQz6Dg3NVGqOqzbHxacH69Ob0rKH88aqhQ6DnDVvfq0Kk5/anJc3zoyhYd1GyJmBvleu3GLL9ISmd7WQZzNI29+AIvcPEMUNr/P/Wb3ayXBx+5yA2M/21tYV0FGkFppjkolYwQUuNtMq1Kcqf2vBje3evynISJ/doci6qcjCshJz8wSODHwPBrJyFhzbjM0EwnkpU3Lb04zOzaQMEx9eV72nMJheF+n3shXekRFotgyPPBU7JyCXyFyNcc6WGguK2+OwYMZ4Ton4DwyRzGVdmQPxakhxqAdUqQqFTx43jYdgpvF9njaC3WWPmYnsqjuPBRZV0gkYySIKURFaiCAqJIppLKmmCQPCsEyBtT5P38GDyExRivgvnJBaoG4wYvCJhTBWQlDa3nMuhhoTouqhu04BBCH7Q38t8b5RrV/bs/AXAOu2E0sPAS322RIDOLYgJ0M2KnOUpdy4t8UDOXuF4u0/jFxz5vHDp20ZtgR8Und4qNeSLDUVvj1AZZTqWcaj1h+MF1Idg5JlNogDA6h0Bl1rwZUDbnboOi6jVZn+BwqRAq+s25YKLUuZdxZrha6nV3D7d2738hh5Vkv5G7fwLEwDFXgwDmsyu1+macbZFjOUOeiZ/4CbaPxI851CEiyns0PTuT93ZiJpx6c44uJWPXt54PwPvbMX2xo7+eByHUKALmUQ6E81xGMmsm0QTctRJ4ExVOXRvykrXgBFdaql3Ak1JBkqGLL2ZxFCTw394loPcUYyg10UQL8AV8L9u0hYdfxa80d0+AObSwSSMS2e4H97wdaplkrr3nCIhTHHrT13lc265rRLD8zb7R0uhIkWzJG49UcaXiePZNLQaz4G5Ur0HfBbNfD1T9Sq21cGg0JIrpLIPO4Yr8Kou534DxrETMlQdniqUTkT4OpRqNF3aqmC96/UPRE7injJTtEn6ZD0wYmmJ2vWpbWqA7mHG3+VbWp9CZTosOJd9f3qlmIbA6CX4EVhkfO4sgKcA1kmJbnCe28OodzmkjQIvQNAenLxDubundRFEvFLw4Dsf5fOTb/eW8z3d46uF9zfu3Ue/+Jxh97jLP72ZvIRJDU9OXA7a3bv0DB7+O+XJnn86GIJncJF56ATajN0/6jOkb7HBZkLTEfehDq/KxD8UkoiD82vgnoUzGv67Dm5y9sRNRV0vHiyBm41I8xGF/3QtNA3m7tuO0iowAY5r8ce5w7UOPthndh+VB1bBJWUGnkCYP0jEEzUVIMIgFxN2kMnuwWrLgfs7pdgqISzDrBLASwum6ieItElVBBugqoSvY1DO3q5Kd8jEs8DZCt9y0oVGNDUuwGLKzv+03LlatOUSoU3n3wcIVBUGXuJDaflXq+vA9pg9bd4quAvq9giDNmaXXcCXs1j6t94FYKcjpL4bRsVpDkzZvCpNZ9CSwPq/S4xWGxu75dxWqlz/7SVnYIcOhx0fCzYfvzDhCq+yWcQIaHU+eKfXEtxXb5V7da/BdfAu/Lg6iPWCrtOiRkT9Lak0e1VrrjbD8JcjHPk2b0r5aO9/dXn50GZ3TRQkvRe0vsT+KxoFZNf+6uKcmrev8X1wb4Kre7BP/DXxwXoK2mb5Qc4s67gLrvKIlHb7ONgZMqpbUC2BwVBehwOV+P061LtJzYmHqY2/wnkjD6dQ/QUYfh25SuX+48ibW6sekRfRtgSV8c6bAxy1nYWbP7MPP9oF9rj2DacyHJx2gU5aBHFxox0xT6kDbCTJNgDde+FoTd166gGCT7P5n3zmhZJx4EshKV/yPMilb5v5Sf+U/TJXvcbqn8fRiESx3vJyAPM2NSQLpLHaLegz3ByXVAoC6eg7W+ACCzWeqfYsqKK6pnmeVe2ZLfD/5qsg0WDVxVh/pc8yGB4hYd5KHX9zkiMaPsEgl0bAYOVN/2jLiML0Skj0TRCULoXTHMNqRo8ZC1wZw8ARkviDlD/Uf+HMpDpsFJDt0YG3nsd6byARSItUYppomSVW+CLMlBOMv5Y4fxH1jG1W4LEKBTzB1M0wHDrRyUoC8Cc0ZdcBYAAAAAA==">gromedit</h1>
-  <div class="seg" role="radiogroup" aria-label="할 일">
-    <label><input type="radio" name="mode" value="list" checked><span>내 영상</span></label>
-    <label><input type="radio" name="mode" value="new"><span>만들기</span></label>
-    <label><input type="radio" name="mode" value="find"><span>여행 찾기</span></label>
-    <label><input type="radio" name="mode" value="size"><span>용량</span></label>
+  <div class="seg" role="radiogroup" aria-label="Pages">
+    <label><input type="radio" name="mode" value="list" checked><span>My films</span></label>
+    <label><input type="radio" name="mode" value="new"><span>Create</span></label>
+    <label><input type="radio" name="mode" value="find"><span>Find trips</span></label>
+    <label><input type="radio" name="mode" value="size"><span>Storage</span></label>
   </div>
-  <button type="button" id="queue" class="tap" aria-label="AI 대기열"></button>
-  <button type="button" id="setup" aria-label="설정"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+  <button type="button" id="queue" class="tap" aria-label="AI queue"></button>
+  <button type="button" id="setup" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
 </header>
 
 <main id="shelf">
-  <section aria-labelledby="h-list"><div class="head"><h2 id="h-list">내 영상</h2><button type="button" id="pick" class="text" hidden>선택</button></div><p class="hint" id="listhint" role="status"></p><div id="list" class="shelf"></div></section>
-  <div id="pickbar" hidden><b id="picksum" role="status"></b><button type="button" id="pickdel" class="danger">지우기</button></div>
+  <section aria-labelledby="h-list"><div class="head"><h2 id="h-list">My films</h2><button type="button" id="pick" class="text" hidden>Select</button></div><p class="hint" id="listhint" role="status"></p><div id="list" class="shelf"></div></section>
+  <div id="pickbar" hidden><b id="picksum" role="status"></b><button type="button" id="pickdel" class="danger">Move to Trash</button></div>
 </main>
 
 <main id="new" hidden>
-  <section aria-labelledby="h-trip"><h2 id="h-trip">어느 여행?</h2>
-    <button type="button" id="up"><svg aria-hidden="true"><use href="#i-send"/></svg>사진·영상 올리기</button>
+  <section aria-labelledby="h-trip"><h2 id="h-trip">Which trip?</h2>
+    <button type="button" id="up"><svg aria-hidden="true"><use href="#i-send"/></svg>Upload photos and videos</button>
     <input type="file" id="files" accept="image/*,video/*,.heic,.heif,.mts,.mkv" multiple hidden>
     <div id="trips" class="row" role="radiogroup" aria-labelledby="h-trip"></div>
     <div id="newbox" hidden>
-      <div class="field"><label for="upname">여행 이름</label><input id="upname" type="text" maxlength="60" placeholder="2026 부산" autocomplete="off"></div>
+      <div class="field"><label for="upname">Trip name</label><input id="upname" type="text" maxlength="60" placeholder="2026 Busan" autocomplete="off"></div>
       <div id="uplist" role="status"></div>
-      <details id="ownpath"><summary>컴퓨터에 있는 폴더 쓰기</summary><div class="field"><label for="newpath">여행 폴더의 전체 경로</label><input id="newpath" type="text" placeholder="/Users/me/Pictures/2024 교토" autocomplete="off" spellcheck="false"></div></details>
+      <details id="ownpath"><summary>Use a folder on this computer</summary><div class="field"><label for="newpath">Full path of the trip folder</label><input id="newpath" type="text" placeholder="/Users/me/Pictures/2024 Kyoto" autocomplete="off" spellcheck="false"></div></details>
     </div>
     <div id="facts"></div>
   </section>
-  <section aria-labelledby="h-plan"><h2 id="h-plan">어떤 느낌?</h2><div id="plans" class="row" role="radiogroup" aria-labelledby="h-plan"></div></section>
-  <section aria-labelledby="h-len"><h2 id="h-len">길이</h2><div id="len"></div></section>
-  <section aria-labelledby="h-split"><h2 id="h-split">몇 편으로?</h2><div id="split" class="split"></div></section>
+  <section aria-labelledby="h-plan"><h2 id="h-plan">Which style?</h2><div id="plans" class="row" role="radiogroup" aria-labelledby="h-plan"></div></section>
+  <section aria-labelledby="h-len"><h2 id="h-len">Length</h2><div id="len"></div></section>
+  <section aria-labelledby="h-split"><h2 id="h-split">How many films?</h2><div id="split" class="split"></div></section>
   <section id="clipsec" aria-labelledby="h-clip">
-    <h2 id="h-clip">장면</h2>
+    <h2 id="h-clip">Scenes</h2>
     <p id="cliphint"></p>
-    <details><summary>직접 고르기</summary>
-      <p class="hint">누를 때마다 자동, 꼭 넣기, 빼기로 바뀌어요.</p>
+    <details><summary>Choose them myself</summary>
+      <p class="hint">Each tap changes it: automatic, must use, leave out.</p>
       <div id="clips"></div>
-      <button type="button" id="reset" class="text">추천대로 되돌리기</button>
+      <button type="button" id="reset" class="text">Back to the suggestion</button>
     </details>
   </section>
-  <section><details><summary>세부 설정</summary><div id="opts"></div></details></section>
+  <section><details><summary>More settings</summary><div id="opts"></div></details></section>
 </main>
 
 <main id="find" hidden>
-  <section aria-labelledby="h-years"><h2 id="h-years">구글 포토에서 여행 찾기</h2>
-    <p class="hint">누른 해만 찾아요. 찾은 여행은 아래에 후보로 모아 둬요.</p>
+  <section aria-labelledby="h-years"><h2 id="h-years">Find trips in Google Photos</h2>
+    <p class="hint">Only the year you tap is searched. The trips found are collected below.</p>
     <p class="hint" id="findmsg" role="status"></p>
     <ul id="years"></ul>
   </section>
-  <section aria-labelledby="h-found"><h2 id="h-found">여행 후보</h2><div id="found"></div></section>
+  <section aria-labelledby="h-found"><h2 id="h-found">Trips found</h2><div id="found"></div></section>
 </main>
 
 <main id="size" hidden>
   <section aria-labelledby="h-size">
-    <h2 id="h-size">완성 영상</h2>
+    <h2 id="h-size">Finished films</h2>
     <p class="big" id="sum"></p>
     <div class="disk" id="disk"></div>
     <ul class="key" id="key"></ul>
   </section>
-  <section aria-labelledby="h-each"><h2 id="h-each">영상별 용량</h2><ul class="sizes" id="each"></ul></section>
-  <section aria-labelledby="h-org"><h2 id="h-org">원본 여행 폴더</h2><ul class="sizes" id="orig"></ul></section>
+  <section aria-labelledby="h-each"><h2 id="h-each">Size of each film</h2><ul class="sizes" id="each"></ul></section>
+  <section aria-labelledby="h-org"><h2 id="h-org">Original trip folders</h2><ul class="sizes" id="orig"></ul></section>
 </main>
 
-<form class="ask" id="ask" hidden aria-label="Claude에게 요청">
+<form class="ask" id="ask" hidden aria-label="Request to Claude">
   <div class="chips" id="chips"><div id="marks"></div><div id="asks"></div></div>
   <div class="box">
-    <textarea id="memo" rows="1" aria-label="요청 내용" placeholder="바라는 점을 적어 주세요"></textarea>
-    <button id="send"><svg aria-hidden="true"><use href="#i-send"/></svg><span>만들기</span></button>
+    <textarea id="memo" rows="1" aria-label="Your request" placeholder="What would you like?"></textarea>
+    <button id="send"><svg aria-hidden="true"><use href="#i-send"/></svg><span>Create</span></button>
   </div>
   <p id="status" role="status"></p>
 </form>
@@ -94,48 +96,49 @@
 <dialog id="about" aria-labelledby="h-about">
   <h2 id="h-about"></h2>
   <div class="rows"><video playsinline controls preload="none"></video><div id="aboutbody"></div></div>
-  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="useplan" class="main">이 느낌으로 하기</button></div>
+  <div class="acts"><button type="button" data-close>Close</button><button type="button" id="useplan" class="main">Use this style</button></div>
 </dialog>
 <dialog id="menu" aria-labelledby="h-menu">
   <h2 id="h-menu"></h2>
-  <div class="acts col"><a id="menuedit" class="main">편집하기</a><button type="button" id="menuup"></button><button type="button" id="menudel">지우기</button><button type="button" data-close>닫기</button></div>
+  <div class="acts col"><a id="menuedit" class="main">Edit film</a><button type="button" id="menuup"></button><button type="button" id="menudel">Move to Trash</button><button type="button" data-close>Close</button></div>
 </dialog>
 <dialog id="upload" aria-labelledby="h-upload">
   <h2 id="h-upload"></h2>
-  <h3>누가 볼 수 있나요?</h3><div id="upwho"></div>
-  <p class="hint">Claude가 제목과 설명, 음악 출처를 적어 올리고 링크를 이 목록에 등록해요. 비공개는 나만, 일부 공개는 링크를 아는 사람만 볼 수 있어요.</p>
-  <p class="hint" id="upold">유튜브에 있는 예전 영상은 지우지 않아요. 목록의 링크만 새 영상으로 바뀌어요.</p>
+  <h3>Who can see it?</h3><div id="upwho"></div>
+  <p class="hint">Claude writes the title, description and music credits, uploads the film and saves the link in this list. Private: only you. Unlisted: anyone with the link.</p>
+  <p class="hint" id="upold">The old video on YouTube is not deleted. Only the link in this list changes to the new one.</p>
   <p class="hint said" role="status"></p>
-  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="upgo" class="main">올리기</button></div>
+  <div class="acts"><button type="button" data-close>Close</button><button type="button" id="upgo" class="main">Upload</button></div>
 </dialog>
 <dialog id="del" aria-labelledby="h-del">
   <h2 id="h-del"></h2>
   <div id="delbody"></div>
   <p class="hint said" role="status"></p>
-  <div class="acts"><button type="button" data-close>취소</button><button type="button" id="delgo" class="danger">지우기</button></div>
+  <div class="acts"><button type="button" data-close>Cancel</button><button type="button" id="delgo" class="danger">Move to Trash</button></div>
 </dialog>
 <dialog id="scan" aria-labelledby="h-scan">
   <h2 id="h-scan"></h2>
-  <p>Claude가 로그인된 브라우저로 구글 포토를 천천히 보면서 여행 같은 기간을 골라요. 사진은 보기만 하고, 지우거나 옮기지 않아요.</p>
+  <p>Claude looks through Google Photos slowly in the signed-in browser and picks periods that look like trips. It only looks at the photos and never deletes or moves them.</p>
   <p class="hint said" role="status"></p>
-  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="scango" class="main">찾기 시작</button></div>
+  <div class="acts"><button type="button" data-close>Close</button><button type="button" id="scango" class="main">Start searching</button></div>
 </dialog>
 <dialog id="tripfilm" aria-labelledby="h-tripfilm">
   <h2 id="h-tripfilm"></h2>
   <p class="hint" id="tripfilmsub"></p>
-  <div class="rows"><h3>어떤 느낌?</h3><div id="tripplans"></div><p class="hint" id="tripplan"></p><h3>몇 편으로?</h3><div id="tripsplit" class="split"></div><h3 id="h-triplen">길이</h3><div id="triplen"></div>
-    <div class="field"><label for="tripmemo">바라는 점</label><textarea id="tripmemo" rows="3" maxlength="3000" placeholder="비워 둬도 돼요"></textarea></div></div>
-  <p class="hint">Claude가 이 기간의 사진과 영상을 골라 이 컴퓨터로 받은 뒤 끝까지 만들어요. 유튜브에는 올리지 않아요.</p>
+  <div class="rows"><h3>Which style?</h3><div id="tripplans"></div><p class="hint" id="tripplan"></p><h3>How many films?</h3><div id="tripsplit" class="split"></div><h3 id="h-triplen">Length</h3><div id="triplen"></div>
+    <div class="field"><label for="tripmemo">Anything you would like</label><textarea id="tripmemo" rows="3" maxlength="3000" placeholder="You can leave this empty"></textarea></div></div>
+  <p class="hint">Claude chooses photos and videos of this period, downloads them to this computer and finishes the film. It does not upload to YouTube.</p>
   <p class="hint said" role="status"></p>
-  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="tripgo" class="main">만들기 시작</button></div>
+  <div class="acts"><button type="button" data-close>Close</button><button type="button" id="tripgo" class="main">Start making</button></div>
 </dialog>
 <dialog id="sheet" aria-labelledby="h-sheet">
   <h2 id="h-sheet"></h2>
   <p id="sheetsub"></p>
-  <pre id="prompt" tabindex="0" aria-label="완성된 요청"></pre>
-  <div class="acts"><button type="button" id="relay" class="main">Claude에게 보내기</button></div>
-  <div class="acts"><button type="button" id="copy">다시 복사</button><button type="button" id="save">파일로 저장</button><button type="button" id="close">닫기</button></div>
+  <pre id="prompt" tabindex="0" aria-label="The finished request"></pre>
+  <div class="acts"><button type="button" id="relay" class="main">Send to Claude</button></div>
+  <div class="acts"><button type="button" id="copy">Copy again</button><button type="button" id="save">Save as a file</button><button type="button" id="close">Close</button></div>
 </dialog>
+<script>translatePage()</script>
 <script src="prompt.js"></script>
 <script src="relay.js"></script>
 <script src="app.js"></script>

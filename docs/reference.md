@@ -56,10 +56,17 @@ To rebuild a film defined in `samples.py`, run `music.py`, then `samples.py <id>
 | `web/player.js` | Preview player |
 | `web/prompt.js` | The text of requests to Claude |
 | `web/relay.js` | Settings, sending requests and the queue |
+| `web/i18n.js`, `ko.js` | Languages |
 
 **Preview.** Opening a film loads the parts it uses, its music and its sounds in playing order. The play button turns on when enough has loaded to play without stopping.
 
 **Film list.** Tapping a film with a YouTube link opens YouTube. Tapping any other film opens the editor. The ⋯ menu has edit, upload to YouTube and delete.
+
+## Languages
+
+The pages, the server's answers and the requests to Claude are in English or Korean. English is the default. Each browser keeps its own choice, made in the settings. Film titles, captions and notes stay as they were written, and the caption language is a separate setting of each new film (Korean at first).
+
+The code is written in English, and `web/ko.js` holds the Korean for each sentence. To add a language, make a file like it, add it to `LANGS` and `WORDS` in `web/i18n.js`, and load it in both pages. `checks/i18n.test.mjs` finds sentences without a translation.
 
 ## Sending requests to Claude
 

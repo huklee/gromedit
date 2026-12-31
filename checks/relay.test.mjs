@@ -72,11 +72,11 @@ test('a request goes to the saved thread, and every failure says why', async t =
   // anything typed in the queue: opens the video that was changed, or none
   const py = (...a) => execFileSync(path.join(import.meta.dirname, '../.venv/bin/python'), [path.join(import.meta.dirname, '../project.py'), 'done', ...a], { env: { ...process.env, TRIP_PROJECTS: dir }, stdio: 'pipe' });
   for (const key of ['f1', 'f2']) assert.equal((await call('relay', 'POST', { text: 'x', ask: { id: 'free', key, text: '아무거나' } }))[0], 200);
-  assert.deepEqual((await call('queue', 'GET'))[1].open.map(a => [a.id, a.name]).slice(0, 2), [['free', '바로 부탁'], ['free', '바로 부탁']]);
+  assert.deepEqual((await call('queue', 'GET'))[1].open.map(a => [a.id, a.name]).slice(0, 2), [['free', 'Free request'], ['free', 'Free request']]);
   py('free', 'f1', '답'); py('free', 'f2', '고침', '7');
   assert.deepEqual((await call('queue/done', 'GET'))[1].slice(0, 2).map(a => [a.id, a.summary]).sort(), [['7', '고침'], ['free', '답']]);
 
-  answer = [404, 'unknown thread']; assert.match((await send())[1].error, /스레드를 찾지 못했/);
-  answer = [404, '404 page not found']; assert.match((await send())[1].error, /릴레이 기능이 없/);
-  stub.closeAllConnections(); stub.close(); assert.match((await send())[1].error, /연결하지 못했/);
+  answer = [404, 'unknown thread']; assert.match((await send())[1].error, /thread was not found/);
+  answer = [404, '404 page not found']; assert.match((await send())[1].error, /has no relay/);
+  stub.closeAllConnections(); stub.close(); assert.match((await send())[1].error, /Could not reach/);
 });

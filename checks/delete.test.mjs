@@ -25,7 +25,7 @@ test('all or nothing, everything of a video goes, the rest stays', async t => {
   rmSync(at("trash"), { recursive: true }); assert.equal(await del(['1']), 404); // it could not be moved: everything is back
   assert.ok(existsSync(at('1.json')) && existsSync(at('history/1/00001.json')) && existsSync(at('samples/1.mp4')));
   mkdirSync(at('trash')); assert.equal(await del(['1']), 200);
-  const gone = at('trash', '여행 편집실 1 a b 1');
+  const gone = at('trash', 'gromedit 1 a b 1');
   for (const f of ['projects/1.json', 'projects/history/1/00001.json', 'projects/asks/1.json', 'web/data/samples/1.mp4', 'web/data/samples/1.jpg', 'web/data/samples/1.done.json']) assert.ok(existsSync(path.join(gone, f)), f);
   assert.ok(!existsSync(at('1.json')) && !existsSync(at('samples/1.mp4')) && !existsSync(at('history/1')));
   assert.deepEqual(JSON.parse(readFileSync(at('samples/index.json'))), [{ id: '2' }, { id: '3' }]);
