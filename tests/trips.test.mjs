@@ -21,6 +21,7 @@ test('busy days, saving, taking out, looking again', async t => {
   const app = spawn(process.execPath, [path.join(root, 'server/index.mjs')], { env }); t.after(() => { app.kill(); rmSync(dir, { recursive: true }); }); await once(app.stdout, 'data');
   const call = async body => { const r = await fetch(`${base}/api/trips`, body && { method: 'POST', headers: { origin: base, 'content-type': 'application/json' }, body: JSON.stringify(body) }); return [r.status, await r.json()]; };
   const year = async y => (await call())[1].years.find(x => x.year === y), save = rows => { writeFileSync(path.join(dir, 'in.json'), JSON.stringify(rows)); py('save', '2019', path.join(dir, 'in.json')); };
+  assert.equal((await call())[1].partner, ''); writeFileSync(path.join(dir, 'google-partner.txt'), 'AF1QipZ\n'); assert.equal((await call())[1].partner, 'AF1QipZ');
   assert.deepEqual(await year(2020), { year: 2020, photos: 20, videos: 0, run: false });
   const trip = { title: '부산', place: '대한민국 부산', start: '2019-08-11', end: '2019-08-13', sure: true, note: '비행기', photo: 'AF1QipX', partner: ['AF1QipP'] };
   save([trip, { ...trip, title: '새해', start: '2019-12-31', end: '2020-01-01', sure: false }]);

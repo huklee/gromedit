@@ -7,6 +7,12 @@ from functools import cache
 from PIL import Image, ImageDraw, ImageFont
 from .paths import FF, ROOT
 
+# BOX: {place: (west, south, east, north)} of the land, where it does not simply go on to the east. CARDS: {film: [dict(arguments of mapcard, without key), ...]}
+try:
+    from cards import BOX, CARDS  # cards.py in the repository folder, not in Git: it holds real trips
+except ModuleNotFoundError:
+    BOX, CARDS = {}, {}
+
 FONT, WORK = "/System/Library/Fonts/AppleSDGothicNeo.ttc", ROOT / "out/samples"
 
 SEA, LAND, GREEN, ROAD, RAIL, INK, ROUTE, EAT = "#a8d4e6", "#f6efdf", "#cfe2b8", "#ffffff", "#b9ab97", "#2b2a33", "#ff5a3c", "#d99100"
@@ -48,7 +54,6 @@ def rings(ways):
     return out
 
 
-BOX = {}  # west, south, east, north of the land, where it does not simply go on to the east
 
 
 @cache
@@ -184,8 +189,6 @@ def mapcard(place, day, title, stops, views, sec, key, marks=(), food=(), train=
         sys.exit("map card render failed")
     return str(path)
 
-
-CARDS = {}
 
 if __name__ == "__main__":  # usage: .venv/bin/python -m gromedit.mapcard 26   first a self-check: an open coast running south keeps the east as land; one running east keeps the north
     assert close([(5, 10), (5, 0)], (0, 0, 10, 10)) == [(5, 10), (5, 0), (10, 0), (10, 10)]

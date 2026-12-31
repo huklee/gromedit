@@ -88,7 +88,9 @@ Claude reports the end of a request with `.venv/bin/python -m gromedit.project d
 
 Choose a year to have Claude look for trips in that year of Google Photos. It never runs by itself. The steps are in [`profile/find-trips.md`](../profile/find-trips.md).
 
-Photo counts per year come from the list of capture times that gphotos-sidecar keeps on this Mac. Set `TRIP_LIBRARY` to use another file. Making a film from a found trip asks Claude to download that period to `out/trips/` first.
+Photo counts per year come from the list of capture times that gphotos-sidecar keeps on this Mac. Set `TRIP_LIBRARY` to use another file. Google Photos opens photos that only your partner shared under the partner's address. To make those links work, save the id after `partner/` in `projects/google-partner.txt`.
+
+Making a film from a found trip asks Claude to download that period to `out/trips/` first.
 
 ## YouTube upload
 
