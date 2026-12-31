@@ -185,4 +185,4 @@ npm test
 
 ## 라이선스
 
-아직 정하지 않아서 모든 권리를 보유해요.
+[MIT](LICENSE)예요. 함께 들어 있는 제목 글꼴(`web/assets/title.woff`, 검은고딕)은 [SIL Open Font License 1.1](https://openfontlicense.org)을 따르고, 음악, 사진, 지도 데이터는 각자의 라이선스를 따라요.

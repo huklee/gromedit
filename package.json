@@ -1,6 +1,7 @@
 {
   "name": "gromedit",
   "private": true,
+  "license": "MIT",
   "description": "Turns a folder of trip videos and photos into short vlogs",
   "scripts": {
     "start": "node server/index.mjs",

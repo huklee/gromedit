@@ -185,4 +185,4 @@ Run `.venv/bin/python -m gromedit.library` once before the tests, because one of
 
 ## License
 
-No license has been chosen yet, so all rights are reserved.
+[MIT](LICENSE). The bundled title font (`web/assets/title.woff`, Black Han Sans) is under the [SIL Open Font License 1.1](https://openfontlicense.org). Music, photos and map data keep their own licenses.
