@@ -19,7 +19,7 @@ test('upload: names, folders, refusals', async t => {
 
   assert.equal((await make({ name: '2026 부산' }))[1].dir, '2026 부산');
   assert.equal((await make({ name: '2026 부산' }))[1].dir, '2026 부산 2'); // never into a folder that is there
-  assert.match((await make({}))[1].dir, /^\d{4}-\d\d-\d\d 업로드$/);
+  assert.match((await make({}))[1].dir, /^\d{4}-\d\d-\d\d upload$/);
   assert.equal((await make({ name: '../../a"$(x)`' }))[1].path, path.join(dir, 'up', 'a (x)'));
   assert.deepEqual(await put('2026 부산', 'image.jpg'), [200, { name: 'image.jpg' }]);
   assert.deepEqual(await put('2026 부산', 'image.jpg', 'xyz'), [200, { name: 'image 2.jpg' }]); // phones call every photo the same

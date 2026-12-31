@@ -37,7 +37,7 @@ def sources():
     for p in sorted((ROOT / "out/photos/framed").glob("*.jpg")):
         out.append((sha(p)[:10], p, {"kind": "photo", "framed": True, "name": p.name, "trip": p.name[:4], "time": p.name[:10], "note": "", "star": 1}))
     for p in sorted((ROOT / "out/samples").glob("card*.mp4")):
-        out.append((sha(p)[:10], p, {"kind": "video", "card": True, "name": p.name, "trip": "", "time": "", "note": "날짜 카드", "star": 0}))
+        out.append((sha(p)[:10], p, {"kind": "video", "card": True, "name": p.name, "trip": "", "time": "", "note": "Day card", "star": 0}))
     return out
 
 

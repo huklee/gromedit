@@ -26,7 +26,7 @@ const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 async function api(path, method = 'GET', body) {
   const r = await fetch('api/' + path, { method, headers: method === 'GET' ? {} : { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.error || `서버 오류 ${r.status}`), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(d.error || T('Server error {0}', r.status)), { status: r.status });
   return d;
 }
 function use(next) { clips = next; pl.load(clips); if (sel && !valid(sel)) { sel = null; panel = null; } }
@@ -54,7 +54,7 @@ let dirty = new Set(), saving = false, timer = 0;
 const say = (t, bad) => { $('#saved').textContent = t; $('#saved').classList.toggle('bad', !!bad); };
 function changed(label) {
   if (undo.length > 100) undo.shift();
-  dirty.add(label); say('저장 중'); buttons();
+  dirty.add(label); say(T('Saving')); buttons();
   clearTimeout(timer); timer = setTimeout(save, 500);
 }
 const keep = () => store('draft:' + P.id, JSON.stringify({ rev: P.rev, clips: O.dropEmpty(clips), memo: P.memo || '' })); // survives a closed tab or a lost connection
@@ -69,10 +69,10 @@ async function save() {
       if (!there || !same(there.clips, JSON.parse(JSON.stringify(sent.clips))) || (there.memo || '') !== sent.memo) throw e;
       p.rev = there.rev;
     }
-    say(dirty.size ? '저장 중' : '저장됨'); if (!dirty.size) { store('draft:' + P.id, null); keepUndo(); }
+    say(dirty.size ? T('Saving') : T('Saved')); if (!dirty.size) { store('draft:' + P.id, null); keepUndo(); }
   } catch (e) {
     what.forEach(w => dirty.add(w));
-    if (e.status === 409) conflict(); else if (e.status === 400) say(e.message, true); else { say('연결을 기다리는 중', true); clearTimeout(timer); timer = setTimeout(save, 4000); }
+    if (e.status === 409) conflict(); else if (e.status === 400) say(e.message, true); else { say(T('Waiting for the connection'), true); clearTimeout(timer); timer = setTimeout(save, 4000); }
     saving = false; return;
   }
   saving = false;
@@ -86,27 +86,27 @@ async function pull(note) { // take what is on the server
 }
 function conflict() {
   pl.pause();
-  sheet('conflict', '다른 곳에서 먼저 수정했어요', `<p>다른 기기나 Claude가 ${P.id}번을 고쳤어요. 어느 쪽을 쓸까요?</p><div class="acts"><button type="button" data-do="theirs">그쪽 것 쓰기</button><button type="button" data-do="mine" class="main">내 것으로 덮기</button></div>`);
+  sheet('conflict', T('It was changed somewhere else first'), `<p>${T('Another device or Claude changed film {0}. Which one do you want to use?', P.id)}</p><div class="acts"><button type="button" data-do="theirs">${T('Use the other one')}</button><button type="button" data-do="mine" class="main">${T('Overwrite with mine')}</button></div>`);
 }
 let aiNow = null;
 function drawAI(next) {
-  if (next) { if (aiNow && next.unseen > aiNow.unseen) say('Claude가 다 고쳤어요'); aiNow = next; }
+  if (next) { if (aiNow && next.unseen > aiNow.unseen) say(T('Claude finished the changes')); aiNow = next; }
   const { run, unseen } = aiNow || { run: 0, unseen: 0 }, h = $('#hist'), t = $('#tools [data-act=ask] :is(svg, .spin)');
   h.innerHTML = (run ? '<span class="spin"></span>' : icon('hist')) + (unseen ? '<span class="dot"></span>' : '');
-  h.setAttribute('aria-label', `수정 기록${run ? ', Claude가 고치는 중' : ''}${unseen ? ', 새로 고친 내용 있음' : ''}`);
+  h.setAttribute('aria-label', run ? T('Changes, Claude is working') : unseen ? T('Changes, new ones to see') : T('Changes'));
   if (t) t.outerHTML = run ? '<span class="spin"></span>' : icon('chat');
 }
 // one list, newest first: what Claude was asked and did, and what was edited by hand
 async function showChanges() {
   const { asks, log } = await api(`projects/${P.id}/changes`), when = s => s.slice(5, 16).replace('T', ' '), rows = [];
-  let left = log.map(x => ({ ...x, what: x.what.split(', ').filter(w => w !== '부탁 메모').join(', ') })).filter(x => x.what);
+  let left = log.map(x => ({ ...x, what: x.what.split(', ').filter(w => inEnglish(w) !== 'Request note').map(w => T(w)).join(', ') })).filter(x => x.what);
   for (const a of asks) {
     const mine = x => x.by === 'claude' && x.at >= a.at && (!a.end || x.at <= a.end), did = left.filter(mine); left = left.filter(x => !mine(x));
-    rows.push([a.end || a.at, `<li class="claude"><small>${when(a.end || a.at)} · Claude</small>${a.end ? `<b>${a.seen ? '' : '<span class="dot"></span>'}${esc(a.summary)}</b>` : a.late ? '<b>오래 답이 없어요. Claude 스레드를 확인해 주세요</b>' : '<b><span class="spin"></span>고치는 중</b>'}${a.text ? `<small>부탁: ${esc(a.text)}</small>` : ''}${did.length ? `<details><summary>자세히 ${did.length}개</summary>${did.map(x => `<p>${esc(x.what)}</p>`).join('')}</details>` : ''}</li>`]);
+    rows.push([a.end || a.at, `<li class="claude"><small>${when(a.end || a.at)} · Claude</small>${a.end ? `<b>${a.seen ? '' : '<span class="dot"></span>'}${esc(T(a.summary))}</b>` : a.late ? `<b>${T('No answer for a long time. Please check the Claude thread')}</b>` : `<b><span class="spin"></span>${T('Working on it')}</b>`}${a.text ? `<small>${esc(T('Request: {0}', a.text))}</small>` : ''}${did.length ? `<details><summary>${T('Details: {0}', did.length)}</summary>${did.map(x => `<p>${esc(x.what)}</p>`).join('')}</details>` : ''}</li>`]);
   }
-  for (const x of left) rows.push([x.at, `<li class="${x.by === 'web' ? '' : 'claude'}"><small>${when(x.at)} · ${x.by === 'web' ? '직접 편집' : 'Claude'}</small><b>${esc(x.what)}</b></li>`]);
+  for (const x of left) rows.push([x.at, `<li class="${x.by === 'web' ? '' : 'claude'}"><small>${when(x.at)} · ${x.by === 'web' ? T('Edited here') : 'Claude'}</small><b>${esc(x.what)}</b></li>`]);
   rows.sort((a, b) => a[0] < b[0] ? 1 : -1);
-  sheet('changes', '수정 기록', `<ul class="log">${rows.slice(0, 40).map(r => r[1]).join('') || '<li>아직 수정한 내용이 없어요.</li>'}</ul><div class="acts"><button type="button" data-do="versions">이전 버전으로 돌아가기</button><button type="button" data-close>닫기</button></div>`);
+  sheet('changes', T('Changes'), `<ul class="log">${rows.slice(0, 40).map(r => r[1]).join('') || `<li>${T('No changes yet.')}</li>`}</ul><div class="acts"><button type="button" data-do="versions">${T('Go back to an earlier version')}</button><button type="button" data-close>${T('Close')}</button></div>`);
   if (asks.some(a => a.end && !a.seen)) drawAI(await api(`projects/${P.id}/seen`, 'POST'));
 }
 $('#hist').onclick = () => { pl.pause(); done(); showChanges().catch(e => say(e.message, true)); };
@@ -119,7 +119,7 @@ async function poll() {
     if (!aiNow && s.ai.unseen) s.ai = await api(`projects/${P.id}/seen`, 'POST'); // opening the video is seeing what was done; the dot is for what finishes from now on
     drawAI(s.ai);
     if (s.exported !== P.exported) P.exported = s.exported;
-    if (s.rev > P.rev && !saving) { if (dirty.size || base) conflict(); else await pull('다른 곳에서 고친 내용을 불러왔어요'); }
+    if (s.rev > P.rev && !saving) { if (dirty.size || base) conflict(); else await pull(T('Loaded the changes made somewhere else')); }
     exportButton(); if ($('#sheet').open && $('#sheet').dataset.kind === 'export' && (job?.state === 'run' || was !== job?.state)) { if (was === 'run' && job?.state === 'done') all = await (await fetch('data/samples/index.json', { cache: 'no-cache' })).json(); drawExport(); }
   } catch { /* the next poll tries again */ } finally { clearTimeout(pollTimer); pollTimer = setTimeout(poll, job?.state === 'run' ? 1000 : 8000); }
 }
@@ -134,9 +134,9 @@ function film(c, n, w, h) {
   for (let k = 0; k * W < w; k++) x += `<i style="width:${W}px;${cell(it, still(c) ? c.in : Math.min(c.out - .05, c.in + (k * W + Math.min(W, w - k * W) / 2) / pps * s), W)}"></i>`;
   let wave = '';
   if (!still(c) && it.peaks) { const p = it.peaks.slice(Math.floor(c.in * 10), Math.ceil(c.out * 10)); wave = `<svg viewBox="0 0 ${p.length} 9" preserveAspectRatio="none"><path d="M0 9${[...p].map((v, i) => `V${9 - v}H${i + 1}`).join('')}V9z"/></svg>`; }
-  return `<div class="film" style="--sheet:url(${media(it, 'jpg')})">${x}</div>${wave}${w > 26 ? `<em>${n + 1}${c.speed && w > 60 ? ` · ${c.speed}배` : ''}${c.freeze && w > 60 ? ' · 정지' : ''}</em>` : ''}`;
+  return `<div class="film" style="--sheet:url(${media(it, 'jpg')})">${x}</div>${wave}${w > 26 ? `<em>${n + 1}${c.speed && w > 60 ? ` · ${c.speed}x` : ''}${c.freeze && w > 60 ? ` · ${T('still')}` : ''}</em>` : ''}`;
 }
-const SOUND = { boing: '뾰옹', ding: '딩동', dudung: '두둥', fail: '실패', minus: '감점', pop: '뽁', scratch: '끼익', shutter: '찰칵', tick: '틱', twinkle: '반짝', whoosh: '휙' };
+const SOUND = { boing: T('Boing'), ding: T('Ding-dong'), dudung: T('Ta-dum'), fail: T('Fail'), minus: T('Minus'), pop: T('Pop'), scratch: T('Scratch'), shutter: T('Shutter'), tick: T('Tick'), twinkle: T('Twinkle'), whoosh: T('Whoosh') };
 const tune = key => LIB.music.find(m => m.key === key)?.name || key;
 const isSel = (type, id, kind, k) => sel?.type === type && sel.id === id && (type === 'cut' || type === 'bgm' || (sel.k === k && (type === 'sound' || sel.kind === kind)));
 let mine = -1;
@@ -156,11 +156,11 @@ function drawTL() {
   for (let t = Math.max(0, Math.floor(x0 / gap) * gap); t < Math.min(x1, S.at(-1)); t += gap) put(`t:${t}`, gap, 'tick', t, t + gap, () => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}${gap < 1 && t % 1 ? '.5' : ''}`);
   for (let i = pl.cutAt(Math.max(0, x0)); i < clips.length && S[i] < x1; i++) {
     const c = clips[i], w = (S[i + 1] - S[i]) * pps;
-    put(`cut:${c.id}`, [c.src, c.in, c.out, c.speed, c.freeze, pps, i, h].join(), `cut${isSel('cut', c.id) ? ' sel' : ''}${c.gain === 0 ? ' mute' : ''}`, S[i], S[i + 1], () => film(c, i, w, h), `${i + 1}번째 컷`);
-    for (const x of O.texts(c)) { if (x.kind === 'subtitle') continue; put(`text:${c.id}:${x.kind}:${x.k}`, x.text, `text ${x.kind}${x.kind === 'note' || x.kind === 'pop' ? ' up' : ''}${isSel('text', c.id, x.kind, x.k) ? ' sel' : ''}`, S[i] + x.a, S[i] + x.b - 2 / pps, () => esc(x.text), `자막 ${x.text}`); }
-    c.sfx?.forEach(([a, name], k) => put(`sound:${c.id}::${k}`, name, `sound${isSel('sound', c.id, null, k) ? ' sel' : ''}`, S[i] + a, S[i] + a + 42 / pps, () => SOUND[name] || name, `효과음 ${SOUND[name] || name}`));
+    put(`cut:${c.id}`, [c.src, c.in, c.out, c.speed, c.freeze, pps, i, h].join(), `cut${isSel('cut', c.id) ? ' sel' : ''}${c.gain === 0 ? ' mute' : ''}`, S[i], S[i + 1], () => film(c, i, w, h), T('Cut {0}', i + 1));
+    for (const x of O.texts(c)) { if (x.kind === 'subtitle') continue; put(`text:${c.id}:${x.kind}:${x.k}`, x.text, `text ${x.kind}${x.kind === 'note' || x.kind === 'pop' ? ' up' : ''}${isSel('text', c.id, x.kind, x.k) ? ' sel' : ''}`, S[i] + x.a, S[i] + x.b - 2 / pps, () => esc(x.text), T('Caption: {0}', x.text)); }
+    c.sfx?.forEach(([a, name], k) => put(`sound:${c.id}::${k}`, name, `sound${isSel('sound', c.id, null, k) ? ' sel' : ''}`, S[i] + a, S[i] + a + 42 / pps, () => SOUND[name] || name, T('Sound: {0}', SOUND[name] || name)));
   }
-  for (const p of st.plan) put(`bgm:${clips[p.i].id}`, p.key, `bgm${isSel('bgm', clips[p.i].id) ? ' sel' : ''}`, p.a, p.b, () => `<span style="position:sticky;left:6px">♪ ${esc(tune(p.key))}</span>`, `음악 ${tune(p.key)}`);
+  for (const p of st.plan) put(`bgm:${clips[p.i].id}`, p.key, `bgm${isSel('bgm', clips[p.i].id) ? ' sel' : ''}`, p.a, p.b, () => `<span style="position:sticky;left:6px">♪ ${esc(tune(p.key))}</span>`, T('Music: {0}', tune(p.key)));
   for (const [k, e] of nodes) if (!seen.has(k)) { e.remove(); nodes.delete(k); }
   const g = grip(), on = !!g; $('#hl').hidden = $('#hr').hidden = !on;
   if (on) for (const [e, t] of [[$('#hl'), g.a], [$('#hr'), g.b]]) { e.style.left = half + t * pps + 'px'; e.style.top = g.top + 'px'; e.style.height = g.h + 'px'; }
@@ -192,12 +192,12 @@ for (const h of [$('#hl'), $('#hr')]) {
   h.addEventListener('pointermove', e => {
     if (!grab) return;
     const { side, i, from, c, txt, long } = grab, d = (e.clientX - grab.x) / pps, s = c.speed || 1;
-    if (txt) { const p = side === 'in' ? { a: clamp(0, txt.a + d, txt.b - .2) } : { b: clamp(txt.a + .2, txt.b + d, long) }; draft('자막 시간', O.setText(from, i, sel.kind, sel.k, p)); return; }
+    if (txt) { const p = side === 'in' ? { a: clamp(0, txt.a + d, txt.b - .2) } : { b: clamp(txt.a + .2, txt.b + d, long) }; draft('Caption time', O.setText(from, i, sel.kind, sel.k, p)); return; }
     const hold = still(c), max = hold ? c.in + 30 : item(c).seconds;
     const next = hold ? O.trim(from, i, 'out', c.out + (side === 'in' ? -d : d) * s, max) : O.trim(from, i, side, c[side] + d * s, max), n = next[i];
     // pulling the front edge keeps the back edge under the same spot of the screen, so the handle follows the finger
-    base ??= clips; baseLabel = '길이'; use(next); st.t = side === 'in' ? clamp(0, grab.t + O.len(n) - long, st.S.at(-1)) : Math.min(grab.t, st.S.at(-1)); st.i = pl.cutAt(st.t);
-    pl.peek(n, hold ? n.in : side === 'in' ? n.in : n.out - .05); drawTL(); $('#now').textContent = `${O.len(n).toFixed(1)}초`;
+    base ??= clips; baseLabel = 'Length'; use(next); st.t = side === 'in' ? clamp(0, grab.t + O.len(n) - long, st.S.at(-1)) : Math.min(grab.t, st.S.at(-1)); st.i = pl.cutAt(st.t);
+    pl.peek(n, hold ? n.in : side === 'in' ? n.in : n.out - .05); drawTL(); $('#now').textContent = T('{0}s', O.len(n).toFixed(1));
   });
   for (const e of ['pointerup', 'pointercancel']) h.addEventListener(e, () => { if (!grab) return; grab = null; quiet = Date.now(); done(); pl.show(st.t); refresh(); });
 }
@@ -228,7 +228,7 @@ function lift(x) {
   done(); navigator.vibrate?.(12); const r = $('#tlbox').getBoundingClientRect();
   sorting = { i, to: i, left: r.left, w: r.width, x: x - r.left, off: x - r.left - i * STEP - 26 };
   $('#sorter').hidden = false;
-  $('#sorter').innerHTML = `<p>${i + 1}번째 컷을 옮길 곳에 놓으세요</p>` + clips.map((c, n) => `<i class="${n === i ? 'from' : ''}" style="${pct(item(c), c.in)}"></i>`).join('') + `<i class="drag" style="${pct(item(clips[i]), clips[i].in)}"></i><i class="bar"></i>`;
+  $('#sorter').innerHTML = `<p>${T('Drop cut {0} where it should go', i + 1)}</p>` + clips.map((c, n) => `<i class="${n === i ? 'from' : ''}" style="${pct(item(c), c.in)}"></i>`).join('') + `<i class="drag" style="${pct(item(clips[i]), clips[i].in)}"></i><i class="bar"></i>`;
   const go = () => { if (!sorting) return; const s = sorting; if (s.x < 56) s.off += 9; if (s.x > s.w - 56) s.off -= 9; s.off = clamp(s.w / 2 - clips.length * STEP, s.off, s.w / 2); place(); requestAnimationFrame(go); };
   go();
 }
@@ -240,7 +240,7 @@ function place() {
 }
 function land(ok) {
   const { i, to } = sorting, id = clips[i].id; sorting = null; quiet = Date.now(); $('#sorter').hidden = true; $('#sorter').innerHTML = '';
-  if (ok && i !== to) commit('순서', l => O.move(l, i, to), () => { sel = { type: 'cut', id }; pl.show(st.S[to]); });
+  if (ok && i !== to) commit('Order', l => O.move(l, i, to), () => { sel = { type: 'cut', id }; pl.show(st.S[to]); });
 }
 tl.addEventListener('click', e => {
   if (Date.now() - quiet < 350) return;
@@ -260,54 +260,54 @@ function pick(s, stay) { // select; the playhead goes there, so what is edited i
 }
 
 /* ---------- tools and panels ---------- */
-const HUES = ['white', '0x9BDCFF', '0xFFC2DE', '0xFFE14D', '0xB8F2A6'], KIND = { narr: '설명', subs: '말', note: '속마음', pop: '강조', title: '제목' };
+const HUES = ['white', '0x9BDCFF', '0xFFC2DE', '0xFFE14D', '0xB8F2A6'], KIND = { narr: T('Narration'), subs: T('Speech'), note: T('Thought'), pop: T('Emphasis'), title: T('Title') };
 const target = () => sel ? idx(sel.id) : st.i;
 const range = (key, name, a, b, by, v, f) => `<label class="ctl"><span>${name}</span><input type="range" data-set="${key}" min="${a}" max="${b}" step="${by}" value="${v}"><output>${f(v)}</output></label>`;
-const X = v => `${+v.toFixed(2)}배`, PC = v => `${Math.round(v * 100)}%`, SEC = v => `${(+v).toFixed(1)}초`;
+const X = v => `${+v.toFixed(2)}x`, PC = v => `${Math.round(v * 100)}%`, SEC = v => T('{0}s', (+v).toFixed(1));
 const SET = { // slider -> (clips before the drag, cut, value)
-  speed: [(l, i, v) => O.speed(l, i, v), '속도', X], long: [(l, i, v) => O.trim(l, i, 'out', l[i].in + v * (l[i].speed || 1), 36000), '길이', SEC], gain: [(l, i, v) => O.set(l, i, { gain: v }), '음량', PC], music: [(l, i, v) => O.set(l, i, { music: v }), '음악 음량', PC],
-  zoom: [(l, i, v) => O.set(l, i, { zoom: v }), '확대', X], focus: [(l, i, v) => O.set(l, i, { focus: v }), '확대 위치', PC], zoom_y: [(l, i, v) => O.set(l, i, { zoom_y: v }), '확대 위치', PC], gamma: [(l, i, v) => O.set(l, i, { gamma: v === 1 ? undefined : v }), '밝기', X],
-  tune: [(l, i, v) => { const p = O.music(l).find(p => p.i === i); return O.scaleMusic(l, p.i, p.end, v, st.base); }, '음악 음량', PC],
+  speed: [(l, i, v) => O.speed(l, i, v), T('Speed'), X], long: [(l, i, v) => O.trim(l, i, 'out', l[i].in + v * (l[i].speed || 1), 36000), T('Length'), SEC], gain: [(l, i, v) => O.set(l, i, { gain: v }), T('Volume'), PC], music: [(l, i, v) => O.set(l, i, { music: v }), T('Music volume'), PC],
+  zoom: [(l, i, v) => O.set(l, i, { zoom: v }), T('Zoom'), X], focus: [(l, i, v) => O.set(l, i, { focus: v }), T('Zoom position'), PC], zoom_y: [(l, i, v) => O.set(l, i, { zoom_y: v }), T('Zoom position'), PC], gamma: [(l, i, v) => O.set(l, i, { gamma: v === 1 ? undefined : v }), T('Brightness'), X],
+  tune: [(l, i, v) => { const p = O.music(l).find(p => p.i === i); return O.scaleMusic(l, p.i, p.end, v, st.base); }, T('Music volume'), PC],
 };
 const PANEL = {
-  speed: c => (still(c) ? range('long', '길이', .3, 10, .1, O.len(c), SEC) : range('speed', '속도', .25, 4, .05, c.speed || 1, X)),
-  volume: c => (still(c) ? '' : range('gain', '현장음', 0, 2, .05, c.gain ?? 1, PC)) + range('music', '음악', 0, 1.2, .01, c.music ?? st.base, PC),
-  zoom: c => range('zoom', '확대', 1, 3, .01, c.zoom || 1, X) + (c.zoom > 1 ? range('focus', '좌우', 0, 1, .01, c.focus ?? .5, PC) + range('zoom_y', '위아래', 0, 1, .01, c.zoom_y ?? .4, PC) : ''),
-  light: c => range('gamma', '밝기', .5, 2.5, .05, c.gamma || 1, X),
-  label: c => ['tag', 'hud'].map(k => `<label class="ctl" style="grid-template-columns:5.2em 1fr"><span>${k === 'tag' ? '왼쪽 위' : '오른쪽 위'}</span><textarea class="t" rows="1" data-run="${k}">${esc(c[k] || '')}</textarea></label>`).join('') + '<p class="hint">같은 글자가 이어진 컷은 함께 바뀌어요.</p>',
-  flags: c => still(c) && !c.freeze ? '' : `<label class="check"><input type="checkbox" data-flag="freeze" ${c.freeze ? 'checked' : ''}>첫 화면에서 멈추기</label><label class="check"><input type="checkbox" data-flag="stabilize" ${c.stabilize ? 'checked' : ''}>흔들림 줄이기 (내보낼 때 적용)</label><label class="check"><input type="checkbox" data-flag="rotate" ${c.rotate ? 'checked' : ''}>위아래 뒤집기</label>`,
+  speed: c => (still(c) ? range('long', T('Length'), .3, 10, .1, O.len(c), SEC) : range('speed', T('Speed'), .25, 4, .05, c.speed || 1, X)),
+  volume: c => (still(c) ? '' : range('gain', T('Clip sound'), 0, 2, .05, c.gain ?? 1, PC)) + range('music', T('Music'), 0, 1.2, .01, c.music ?? st.base, PC),
+  zoom: c => range('zoom', T('Zoom'), 1, 3, .01, c.zoom || 1, X) + (c.zoom > 1 ? range('focus', T('Left-right'), 0, 1, .01, c.focus ?? .5, PC) + range('zoom_y', T('Up-down'), 0, 1, .01, c.zoom_y ?? .4, PC) : ''),
+  light: c => range('gamma', T('Brightness'), .5, 2.5, .05, c.gamma || 1, X),
+  label: c => ['tag', 'hud'].map(k => `<label class="ctl" style="grid-template-columns:5.2em 1fr"><span>${k === 'tag' ? T('Upper left') : T('Upper right')}</span><textarea class="t" rows="1" data-run="${k}">${esc(c[k] || '')}</textarea></label>`).join('') + `<p class="hint">${T('Cuts in a row with the same text change together.')}</p>`,
+  flags: c => still(c) && !c.freeze ? '' : `<label class="check"><input type="checkbox" data-flag="freeze" ${c.freeze ? 'checked' : ''}>${T('Freeze the first frame')}</label><label class="check"><input type="checkbox" data-flag="stabilize" ${c.stabilize ? 'checked' : ''}>${T('Reduce shaking (when exporting)')}</label><label class="check"><input type="checkbox" data-flag="rotate" ${c.rotate ? 'checked' : ''}>${T('Turn upside down')}</label>`,
   words: (c, i) => {
     if (sel?.type !== 'text') return '';
     const x = O.texts(c).find(x => x.kind === sel.kind && x.k === sel.k); if (!x) return '';
-    return `<textarea class="t" id="words" rows="1" maxlength="200" aria-label="자막 내용" placeholder="자막을 적어 주세요">${esc(x.text)}</textarea><p class="warn" id="warn" hidden>글자가 화면보다 길어요. 줄을 바꾸거나 줄여 주세요.</p>`
-      + (x.kind === 'title' ? `<label class="ctl" style="grid-template-columns:5.2em 1fr"><span>작은 제목</span><textarea class="t" rows="1" data-text="${c.id}|subtitle|0">${esc(c.subtitle || '')}</textarea></label><label class="ctl" style="grid-template-columns:5.2em 1fr"><span>바탕색</span><input type="color" id="tint" value="#${(c.title_color || '0xFFE14D').slice(2).toLowerCase()}"></label>` : '')
-      + `<div class="pick" role="group" aria-label="모양">${Object.entries(KIND).map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${k === x.kind}">${n}</button>`).join('')}</div>`
-      + (x.kind === 'subs' ? `<div class="pick" role="group" aria-label="색">${HUES.map((h, n) => `<button type="button" class="hue" style="--c:${h === 'white' ? '#fff' : '#' + h.slice(2)}" data-hue="${h}" aria-label="${['흰색', '하늘색', '분홍색', '노란색', '연두색'][n]}" aria-pressed="${(x.color || 'white').toLowerCase() === h.toLowerCase()}"></button>`).join('')}</div>` : '');
+    return `<textarea class="t" id="words" rows="1" maxlength="200" aria-label="${T('Caption text')}" placeholder="${T('Write a caption')}">${esc(x.text)}</textarea><p class="warn" id="warn" hidden>${T('The text is wider than the picture. Break the line or shorten it.')}</p>`
+      + (x.kind === 'title' ? `<label class="ctl" style="grid-template-columns:5.2em 1fr"><span>${T('Subtitle')}</span><textarea class="t" rows="1" data-text="${c.id}|subtitle|0">${esc(c.subtitle || '')}</textarea></label><label class="ctl" style="grid-template-columns:5.2em 1fr"><span>${T('Background')}</span><input type="color" id="tint" value="#${(c.title_color || '0xFFE14D').slice(2).toLowerCase()}"></label>` : '')
+      + `<div class="pick" role="group" aria-label="${T('Shape')}">${Object.entries(KIND).map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${k === x.kind}">${n}</button>`).join('')}</div>`
+      + (x.kind === 'subs' ? `<div class="pick" role="group" aria-label="${T('Color')}">${HUES.map((h, n) => `<button type="button" class="hue" style="--c:${h === 'white' ? '#fff' : '#' + h.slice(2)}" data-hue="${h}" aria-label="${[T('White'), T('Sky blue'), T('Pink'), T('Yellow'), T('Light green')][n]}" aria-pressed="${(x.color || 'white').toLowerCase() === h.toLowerCase()}"></button>`).join('')}</div>` : '');
   },
   sounds: c => `<div class="pick">${LIB.sfx.map(n => `<button type="button" data-sound="${n}" aria-pressed="${sel?.type === 'sound' && c.sfx?.[sel.k]?.[1] === n}">${SOUND[n] || n}</button>`).join('')}</div>`,
-  tracks: (c, i) => { const p = st.plan.find(p => i >= p.i && i < p.end); return (sel?.type === 'bgm' ? range('tune', '음량', 0, 2, .05, 1, PC) : '') + `<div class="tracks">${LIB.music.map(m => `<div><button type="button" class="ib" data-hear="${m.key}" aria-label="${esc(m.name)} 듣기">${icon('play')}</button><span>${esc(m.name)}</span><button type="button" class="use" data-tune="${m.key}" aria-pressed="${p?.key === m.key}">${sel?.type === 'bgm' ? '이 곡으로' : '여기부터'}</button></div>`).join('')}</div>`; },
+  tracks: (c, i) => { const p = st.plan.find(p => i >= p.i && i < p.end); return (sel?.type === 'bgm' ? range('tune', T('Volume'), 0, 2, .05, 1, PC) : '') + `<div class="tracks">${LIB.music.map(m => `<div><button type="button" class="ib" data-hear="${m.key}" aria-label="${esc(T('Listen to {0}', m.name))}">${icon('play')}</button><span>${esc(m.name)}</span><button type="button" class="use" data-tune="${m.key}" aria-pressed="${p?.key === m.key}">${sel?.type === 'bgm' ? T('Use this') : T('From here')}</button></div>`).join('')}</div>`; },
 };
-const NAME = { speed: '속도', volume: '음량', zoom: '확대', light: '밝기', label: '화면 글자', flags: '효과', words: '자막', sounds: '효과음', tracks: '음악' };
+const NAME = { speed: T('Speed'), volume: T('Volume'), zoom: T('Zoom'), light: T('Brightness'), label: T('Labels'), flags: T('Effects'), words: T('Caption'), sounds: T('Sounds'), tracks: T('Music') };
 function tools() {
   const t = sel?.type, c = clips[target()], b = (act, ic, name, cls = '') => `<button type="button" class="${cls}" data-act="${act}" ${PANEL[act] ? `aria-pressed="${panel === act}"` : ''}>${icon(ic)}${name}</button>`;
   if (!c) return '';
-  const back = `<button type="button" class="back" data-act="none" aria-label="선택 해제">${icon('back')}</button>`;
-  if (t === 'cut') return back + b('split', 'split', '자르기') + b('speed', still(c) ? 'clock' : 'speed', still(c) ? '길이' : '속도') + b('volume', 'volume', '음량') + b('addtext', 'text', '자막') + b('replace', 'swap', '바꾸기') + b('copy', 'copy', '복제') + b('zoom', 'zoom', '확대') + b('light', 'sun', '밝기') + b('label', 'label', '화면 글자') + b('flags', 'ice', '효과') + b('drop', 'trash', '삭제', 'del');
-  if (t) return back + (t === 'text' ? b('words', 'text', '고치기') : t === 'sound' ? b('sounds', 'bell', '소리 바꾸기') : b('tracks', 'music', '곡 바꾸기')) + b('drop', 'trash', '삭제', 'del');
-  return b('add', 'add', '추가') + b('split', 'split', '자르기') + b('addtext', 'text', '자막') + b('tracks', 'music', '음악') + b('sounds', 'bell', '효과음') + (wide.matches ? '' : b(view === 'board' ? 'edit' : 'board', view === 'board' ? 'label' : 'board', view === 'board' ? '타임라인' : '스토리보드') + b(view === 'script' ? 'edit' : 'script', view === 'script' ? 'label' : 'script', view === 'script' ? '타임라인' : '대본')) + b('ask', 'chat', 'AI에게 부탁');
+  const back = `<button type="button" class="back" data-act="none" aria-label="${T('Clear the selection')}">${icon('back')}</button>`;
+  if (t === 'cut') return back + b('split', 'split', T('Split here')) + b('speed', still(c) ? 'clock' : 'speed', still(c) ? T('Length') : T('Speed')) + b('volume', 'volume', T('Volume')) + b('addtext', 'text', T('Caption')) + b('replace', 'swap', T('Replace')) + b('copy', 'copy', T('Duplicate')) + b('zoom', 'zoom', T('Zoom')) + b('light', 'sun', T('Brightness')) + b('label', 'label', T('Labels')) + b('flags', 'ice', T('Effects')) + b('drop', 'trash', T('Delete'), 'del');
+  if (t) return back + (t === 'text' ? b('words', 'text', T('Change')) : t === 'sound' ? b('sounds', 'bell', T('Change sound')) : b('tracks', 'music', T('Change music'))) + b('drop', 'trash', T('Delete'), 'del');
+  return b('add', 'add', T('Add')) + b('split', 'split', T('Split here')) + b('addtext', 'text', T('Caption')) + b('tracks', 'music', T('Music')) + b('sounds', 'bell', T('Sounds')) + (wide.matches ? '' : b(view === 'board' ? 'edit' : 'board', view === 'board' ? 'label' : 'board', view === 'board' ? T('Timeline') : T('Storyboard')) + b(view === 'script' ? 'edit' : 'script', view === 'script' ? 'label' : 'script', view === 'script' ? T('Timeline') : T('Script'))) + b('ask', 'chat', T('Ask AI'));
 }
 function side() {
   const i = target(), c = clips[i], sec = k => { const h = PANEL[k](c, i); return h && `<section><h3>${NAME[k]}</h3>${h}</section>`; };
   if (!c) return '';
-  if (!wide.matches) return panel && PANEL[panel] ? `<header><h2>${NAME[panel]}</h2><button type="button" class="ib" data-act="shut" aria-label="닫기">${icon('x')}</button></header>${PANEL[panel](c, i)}` : '';
-  const it = item(c), head = `<section><h3>${i + 1}번째 컷 · ${O.len(c).toFixed(1)}초</h3><p class="hint">${esc(it.card ? '날짜 카드' : it.note || it.name)}${still(c) ? '' : ` · 원본 ${clock(c.in)}부터 ${clock(c.out)}`}</p></section>`;
+  if (!wide.matches) return panel && PANEL[panel] ? `<header><h2>${NAME[panel]}</h2><button type="button" class="ib" data-act="shut" aria-label="${T('Close')}">${icon('x')}</button></header>${PANEL[panel](c, i)}` : '';
+  const it = item(c), head = `<section><h3>${T('Cut {0}', i + 1)} · ${T('{0}s', O.len(c).toFixed(1))}</h3><p class="hint">${esc(it.card ? T('Day card') : it.note || it.name)}${still(c) ? '' : ` · ${T('original {0} to {1}', clock(c.in), clock(c.out))}`}</p></section>`;
   if (sel && sel.type !== 'cut') return head + sec(panel || 'words');
   if (panel === 'tracks' || panel === 'sounds') return head + sec(panel);
   return head + `<section>${['speed', 'volume', 'zoom', 'light'].map(k => PANEL[k](c, i)).join('')}</section>` + sec('label') + sec('flags');
 }
 const drawSide = () => { $('#side').innerHTML = side(); $('#tools').innerHTML = tools(); drawAI(); };
 function buttons() { $('#undo').disabled = !undo.length && !base; $('#redo').disabled = !redo.length; exportButton(); }
-function exportButton() { const b = $('#export'), run = job?.state === 'run' && job.id === P?.id; b.textContent = run ? `${job.total ? Math.round(job.done / job.total * 100) : 0}%` : '내보내기'; }
+function exportButton() { const b = $('#export'), run = job?.state === 'run' && job.id === P?.id; b.textContent = run ? `${job.total ? Math.round(job.done / job.total * 100) : 0}%` : T('Export'); }
 let sideFor = '';
 function refresh() {
   if (!st.playing) pl.show(st.t);
@@ -322,24 +322,24 @@ function addText(kind) {
   kind ??= !c.note && O.texts(c).some(x => ['subs', 'narr'].includes(x.kind) && x.a < a + 1 && x.b > a) ? 'note' : 'narr'; // above a line that is already there
   let k = 0;
   // the empty caption is only a draft: leaving it empty leaves no trace
-  pl.pause(); done(); const [next, n] = O.addText(clips, i, kind, '', a, Math.min(d, a + 2.5)); k = n; draft('자막 추가', next); sel = { type: 'text', id: clips[i].id, kind, k }; panel = 'words'; drawTL(); drawSide(); buttons(); words();
+  pl.pause(); done(); const [next, n] = O.addText(clips, i, kind, '', a, Math.min(d, a + 2.5)); k = n; draft('Add caption', next); sel = { type: 'text', id: clips[i].id, kind, k }; panel = 'words'; drawTL(); drawSide(); buttons(); words();
 }
 function split() {
   const i = st.i, id = clips[i].id, t = st.t - st.S[i];
-  if (!commit('자르기', l => O.split(l, i, t, still(l[i])), () => { if (sel) sel = { type: 'cut', id: clips[i + 1].id }; })) say('재생 막대가 컷의 가장자리에 너무 가까워요');
+  if (!commit('Split here', l => O.split(l, i, t, still(l[i])), () => { if (sel) sel = { type: 'cut', id: clips[i + 1].id }; })) say(T('The playhead is too close to the edge of the cut'));
 }
 function removeSel() {
   if (!sel) return;
   const s = sel, i = idx(s.id);
-  if (s.type === 'cut') { if (clips.length < 2) return say('마지막 컷은 지울 수 없어요'); return commit('삭제', l => O.remove(l, i), () => { sel = null; panel = null; pl.show(Math.min(st.S[Math.min(i, clips.length - 1)], st.t)); }); }
-  commit(s.type === 'text' ? '자막 삭제' : s.type === 'sound' ? '효과음 삭제' : '음악 삭제', l => s.type === 'text' ? O.removeText(l, i, s.kind, s.k) : s.type === 'sound' ? O.setSound(l, i, s.k, 0, null) : O.set(l, i, { bgm: undefined }), () => { sel = null; panel = null; });
+  if (s.type === 'cut') { if (clips.length < 2) return say(T('The last cut cannot be deleted')); return commit('Delete', l => O.remove(l, i), () => { sel = null; panel = null; pl.show(Math.min(st.S[Math.min(i, clips.length - 1)], st.t)); }); }
+  commit(s.type === 'text' ? T('Delete caption') : s.type === 'sound' ? T('Delete sound') : T('Delete music'), l => s.type === 'text' ? O.removeText(l, i, s.kind, s.k) : s.type === 'sound' ? O.setSound(l, i, s.k, 0, null) : O.set(l, i, { bgm: undefined }), () => { sel = null; panel = null; });
 }
 function act(a) {
   if (a === 'none') return pick(null);
   if (a === 'shut') { done(); panel = null; hush(); return refresh(); }
   if (a === 'split') return split();
   if (a === 'drop') return removeSel();
-  if (a === 'copy') { const i = target(); return commit('복제', l => O.duplicate(l, i), () => { sel = { type: 'cut', id: clips[i + 1].id }; pl.show(st.S[i + 1]); }); }
+  if (a === 'copy') { const i = target(); return commit('Duplicate', l => O.duplicate(l, i), () => { sel = { type: 'cut', id: clips[i + 1].id }; pl.show(st.S[i + 1]); }); }
   if (a === 'addtext') return addText();
   if (a === 'add' || a === 'replace') { pl.pause(); done(); swapping = a === 'replace' ? sel.id : null; document.body.classList.add('picking'); drawItems(); showSource(); return; }
   if (a === 'ask') return ask();
@@ -356,18 +356,18 @@ const hush = () => { hearing?.pause(); hearing = null; };
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset, i = target(), from = base || clips;
   if (d.set) { const [f, label, fmt] = SET[d.set], v = +el.value; pl.pause(); draft(label, f(from, i, v)); el.nextElementSibling.textContent = fmt(v); pl.show(st.t); }
-  else if (el.id === 'words') { draft('자막', O.setText(clips, idx(sel.id), sel.kind, sel.k, { text: el.value })); $('#warn').hidden = !pl.tooWide(); }
-  else if (d.text) { const [id, kind, k] = d.text.split('|'); draft('자막', O.setText(clips, idx(id), kind, +k, { text: el.value })); }
-  else if (el.id === 'tint') draft('제목 바탕색', O.set(from, i, { title_color: '0x' + el.value.slice(1) }));
-  else if (d.run) draft('화면 글자', O.setRun(from, i, d.run, el.value));
+  else if (el.id === 'words') { draft('Caption', O.setText(clips, idx(sel.id), sel.kind, sel.k, { text: el.value })); $('#warn').hidden = !pl.tooWide(); }
+  else if (d.text) { const [id, kind, k] = d.text.split('|'); draft('Caption', O.setText(clips, idx(id), kind, +k, { text: el.value })); }
+  else if (el.id === 'tint') draft('Title background', O.set(from, i, { title_color: '0x' + el.value.slice(1) }));
+  else if (d.run) draft('Labels', O.setRun(from, i, d.run, el.value));
   else if (el.id === 'find') drawItems();
-  else if (el.id === 'memo') { P.memo = el.value; dirty.add('부탁 메모'); clearTimeout(timer); timer = setTimeout(save, 800); }
+  else if (el.id === 'memo') { P.memo = el.value; dirty.add('Request note'); clearTimeout(timer); timer = setTimeout(save, 800); }
 });
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (el.name === 'view') return setView(el.value);
   if (el.name === 'kind') return drawItems();
-  if (d.flag) return void commit('효과', l => O.set(l, target(), d.flag === 'freeze' ? { freeze: el.checked, stabilize: undefined } : { [d.flag]: d.flag === 'rotate' ? (el.checked ? 180 : undefined) : el.checked }));
+  if (d.flag) return void commit('Effects', l => O.set(l, target(), d.flag === 'freeze' ? { freeze: el.checked, stabilize: undefined } : { [d.flag]: d.flag === 'rotate' ? (el.checked ? 180 : undefined) : el.checked }));
   if (d.set || d.text || d.run || el.id === 'words' || el.id === 'tint') { done(); buttons(); if (d.set === 'zoom' || d.set === 'tune') drawSide(); if (el.id === 'words' && sel && !valid(sel)) { sel = null; panel = null; } drawTL(); }
 });
 $('#side').addEventListener('click', e => {
@@ -376,17 +376,17 @@ $('#side').addEventListener('click', e => {
   if (d.act) return act(d.act);
   if (d.kind && sel?.kind !== d.kind) {
     const s = sel; done(); const c = clips[i], x = O.texts(c).find(x => x.kind === s.kind && x.k === s.k), text = $('#words').value;
-    if (O.WHOLE.includes(d.kind) && c[d.kind]) return say(`이 컷에는 ${KIND[d.kind]} 자막이 이미 있어요`);
+    if (O.WHOLE.includes(d.kind) && c[d.kind]) return say(T('This cut already has this kind of caption: {0}', KIND[d.kind]));
     if (!x) { base = null; return addText(d.kind); }
-    let k = 0; commit('자막 모양', l => { const r = O.addText(O.removeText(l, i, s.kind, s.k), i, d.kind, text, x.a, x.b); k = r[1]; return r[0]; }, () => { sel = { ...s, kind: d.kind, k }; });
+    let k = 0; commit('Caption shape', l => { const r = O.addText(O.removeText(l, i, s.kind, s.k), i, d.kind, text, x.a, x.b); k = r[1]; return r[0]; }, () => { sel = { ...s, kind: d.kind, k }; });
   }
-  if (d.hue) commit('자막 색', l => O.setText(l, i, sel.kind, sel.k, { color: d.hue }));
+  if (d.hue) commit('Caption color', l => O.setText(l, i, sel.kind, sel.k, { color: d.hue }));
   if (d.sound) {
     pl.unlock(); pl.sound(d.sound);
-    if (sel?.type === 'sound') commit('효과음', l => O.setSound(l, i, sel.k, l[i].sfx[sel.k][0], d.sound)); else { const n = st.i, a = st.t - st.S[n]; commit('효과음', l => O.setSound(l, n, undefined, a, d.sound)); }
+    if (sel?.type === 'sound') commit('Sounds', l => O.setSound(l, i, sel.k, l[i].sfx[sel.k][0], d.sound)); else { const n = st.i, a = st.t - st.S[n]; commit('Sounds', l => O.setSound(l, n, undefined, a, d.sound)); }
   }
   if (d.hear) { const on = hearing?.key === d.hear; hush(); pl.pause(); $$('[data-hear]').forEach(x => { x.innerHTML = icon('play'); }); if (!on) { hearing = new Audio(url(`data/media/music/${d.hear}.m4a`)); hearing.key = d.hear; hearing.play().catch(() => {}); b.innerHTML = icon('pause'); } }
-  if (d.tune) { hush(); const n = sel?.type === 'bgm' ? i : st.i; commit('음악', l => O.set(l, n, { bgm: d.tune }), () => { sel = { type: 'bgm', id: clips[n].id }; panel = 'tracks'; }); }
+  if (d.tune) { hush(); const n = sel?.type === 'bgm' ? i : st.i; commit('Music', l => O.set(l, n, { bgm: d.tune }), () => { sel = { type: 'bgm', id: clips[n].id }; panel = 'tracks'; }); }
 });
 
 /* ---------- sources ---------- */
@@ -405,7 +405,7 @@ function drawItems() {
   const years = new Set(clips.map(c => item(c)?.trip.slice(0, 4)).filter(Boolean));
   const l = LIB.items.filter(x => (kind === 'all' || years.has(x.trip.slice(0, 4))) && !(x.card && kind !== 'all') && (kind !== 'photo' || x.kind === 'photo') && (kind !== 'unused' || !used[x.id])
     && (!q || [x.note, x.name, x.time, ...(x.say || []).map(s => s[2])].join(' ').toLowerCase().includes(q))).sort((a, b) => a.time.localeCompare(b.time));
-  $('#items').innerHTML = l.map(x => `<button type="button" data-src="${x.id}"${x.id === cutSource() ? ' aria-current="true"' : ''}><i class="thumb" style="${pct(x, x.seconds / 3)}"></i>${used[x.id] ? `<em>${used[x.id]}번 씀</em>` : ''}<b>${esc(x.card ? x.name : x.note || (x.kind === 'photo' ? '사진' : x.name))}</b><small>${x.time.slice(5).replace('T', ' ')}${x.kind === 'photo' ? '' : ` · ${clock(x.seconds)}`}</small></button>`).join('') || '<p class="none">맞는 소스가 없어요. 다른 말로 찾거나 "전부"를 눌러 보세요.</p>';
+  $('#items').innerHTML = l.map(x => `<button type="button" data-src="${x.id}"${x.id === cutSource() ? ' aria-current="true"' : ''}><i class="thumb" style="${pct(x, x.seconds / 3)}"></i>${used[x.id] ? `<em>${T('used {0}x', used[x.id])}</em>` : ''}<b>${esc(x.card ? x.name : x.note || (x.kind === 'photo' ? T('Photo') : x.name))}</b><small>${x.time.slice(5).replace('T', ' ')}${x.kind === 'photo' ? '' : ` · ${clock(x.seconds)}`}</small></button>`).join('') || `<p class="none">${T('No matching source. Try other words, or tap "All".')}</p>`;
 }
 const closeMedia = () => { swapping = null; document.body.classList.remove('picking'); };
 $('#mediaclose').onclick = closeMedia;
@@ -414,17 +414,17 @@ const sv = $('#sv');
 function openSource(it) {
   pl.pause(); hush(); done(); const photo = it.kind === 'photo', best = it.voice?.[0];
   src = { it, a: photo ? 0 : clamp(0, (best?.[0] ?? it.seconds / 3) - .2, Math.max(0, it.seconds - 2)) }; src.b = photo ? 2.2 : Math.min(it.seconds, src.a + 3);
-  $('#h-source').textContent = it.card ? '날짜 카드' : it.note || it.name; sv.hidden = photo; $('#si').hidden = !photo; $('#range').hidden = $('#rtext').hidden = photo;
+  $('#h-source').textContent = it.card ? T('Day card') : it.note || it.name; sv.hidden = photo; $('#si').hidden = !photo; $('#range').hidden = $('#rtext').hidden = photo;
   if (photo) $('#si').src = media(it, 'jpg'); else { sv.src = media(it, 'mp4'); sv.poster = ''; }
   $('#rfilm').innerHTML = photo ? '' : Array.from({ length: 12 }, (_, n) => `<i style="${pct(it, (n + .5) / 12 * it.seconds)}"></i>`).join('');
   $('#says').innerHTML = (it.say || []).map(([a, b, t], n) => `<button type="button" data-say="${n}">${clock(a)} ${esc(t)}</button>`).join('');
-  $('#withsub').hidden = !it.say?.length; $('#sadd').textContent = swapping ? '이걸로 바꾸기' : '넣기';
+  $('#withsub').hidden = !it.say?.length; $('#sadd').textContent = swapping ? T('Replace with this') : T('Insert');
   $('#source').showModal(); drawRange(true);
 }
 function drawRange(go) {
   if (src.it.kind === 'photo') return;
   const { a, b, it } = src; Object.assign($('#rbox').style, { left: a / it.seconds * 100 + '%', right: 100 - b / it.seconds * 100 + '%' });
-  $('#rtext').textContent = `${clock(a)}부터 ${(b - a).toFixed(1)}초`; if (go) sv.currentTime = a;
+  $('#rtext').textContent = T('{1}s from {0}', clock(a), (b - a).toFixed(1)); if (go) sv.currentTime = a;
   $$('#says button').forEach((x, n) => { const [p, q] = it.say[n]; x.setAttribute('aria-pressed', p < b - .05 && q > a + .05); });
 }
 for (const [id, k] of [['#ra', 'a'], ['#rb', 'b']]) {
@@ -438,10 +438,10 @@ $('#source').addEventListener('close', () => { sv.pause(); sv.removeAttribute('s
 $('#sadd').onclick = () => {
   const { it, a, b } = src, photo = it.kind === 'photo', r = x => Math.round(x * 100) / 100, talk = !photo && it.say?.length && $('#withsub input').checked;
   const subs = talk ? it.say.filter(([p, q]) => p < b - .05 && q > a + .05).map(([p, q, t]) => [Math.max(p, r(a)), Math.min(q, r(b)), t, 'white']) : [], i = swapping ? idx(swapping) : -1; let to;
-  if (i >= 0) commit('바꾸기', l => O.set(O.replace(l, i, it.id, r(a), r(b)), i, { subs, push: photo ? .06 : undefined }), () => { to = i; });
+  if (i >= 0) commit('Replace', l => O.set(O.replace(l, i, it.id, r(a), r(b)), i, { subs, push: photo ? .06 : undefined }), () => { to = i; });
   else {
     const n = clips[st.i], after = st.t - st.S[st.i] > O.len(n) / 2 ? 1 : 0, c = { id: O.newId(), src: it.id, in: r(a), out: r(b), gain: subs.length ? 1 : .8, music: subs.length ? .13 : photo ? .6 : .4, subs, push: photo ? .06 : undefined, tag: n.tag, hud: n.hud };
-    commit('추가', l => O.insert(l, st.i + after, c), () => { to = idx(c.id); });
+    commit('Add', l => O.insert(l, st.i + after, c), () => { to = idx(c.id); });
   }
   $('#source').close(); closeMedia(); swapping = null; if (to !== undefined) { sel = { type: 'cut', id: clips[to].id }; seek(st.S[to] + .001); refresh(); }
 };
@@ -449,17 +449,17 @@ $('#sadd').onclick = () => {
 /* ---------- other views ---------- */
 const lines = c => O.texts(c).map(x => x.text.replace(/\n/g, ' ')).join(' / ');
 function drawBoard() {
-  $('#board').innerHTML = clips.map((c, i) => `<button type="button" draggable="true" data-n="${i}" class="${sel?.type === 'cut' && sel.id === c.id ? 'here' : ''}"><i class="thumb" style="${pct(item(c), (c.in + (c.freeze ? c.in : c.out)) / 2)}"><span class="no">${i + 1}</span><span class="long">${O.len(c).toFixed(1)}초</span></i><p>${esc(lines(c)) || '<span class="none">자막 없음</span>'}</p></button>`).join('');
+  $('#board').innerHTML = clips.map((c, i) => `<button type="button" draggable="true" data-n="${i}" class="${sel?.type === 'cut' && sel.id === c.id ? 'here' : ''}"><i class="thumb" style="${pct(item(c), (c.in + (c.freeze ? c.in : c.out)) / 2)}"><span class="no">${i + 1}</span><span class="long">${T('{0}s', O.len(c).toFixed(1))}</span></i><p>${esc(lines(c)) || `<span class="none">${T('No caption')}</span>`}</p></button>`).join('');
 }
 let boardDrag = -1;
 $('#board').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const i = +b.dataset.n; seek(st.S[i] + .001); pick({ type: 'cut', id: clips[i].id }); } });
 $('#board').addEventListener('dragstart', e => { boardDrag = +e.target.closest('button').dataset.n; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
 $('#board').addEventListener('dragover', e => { const b = e.target.closest('button'); if (boardDrag < 0 || !b) return; e.preventDefault(); $$('#board .over').forEach(x => x !== b && x.classList.remove('over')); b.classList.add('over'); });
-$('#board').addEventListener('drop', e => { const b = e.target.closest('button'); e.preventDefault(); if (boardDrag < 0 || !b) return; const i = boardDrag, n = +b.dataset.n, to = n > i ? n - 1 : n; boardDrag = -1; const y = $('#board').scrollTop; commit('순서', l => O.move(l, i, to)); refresh(); $('#board').scrollTop = y; });
+$('#board').addEventListener('drop', e => { const b = e.target.closest('button'); e.preventDefault(); if (boardDrag < 0 || !b) return; const i = boardDrag, n = +b.dataset.n, to = n > i ? n - 1 : n; boardDrag = -1; const y = $('#board').scrollTop; commit('Order', l => O.move(l, i, to)); refresh(); $('#board').scrollTop = y; });
 $('#board').addEventListener('dragend', () => { boardDrag = -1; $$('#board .over').forEach(x => x.classList.remove('over')); });
 function drawScript() {
   const y = $('#script').scrollTop;
-  $('#script').innerHTML = clips.map((c, i) => `<section data-n="${i}"><button type="button" class="go"><i class="thumb" style="${pct(item(c), (c.in + (c.freeze ? c.in : c.out)) / 2)}"></i>${i + 1} · ${clock(st.S[i])}</button><div>${O.texts(c).map(x => `<label>${KIND[x.kind] || (x.kind === 'subtitle' ? '작은 제목' : '자막')}<textarea class="t" rows="1" maxlength="200" data-text="${c.id}|${x.kind}|${x.k}">${esc(x.text)}</textarea></label>`).join('') || `<button type="button" class="add">+ 자막 넣기</button>`}</div></section>`).join('');
+  $('#script').innerHTML = clips.map((c, i) => `<section data-n="${i}"><button type="button" class="go"><i class="thumb" style="${pct(item(c), (c.in + (c.freeze ? c.in : c.out)) / 2)}"></i>${i + 1} · ${clock(st.S[i])}</button><div>${O.texts(c).map(x => `<label>${KIND[x.kind] || (x.kind === 'subtitle' ? T('Subtitle') : T('Caption'))}<textarea class="t" rows="1" maxlength="200" data-text="${c.id}|${x.kind}|${x.k}">${esc(x.text)}</textarea></label>`).join('') || `<button type="button" class="add">${T('+ Add a caption')}</button>`}</div></section>`).join('');
   $('#script').scrollTop = y;
 }
 $('#script').addEventListener('click', e => { const s = e.target.closest('section'); if (!s) return; const i = +s.dataset.n; if (e.target.closest('.add')) { seek(st.S[i] + .001); sel = { type: 'cut', id: clips[i].id }; return addText(); } if (e.target.closest('.go')) { seek(st.S[i] + .001); pick({ type: 'cut', id: clips[i].id }); } });
@@ -485,42 +485,42 @@ for (const d of $$('dialog')) d.addEventListener('click', e => { if ((e.target =
 const row = () => all.find(d => d.id === P.id) || {};
 function drawExport() {
   const run = job?.state === 'run', me = run && job.id === P.id, fresh = P.exported === P.rev && !dirty.size, d = row(), file = `data/samples/${P.id}.mp4?v=${d.version}`;
-  sheet('export', '내보내기', (run ? `<p>${me ? '영상을 만드는 중이에요. 창을 닫아도 계속돼요.' : `${job.id}번을 먼저 만드는 중이에요.`}</p><progress max="${job.total || 1}" value="${job.done}"></progress><p class="hint">컷 ${job.done} / ${job.total || '?'}</p>`
-    : `${job?.state === 'fail' && job.id === P.id ? `<p class="warn">만들지 못했어요: ${esc(job.error || '')}</p>` : ''}<p>${fresh ? '지금 편집 내용이 완성 영상에 모두 들어 있어요.' : '완성 영상에 아직 안 들어간 수정이 있어요. 바뀐 컷만 새로 만들어요.'}</p>`)
-    + `<div class="acts">${me ? '<button type="button" data-do="stop">그만두기</button>' : ''}${run || fresh ? '' : '<button type="button" data-do="render" class="main">완성 영상 만들기</button>'}</div>`
-    + (d.version ? `<div class="list"><a href="${file}" target="_blank" rel="noopener">완성 영상 보기<span class="hint">${clock(d.seconds)}</span></a><a href="${file}" download="${esc(`${P.id} ${P.name}.mp4`)}">내 기기에 저장${icon('back').replace('<path', '<path transform="rotate(-90 12 12)"')}</a></div>` : ''));
+  sheet('export', T('Export'), (run ? `<p>${me ? T('Making the film. It goes on when you close this.') : T('Film {0} is being made first.', job.id)}</p><progress max="${job.total || 1}" value="${job.done}"></progress><p class="hint">${T('Cut {0} / {1}', job.done, job.total || '?')}</p>`
+    : `${job?.state === 'fail' && job.id === P.id ? `<p class="warn">${esc(T('Could not make it: {0}', job.error || ''))}</p>` : ''}<p>${fresh ? T('The finished film has all of your edits.') : T('Some edits are not in the finished film yet. Only the changed cuts are made again.')}</p>`)
+    + `<div class="acts">${me ? `<button type="button" data-do="stop">${T('Stop')}</button>` : ''}${run || fresh ? '' : `<button type="button" data-do="render" class="main">${T('Make the finished film')}</button>`}</div>`
+    + (d.version ? `<div class="list"><a href="${file}" target="_blank" rel="noopener">${T('Watch the finished film')}<span class="hint">${clock(d.seconds)}</span></a><a href="${file}" download="${esc(`${P.id} ${P.name}.mp4`)}">${T('Save to this device')}${icon('back').replace('<path', '<path transform="rotate(-90 12 12)"')}</a></div>` : ''));
 }
 $('#export').onclick = () => { pl.pause(); done(); buttons(); drawExport(); };
 $('#more').onclick = async () => {
   pl.pause(); done(); const d = row();
-  sheet('more', `${P.id}번 ${P.name}`, `<p>${esc((P.point || '').replace(/^주제:\s*/, ''))}</p><div class="list"><button type="button" data-do="changes">수정 기록</button><button type="button" data-do="versions">이전 버전으로 돌아가기</button><button type="button" data-do="ask">AI에게 부탁하기</button><button type="button" data-do="settings">Claude 스레드 설정</button><a href="./?like=${P.id}">이 느낌으로 새 영상 만들기</a></div><p class="hint">음악: Kevin MacLeod (incompetech.com), CC BY 4.0. 길이와 음량을 편집함.<br>${O.music(clips).map(p => `${clock(p.a).slice(0, -2)} ${esc(tune(p.key))}`).join(', ')}</p><p class="hint">미리보기는 540p 근사 화면이에요. 흔들림 보정과 소리 고르기는 내보낼 때 적용돼요.</p>`);
+  sheet('more', T('{0}. {1}', P.id, P.name), `<p>${esc((P.point || '').replace(/^주제:\s*/, ''))}</p><div class="list"><button type="button" data-do="changes">${T('Changes')}</button><button type="button" data-do="versions">${T('Go back to an earlier version')}</button><button type="button" data-do="ask">${T('Ask AI')}</button><button type="button" data-do="settings">${T('Settings: language, Claude thread')}</button><a href="./?like=${P.id}">${T('Make a new film like this one')}</a></div><p class="hint">${T('Music: Kevin MacLeod (incompetech.com), CC BY 4.0. Length and volume edited.')}<br>${O.music(clips).map(p => `${clock(p.a).slice(0, -2)} ${esc(tune(p.key))}`).join(', ')}</p><p class="hint">${T('The preview is close to the result, at 540p. Stabilizing and sound levelling are applied when you export.')}</p>`);
 };
 async function showVersions() {
   const l = await api(`projects/${P.id}/history`);
-  sheet('versions', '이전 버전', l.length ? `<p class="hint">고르면 지금 편집을 바꿔요. 되돌리기로 취소할 수 있어요.</p><div class="list">${l.map(v => `<button type="button" data-rev="${v.rev}"><span>${v.saved.slice(5, 16).replace('T', ' ')} · ${v.by === 'web' ? '직접 편집' : 'Claude'}<br><small>${esc(v.what || '')}</small></span><small>${v.cuts}컷</small></button>`).join('')}</div>` : '<p>아직 이전 버전이 없어요. 편집을 시작하면 5분마다 하나씩 남아요.</p>');
+  sheet('versions', T('Earlier versions'), l.length ? `<p class="hint">${T('Choosing one replaces the current edit. Undo brings it back.')}</p><div class="list">${l.map(v => `<button type="button" data-rev="${v.rev}"><span>${v.saved.slice(5, 16).replace('T', ' ')} · ${v.by === 'web' ? T('Edited here') : 'Claude'}<br><small>${esc((v.what || '').split(', ').map(w => T(w)).join(', '))}</small></span><small>${T('{0} cut{s}', v.cuts)}</small></button>`).join('')}</div>` : `<p>${T('No earlier versions yet. Once you start editing, one is kept every 5 minutes.')}</p>`);
 }
 async function settle() { // render and Claude both read the saved file
   await save(); for (let n = 0; (saving || dirty.size) && n < 40; n++) await new Promise(r => setTimeout(r, 200));
-  if (dirty.size) throw new Error('저장이 끝나지 않았어요. 연결을 확인해 주세요');
+  if (dirty.size) throw new Error(T('Saving has not finished. Please check the connection'));
 }
 const request = key => { const c = cur(); return buildEdit(P, { n: st.i + 1, id: c.id, at: clock(st.t), file: item(c).name, say: lines(c) }, $('#memo').value, key); };
 const newKey = () => Date.now().toString(36);
-const ASKS = ['여행 사진도 넣어줘', '전체를 더 짧게', '자막을 더 웃기게', '음악을 더 신나게', '첫 장면을 더 재밌게', '30초 세로 쇼츠도 만들어줘'];
+const ASKS = [T('Add our trip photos'), T('Make it shorter'), T('Make the captions funnier'), T('Make the music more upbeat'), T('Make the first scene more fun'), T('Also make a 30-second vertical Short')];
 $('#ai').onclick = () => ask();
 function ask() {
   pl.pause(); done();
-  sheet('ask', 'AI에게 부탁하기', `<p class="hint">Claude에게 보내면 이 편집을 이어서 고쳐요. 지금 보고 있는 ${st.i + 1}번째 컷도 함께 알려 줘요.</p><textarea class="t" id="memo" rows="3" maxlength="4000" aria-label="부탁할 내용" placeholder="어떻게 고칠까요?">${esc(P.memo || '')}</textarea><div class="chips">${ASKS.map(a => `<button type="button" data-ask="${a}">${a}</button>`).join('')}</div><div class="acts"><button type="button" data-close>닫기</button><button type="button" data-do="copyask">복사하기</button><button type="button" data-do="sendask" class="main">Claude에게 보내기</button></div><p id="askmsg" role="status" class="hint"></p>`);
+  sheet('ask', T('Ask AI'), `<p class="hint">${T('Claude continues this edit. It is also told that you are looking at cut {0}.', st.i + 1)}</p><textarea class="t" id="memo" rows="3" maxlength="4000" aria-label="${T('What to ask for')}" placeholder="${T('What should change?')}">${esc(P.memo || '')}</textarea><div class="chips">${ASKS.map(a => `<button type="button" data-ask="${a}">${a}</button>`).join('')}</div><div class="acts"><button type="button" data-close>${T('Close')}</button><button type="button" data-do="copyask">${T('Copy')}</button><button type="button" data-do="sendask" class="main">${T('Send to Claude')}</button></div><p id="askmsg" role="status" class="hint"></p>`);
 }
 $('#sheet').addEventListener('click', async e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
   try {
     if (d.ask) { const m = $('#memo'); m.value = [m.value.trim(), d.ask].filter(Boolean).join('\n'); m.dispatchEvent(new Event('input', { bubbles: true })); }
-    if (d.rev) { const v = await api(`projects/${P.id}/history/${d.rev}`); commit('이전 버전', () => v.clips); $('#sheet').close(); }
+    if (d.rev) { const v = await api(`projects/${P.id}/history/${d.rev}`); commit('Earlier versions', () => v.clips); $('#sheet').close(); }
     if (d.do === 'versions') await showVersions();
     if (d.do === 'changes') await showChanges();
     if (d.do === 'ask') ask();
-    if (d.do === 'theirs') { clearTimeout(timer); dirty.clear(); store('draft:' + P.id, null); $('#sheet').close(); await pull('그쪽 편집을 불러왔어요'); }
-    if (d.do === 'mine') { P.rev = (await api(`projects/${P.id}/state`)).rev; dirty.add('덮어쓰기'); $('#sheet').close(); }
+    if (d.do === 'theirs') { clearTimeout(timer); dirty.clear(); store('draft:' + P.id, null); $('#sheet').close(); await pull(T('Loaded the other edit')); }
+    if (d.do === 'mine') { P.rev = (await api(`projects/${P.id}/state`)).rev; dirty.add('Overwrite'); $('#sheet').close(); }
     if (d.do === 'stop') { job = await api('job', 'DELETE'); drawExport(); exportButton(); }
     if (d.do === 'render') {
       b.disabled = true; await settle();
@@ -529,15 +529,15 @@ $('#sheet').addEventListener('click', async e => {
     if (d.do === 'settings') relay.settings();
     if (d.do === 'sendask') {
       const m = $('#askmsg');
-      if (!$('#memo').value.trim()) { m.textContent = '부탁할 내용을 먼저 적어 주세요.'; return $('#memo').focus(); }
-      b.disabled = true; m.innerHTML = '<span class="spin"></span>보내는 중이에요.'; // stays off once sent, so a second tap cannot send it twice
-      try { const key = newKey(), memo = $('#memo').value.trim(), text = request(key); await settle(); drawAI(await relay.send(text, { id: P.id, key, text: memo })); m.innerHTML = '<span class="spin"></span>Claude가 고치는 중이에요. 창을 닫아도 되고, 끝나면 빨간 점이 떠요.'; }
+      if (!$('#memo').value.trim()) { m.textContent = T('Please write what you want first.'); return $('#memo').focus(); }
+      b.disabled = true; m.innerHTML = '<span class="spin"></span>' + T('Sending.'); // stays off once sent, so a second tap cannot send it twice
+      try { const key = newKey(), memo = $('#memo').value.trim(), text = request(key); await settle(); drawAI(await relay.send(text, { id: P.id, key, text: memo })); m.innerHTML = '<span class="spin"></span>' + T('Claude is working on it. You can close this; a red dot appears when it is done.'); }
       catch (err) { b.disabled = false; m.textContent = err.message; }
     }
     if (d.do === 'copyask') {
       const text = request(newKey()); let ok = true;
       try { await navigator.clipboard.writeText(text); } catch { ok = false; }
-      if (ok) $('#askmsg').textContent = '복사했어요. Claude 대화창에 붙여 넣으세요.'; else { $('#askmsg').textContent = '자동 복사가 막혀 있어요. 아래 글을 직접 복사해 주세요.'; $('#askmsg').insertAdjacentHTML('afterend', `<pre>${esc(text)}</pre>`); }
+      if (ok) $('#askmsg').textContent = T('Copied. Paste it into a chat with Claude.'); else { $('#askmsg').textContent = T('Copying is blocked. Please copy the text below yourself.'); $('#askmsg').insertAdjacentHTML('afterend', `<pre>${esc(text)}</pre>`); }
     }
   } catch (err) { say(err.message, true); if (b.isConnected) b.insertAdjacentHTML('afterend', `<p class="warn">${esc(err.message)}</p>`); }
 });
@@ -545,7 +545,7 @@ $('#sheet').addEventListener('click', async e => {
 /* ---------- transport and keys ---------- */
 const toggle = () => { if (!st.ready) return; hush(); if (st.playing) pl.pause(); else { done(); pl.play(); } };
 $('#play').onclick = toggle; $('#screen').onclick = toggle;
-$('#undo').onclick = () => { if (base) done(); step(undo, redo, '되돌리기'); }; $('#redo').onclick = () => step(redo, undo, '다시 하기');
+$('#undo').onclick = () => { if (base) done(); step(undo, redo, 'Undo'); }; $('#redo').onclick = () => step(redo, undo, 'Redo');
 $('#full').onclick = () => {
   const on = document.body.classList.toggle('full');
   if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen();
@@ -553,7 +553,7 @@ $('#full').onclick = () => {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); drawTL(); });
 function playButton() {
   const b = $('#play'), n = Math.floor(st.loaded * 100); b.disabled = !st.ready;
-  b.innerHTML = st.ready ? icon(st.playing ? 'pause' : 'play') : `${n}%`; b.setAttribute('aria-label', st.ready ? st.playing ? '멈춤' : '재생' : `재생 준비 중 ${n}%`);
+  b.innerHTML = st.ready ? icon(st.playing ? 'pause' : 'play') : `${n}%`; b.setAttribute('aria-label', st.ready ? st.playing ? T('Pause') : T('Play') : T('Getting ready to play, {0}%', n));
 }
 st.onload = playButton;
 st.onstate = () => { document.body.classList.toggle('playing', st.playing); playButton(); if (!st.playing) { drawTL(); remember(); if (!sel) drawSide(); } };
@@ -588,7 +588,7 @@ addEventListener('pagehide', () => { if (P) { remember(); if (dirty.size || base
   document.title = `${P.id} ${P.name}`; $('#name').innerHTML = `<span class="no">${P.id}</span>${esc(P.name)}`; st.base = P.settings.bgm_gain ?? .35;
   const ui = recall('ui:' + P.id) || {}, u = recall('undo'), d = recall('draft:' + P.id); pps = ui.pps || (wide.matches ? 80 : 60); st.t = ui.t || 0;
   use(P.clips); if (u?.id === P.id && u.rev === P.rev) undo = u.undo;
-  setView(wide.matches || ui.view !== 'big' ? ui.view || 'edit' : 'edit'); say('저장됨'); if (wide.matches) drawItems();
-  if (d && !same(d.clips, P.clips)) { undo.push(clips); use(d.clips); P.memo = d.memo; dirty.add('못 보낸 편집'); refresh(); if (d.rev === P.rev) save(); else conflict(); } else store('draft:' + P.id, null);
+  setView(wide.matches || ui.view !== 'big' ? ui.view || 'edit' : 'edit'); say(T('Saved')); if (wide.matches) drawItems();
+  if (d && !same(d.clips, P.clips)) { undo.push(clips); use(d.clips); P.memo = d.memo; dirty.add('Unsent edits'); refresh(); if (d.rev === P.rev) save(); else conflict(); } else store('draft:' + P.id, null);
   poll();
-})().catch(e => { $('#name').textContent = '열지 못했어요'; $('#work').innerHTML = `<p style="padding:24px">${esc(e.message)}. <a href="./">내 영상으로 돌아가기</a></p>`; });
+})().catch(e => { $('#name').textContent = T('Could not open it'); $('#work').innerHTML = `<p style="padding:24px">${esc(e.message)}. <a href="./">${T('Back to my films')}</a></p>`; });

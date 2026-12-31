@@ -8,12 +8,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { gzipSync } from 'node:zlib';
+import i18n from './web/i18n.js';
 const DIR = import.meta.dirname, ROOT = path.join(DIR, 'web'), PORT = +process.env.PORT || 58462;
 const PROJECTS = process.env.TRIP_PROJECTS || path.join(DIR, 'projects'), OUT = process.env.TRIP_OUT || path.join(ROOT, 'data/samples');
 const RELAY = process.env.TRIP_RELAY || 'http://127.0.0.1:47833/relay', THREAD = path.join(PROJECTS, 'relay-thread.txt'); // not .json: project.py reads every .json there
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.woff': 'font/woff', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.wav': 'audio/wav' };
 const read = async p => JSON.parse(await fs.readFile(p, 'utf8'));
-const refuse = (code, message, extra) => Object.assign(new Error(message), { code, extra });
+const refuse = (code, message, extra) => { const [text, ...args] = [message].flat(); return Object.assign(new Error(text), { code, extra, args }); }; // message: a sentence of ko.js, or [sentence, what goes into it]
 
 // sizes are read at request time, so the page never shows an old number
 async function storage() {
@@ -33,9 +34,9 @@ const rows = (v, ok) => Array.isArray(v) && v.length <= 50 && v.every(x => Array
 // values end up in an ffmpeg filter, so anything not known here is refused
 function check(clips, lib) {
   const items = new Map(lib.items.map(i => [i.id, i])), keys = new Set(lib.music.map(m => m.key)), ids = new Set();
-  if (!Array.isArray(clips) || !clips.length || clips.length > 800) throw refuse(400, '컷이 없거나 너무 많아요');
+  if (!Array.isArray(clips) || !clips.length || clips.length > 800) throw refuse(400, 'There are no cuts, or too many');
   clips.forEach((c, n) => {
-    const bad = what => refuse(400, `${n + 1}번째 컷의 ${what} 값이 맞지 않아요`), it = items.get(c?.src);
+    const bad = what => refuse(400, ['Cut {0} has a wrong value: {1}', n + 1, what]), it = items.get(c?.src);
     if (!it) throw bad('src');
     if (typeof c.id !== 'string' || !/^[\w-]{1,40}$/.test(c.id) || ids.has(c.id)) throw bad('id');
     ids.add(c.id);
@@ -58,9 +59,9 @@ let queue = Promise.resolve(); // one save at a time, so two of them cannot pass
 const inLine = f => queue = queue.catch(() => {}).then(f);
 const save = (id, body) => inLine(async () => {
   const p = await read(file(id)), now = Date.now();
-  if (body?.rev !== p.rev) throw refuse(409, '다른 곳에서 먼저 수정했어요', { rev: p.rev });
+  if (body?.rev !== p.rev) throw refuse(409, 'It was changed somewhere else first', { rev: p.rev });
   check(body.clips, await read(path.join(ROOT, 'data/library.json')));
-  if (typeof body.memo !== 'string' || body.memo.length > 4000 || typeof body.what !== 'string' || body.what.length > 200) throw refuse(400, '메모가 너무 길어요');
+  if (typeof body.memo !== 'string' || body.memo.length > 4000 || typeof body.what !== 'string' || body.what.length > 200) throw refuse(400, 'The note is too long');
   const last = p.log?.at(-1), old = await versions(id);
   // a version is kept every five minutes of work, and always before touching something Claude made; the very first one is never dropped
   if (last?.by !== 'web' || !old.length || now - (await fs.stat(path.join(past(id), old.at(-1)))).mtimeMs > 3e5) {
@@ -78,14 +79,14 @@ const save = (id, body) => inLine(async () => {
 // a video leaves the list with its edit, history, requests and finished file. All of it goes to the Trash in one folder, so it can be put back; photos and originals are not touched
 // out/samples/<id>.json stays: plans.py makes the style examples from it
 const remove = ({ ids } = {}) => inLine(async () => {
-  if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length || !ids.every(id => typeof id === 'string' && /^\d{1,4}$/.test(id))) throw refuse(400, '지울 영상을 골라 주세요');
+  if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length || !ids.every(id => typeof id === 'string' && /^\d{1,4}$/.test(id))) throw refuse(400, 'Please choose the films to delete');
   const films = await Promise.all(ids.map(async id => ({ id, p: await read(file(id)) })));
   for (const { id, p } of films) { // before anything moves
-    if (child && job.id === id) throw refuse(409, `${id}번은 완성 영상을 만드는 중이라 지금은 지울 수 없어요`);
-    if (ai(await asks(id, p)).run) throw refuse(409, `${id}번은 Claude가 고치는 중이라 지금은 지울 수 없어요`);
+    if (child && job.id === id) throw refuse(409, ['Film {0} is being made right now, so it cannot be deleted', id]);
+    if (ai(await asks(id, p)).run) throw refuse(409, ['Claude is working on film {0}, so it cannot be deleted now', id]);
   }
   for (const { id, p } of films) {
-    const home = await unused(PROJECTS, `여행 편집실 ${id} ${plain(p.name).slice(0, 60)}`), moved = [];
+    const home = await unused(PROJECTS, `gromedit ${id} ${plain(p.name).slice(0, 60)}`), moved = [];
     try {
       for (const [from, to] of [[file(id), `projects/${id}.json`], [past(id), `projects/history/${id}`], [asksFile(id), `projects/asks/${id}.json`], ...['mp4', 'jpg', 'done.json'].map(e => [path.join(OUT, `${id}.${e}`), `web/data/samples/${id}.${e}`])]) {
         if (!await there(from)) continue;
@@ -100,7 +101,7 @@ const remove = ({ ids } = {}) => inLine(async () => {
 
 let job = null, child = null;
 function render(id) {
-  if (child) throw refuse(409, `${job.id}번을 만드는 중이에요`);
+  if (child) throw refuse(409, ['Film {0} is being made', job.id]);
   const j = job = { id, state: 'run', done: 0, total: 0 };
   let tail = '';
   child = spawn(path.join(DIR, '.venv/bin/python'), ['project.py', 'render', id], { cwd: DIR, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }); // own group, so a cancel also stops its ffmpegs
@@ -124,7 +125,7 @@ let ffmpeg, cutting = 0, serial = 0; const queued = [];
 const run = (cmd, args) => new Promise((ok, no) => { let out = ''; const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'] }); p.stdout.on('data', b => { out += b; }); p.on('error', no); p.on('close', code => code === 0 ? ok(out.trim()) : no(new Error(`${path.basename(cmd)} ${code}`))); });
 async function piece(name) {
   const m = /^([\w-]+)\.(\d{1,5})-(\d{1,5})(s?)\.mp4$/.exec(name), a = +m?.[2], b = +m?.[3];
-  if (!m || b <= a || b - a > 360) throw refuse(404, '없는 조각이에요');
+  if (!m || b <= a || b - a > 360) throw refuse(404, 'There is no such piece');
   const src = path.join(ROOT, 'data/media', m[1] + '.mp4'), tmp = path.join(os.tmpdir(), `piece-${process.pid}-${serial++}.mp4`);
   await fs.access(src);
   const old = m[4] && await fs.readFile(path.join(PIECES, name)).catch(() => null); if (old) return old;
@@ -138,8 +139,8 @@ async function piece(name) {
 
 async function bodyOf(req) {
   let body = '';
-  for await (const b of req.setEncoding('utf8')) if ((body += b).length > 3e6) throw refuse(413, '내용이 너무 커요');
-  try { return JSON.parse(body); } catch { throw refuse(400, '내용을 읽을 수 없어요'); }
+  for await (const b of req.setEncoding('utf8')) if ((body += b).length > 3e6) throw refuse(413, 'That is too large');
+  try { return JSON.parse(body); } catch { throw refuse(400, 'The content cannot be read'); }
 }
 
 /* ---------- photos and videos sent from the browser: out/uploads/<trip>/ ---------- */
@@ -148,11 +149,11 @@ const plain = v => String(v ?? '').normalize('NFC').replace(/[\/\\:"`$\u0000-\u0
 const there = p => fs.access(p).then(() => true, () => false);
 const unused = async (dir, name, ext = '') => { for (let n = 1; ; n++) { const p = path.join(dir, `${name}${n > 1 ? ` ${n}` : ''}${ext}`); if (!await there(p)) return p; } };
 async function uploadsOf(dir) { // the folder of a trip, only one that was made here
-  if (typeof dir !== 'string' || !dir || dir !== plain(dir) || !await there(path.join(UPLOADS, dir))) throw refuse(404, '올릴 폴더를 찾지 못했어요. 다시 올려 주세요');
+  if (typeof dir !== 'string' || !dir || dir !== plain(dir) || !await there(path.join(UPLOADS, dir))) throw refuse(404, 'The upload folder was not found. Please upload again');
   return path.join(UPLOADS, dir);
 }
 const folder = ({ dir, name } = {}) => inLine(async () => { // a new one, or another name for one that is there
-  const old = dir === undefined ? null : await uploadsOf(dir), want = plain(name).slice(0, 60).trim() || `${stamp(Date.now()).slice(0, 10)} 업로드`;
+  const old = dir === undefined ? null : await uploadsOf(dir), want = plain(name).slice(0, 60).trim() || `${stamp(Date.now()).slice(0, 10)} upload`;
   if (want === dir) return { dir, path: old };
   await fs.mkdir(UPLOADS, { recursive: true });
   const to = await unused(UPLOADS, want); await (old ? fs.rename(old, to) : fs.mkdir(to));
@@ -160,13 +161,13 @@ const folder = ({ dir, name } = {}) => inLine(async () => { // a new one, or ano
 });
 async function upload(req, dir, given) {
   const home = await uploadsOf(dir), name = plain(given), ext = path.extname(name), size = +req.headers['content-length'] || 0, d = await fs.statfs(home);
-  if (!MEDIA.test(name)) throw refuse(415, '쓸 수 없는 파일 형식이에요');
-  if (d.bavail * d.bsize - size < 5e9) throw refuse(507, '컴퓨터에 남은 공간이 부족해요'); // rendering needs room too
-  const base = name.slice(0, -ext.length).slice(0, 60).trim() || '파일', part = path.join(home, `.${process.pid}-${Math.random().toString(36).slice(2)}${ext}`), jpg = `${part}.jpg`; // scan.py skips names with a dot in front
+  if (!MEDIA.test(name)) throw refuse(415, 'This kind of file cannot be used');
+  if (d.bavail * d.bsize - size < 5e9) throw refuse(507, 'There is not enough free space on the computer'); // rendering needs room too
+  const base = name.slice(0, -ext.length).slice(0, 60).trim() || 'file', part = path.join(home, `.${process.pid}-${Math.random().toString(36).slice(2)}${ext}`), jpg = `${part}.jpg`; // scan.py skips names with a dot in front
   try {
     await pipeline(req, createWriteStream(part));
     const heic = /^\.hei[cf]$/i.test(ext); // the preview and the renderer cannot open these
-    if (heic) await run('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '92', part, '--out', jpg]).catch(() => { throw refuse(415, '사진을 읽을 수 없어요'); });
+    if (heic) await run('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '92', part, '--out', jpg]).catch(() => { throw refuse(415, 'The photo cannot be read'); });
     const taken = new Date(+req.headers['x-modified'] || Date.now()); await fs.utimes(heic ? jpg : part, taken, taken); // scan.py falls back to it when the file has no date inside
     return await inLine(async () => { const to = await unused(home, base, heic ? '.jpg' : ext); await fs.rename(heic ? jpg : part, to); return { name: path.basename(to) }; });
   } finally { for (const f of [part, jpg]) await fs.rm(f, { force: true }); }
@@ -197,8 +198,8 @@ async function trips() {
 }
 const takeOut = ({ id, out } = {}) => inLine(async () => {
   const f = path.join(TRIPS, `${String(id).slice(0, 4)}.json`);
-  if (!/^\d{4}-\d\d-\d\d$/.test(id) || typeof out !== 'boolean') throw refuse(400, '없는 후보예요');
-  const d = await read(f), t = d.trips.find(t => t.id === id); if (!t) throw refuse(404, '없는 후보예요');
+  if (!/^\d{4}-\d\d-\d\d$/.test(id) || typeof out !== 'boolean') throw refuse(400, 'There is no such trip');
+  const d = await read(f), t = d.trips.find(t => t.id === id); if (!t) throw refuse(404, 'There is no such trip');
   t.out = out; await write(f, d);
 });
 
@@ -206,7 +207,7 @@ const takeOut = ({ id, out } = {}) => inLine(async () => {
 const thread = () => fs.readFile(THREAD, 'utf8').catch(e => { if (e.code === 'ENOENT') return ''; throw e; });
 async function setThread(v) {
   const id = typeof v === 'string' ? v.trim().split(/[:/#]|%3A/i).pop() : null; // a pasted link ends with the id
-  if (id === null || !/^[A-Za-z0-9-]{0,255}$/.test(id)) throw refuse(400, '스레드 아이디는 영문, 숫자, -만 쓸 수 있어요');
+  if (id === null || !/^[A-Za-z0-9-]{0,255}$/.test(id)) throw refuse(400, 'A thread ID can only have letters, numbers and -');
   await fs.mkdir(PROJECTS, { recursive: true }); await fs.writeFile(THREAD, id);
   return { thread: id };
 }
@@ -216,7 +217,7 @@ const askedOf = id => read(asksFile(id)).catch(e => { if (e.code === 'ENOENT') r
 const everyAsk = async () => Promise.all((await fs.readdir(path.join(PROJECTS, 'asks')).catch(() => [])).filter(f => /^(\d+|new|free|scan)\.json$/.test(f)).map(async f => [f.slice(0, -5), await askedOf(f.slice(0, -5))]));
 const lastEnd = every => every.flatMap(([, l]) => l.map(a => a.end || '')).reduce((a, b) => a > b ? a : b, '');
 const passed = every => every.flatMap(([, l]) => l.filter(a => a.end && a.text && !a.gone).map(a => a.at)).reduce((a, b) => a > b ? a : b, ''); // when the latest finished request was sent: older ones still open were skipped
-const OTHER = { new: '새 영상 만들기', free: '바로 부탁', scan: '여행 찾기' }; // requests that are not about one video: a film that has no number yet, anything typed in the queue
+const OTHER = { new: 'Make a new film', free: 'Free request', scan: 'Find trips' }; // requests that are not about one video: a film that has no number yet, anything typed in the queue
 const project = async id => OTHER[id] ? { name: OTHER[id] } : read(file(id));
 async function asks(id, p) {
   const list = await askedOf(id), first = list.find(a => !a.end); if (!first) return list;
@@ -253,18 +254,18 @@ const edit = (id, f) => inLine(async () => { // shortcut: project.py done writes
   return ai(list);
 });
 async function relay(text, ask) {
-  if (ask && !(/^(\d{1,4}|new|free|scan)$/.test(ask.id) && /^[a-z0-9]{1,20}$/.test(ask.key) && typeof ask.text === 'string' && ask.text.length <= 4000)) throw refuse(400, '보낼 내용이 맞지 않아요');
+  if (ask && !(/^(\d{1,4}|new|free|scan)$/.test(ask.id) && /^[a-z0-9]{1,20}$/.test(ask.key) && typeof ask.text === 'string' && ask.text.length <= 4000)) throw refuse(400, 'The request is not valid');
   if (ask) await project(ask.id);
-  if (typeof text !== 'string' || !text.trim() || text.length > 3e5) throw refuse(400, '보낼 내용이 없거나 너무 길어요');
+  if (typeof text !== 'string' || !text.trim() || text.length > 3e5) throw refuse(400, 'The request is empty or too long');
   const id = await thread();
-  if (!id) throw refuse(428, '먼저 Claude 스레드 아이디를 넣어 주세요');
+  if (!id) throw refuse(428, 'Please enter the Claude thread ID first');
   let r, said;
   try { r = await fetch(RELAY, { method: 'POST', body: JSON.stringify({ id, text }), signal: AbortSignal.timeout(20000) }); said = await r.text(); }
-  catch (e) { throw refuse(502, e.name === 'TimeoutError' ? '답이 늦어요. 이미 갔을 수 있으니 스레드를 먼저 확인해 주세요' : 'Claude 브리지에 연결하지 못했어요. 켜져 있는지 확인해 주세요'); }
+  catch (e) { throw refuse(502, e.name === 'TimeoutError' ? 'No answer in time. It may have arrived, so check the thread first' : 'Could not reach the Claude bridge. Please check that it is running'); }
   if (r.ok) return { ok: true, ...(ask && await edit(ask.id, l => l.push({ key: ask.key, at: stamp(Date.now()), text: ask.text }))) };
-  if (/unknown thread/.test(said)) throw refuse(409, '그 스레드를 찾지 못했어요. 아이디가 맞는지, 브리지에서 한 번이라도 대화한 스레드인지 확인해 주세요');
-  if (r.status === 404) throw refuse(502, '지금 켜진 Claude 브리지에는 릴레이 기능이 없어요. 브리지를 새 버전으로 바꿔 주세요');
-  throw refuse(502, `Claude 브리지가 거절했어요 (${r.status}): ${said.slice(0, 200)}`);
+  if (/unknown thread/.test(said)) throw refuse(409, 'That thread was not found. Check the ID, and that the thread has been used in the bridge at least once');
+  if (r.status === 404) throw refuse(502, 'The running Claude bridge has no relay. Please update the bridge');
+  throw refuse(502, ['The Claude bridge refused it ({0}): {1}', r.status, said.slice(0, 200)]);
 }
 
 async function api(req, url) {
@@ -281,22 +282,22 @@ async function api(req, url) {
   if (kind === 'queue') {
     if (req.method === 'POST') { // give up waiting for one that never answered
       const b = await bodyOf(req);
-      if (!/^(\d{1,4}|new|free|scan)$/.test(b?.id) || typeof b.key !== 'string') throw refuse(400, '없는 부탁이에요');
-      await edit(b.id, l => l.forEach(a => { if (a.key === b.key && !a.end) Object.assign(a, { end: stamp(Date.now()), summary: '답이 없어 대기열에서 지움', seen: true, gone: true }); }));
+      if (!/^(\d{1,4}|new|free|scan)$/.test(b?.id) || typeof b.key !== 'string') throw refuse(400, 'There is no such request');
+      await edit(b.id, l => l.forEach(a => { if (a.key === b.key && !a.end) Object.assign(a, { end: stamp(Date.now()), summary: 'Removed from the queue without an answer', seen: true, gone: true }); }));
     }
     return waiting();
   }
-  if (kind !== 'projects') throw refuse(404, '없는 주소예요');
+  if (kind !== 'projects') throw refuse(404, 'There is no such address');
   if (!id) return Promise.all((await fs.readdir(PROJECTS).catch(() => [])).filter(f => /^\d+\.json$/.test(f)).map(async f => { const p = await read(path.join(PROJECTS, f)), { id, name, rev, saved, youtube } = p, l = await asks(id, p); return { id, name, rev, saved, youtube, exported: await exported(id), ai: ai(l) }; }));
   if (id === 'delete' && req.method === 'POST') return remove(await bodyOf(req));
-  if (!/^\d{1,4}$/.test(id)) throw refuse(404, '없는 영상이에요');
+  if (!/^\d{1,4}$/.test(id)) throw refuse(404, 'There is no such film');
   if (what === 'render' && req.method === 'POST') { await fs.access(file(id)); return render(id); }
   if (what === 'state') { const p = await read(file(id)); return { rev: p.rev, exported: await exported(id), job, ai: ai(await asks(id, p)) }; }
   if (what === 'changes') { const p = await read(file(id)); return { asks: await asks(id, p), log: p.log || [] }; }
   if (what === 'seen' && req.method === 'POST') return edit(id, l => l.forEach(a => { if (a.end) a.seen = true; }));
   if (what === 'history' && /^\d{1,9}$/.test(rev || '')) return { clips: (await read(path.join(past(id), `${rev.padStart(5, '0')}.json`))).clips };
   if (what === 'history') return Promise.all((await versions(id)).reverse().map(async f => { const p = await read(path.join(past(id), f)); return { rev: p.rev, saved: p.saved, cuts: p.clips.length, by: p.log?.at(-1)?.by, what: p.log?.at(-1)?.what }; }));
-  if (what) throw refuse(404, '없는 주소예요');
+  if (what) throw refuse(404, 'There is no such address');
   if (req.method === 'PUT') return save(id, await bodyOf(req));
   return { ...await read(file(id)), exported: await exported(id) };
 }
@@ -305,13 +306,14 @@ http.createServer({ requestTimeout: 0 }, async (req, res) => { // a long video f
   const end = (code, head = {}) => res.writeHead(code, head).end();
   const json = (code, data) => res.writeHead(code, { 'Content-Type': TYPE['.json'], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).end(JSON.stringify(data));
   let isApi = false;
+  const lang = /(?:^|; )lang=(\w+)/.exec(req.headers.cookie || '')?.[1], say = (s, ...a) => i18n.tell(lang, s, ...a); // the page keeps its language in this cookie
   try {
     const name = decodeURIComponent(req.url.split('?')[0]), host = req.headers.host || '';
     isApi = name.startsWith('/api/');
     if (!/^(localhost|127\.0\.0\.1|[\w-]+\.[\w-]+\.ts\.net)(:\d+)?$/.test(host)) return end(403); // a foreign name pointed at this address
     if (isApi) {
       // another website open in the same browser must not be able to change an edit
-      if (req.method !== 'GET' && (!req.headers.origin || new URL(req.headers.origin).host !== host || req.headers['content-type'] !== (req.method === 'PUT' && name.startsWith('/api/uploads/') ? 'application/octet-stream' : 'application/json'))) return json(403, { error: '이 페이지에서만 바꿀 수 있어요' });
+      if (req.method !== 'GET' && (!req.headers.origin || new URL(req.headers.origin).host !== host || req.headers['content-type'] !== (req.method === 'PUT' && name.startsWith('/api/uploads/') ? 'application/octet-stream' : 'application/json'))) return json(403, { error: say('Only this page can change things') });
       return json(200, await api(req, name));
     }
     if (!['GET', 'HEAD'].includes(req.method)) return end(405);
@@ -338,6 +340,6 @@ http.createServer({ requestTimeout: 0 }, async (req, res) => { // a long video f
   } catch (e) {
     const code = typeof e.code === 'number' ? e.code : e.code === 'ENOENT' ? 404 : isApi ? 500 : 400;
     if (code === 500) console.error(e);
-    if (res.headersSent) res.destroy(); else if (isApi) json(code, { error: code === 500 ? '서버에서 문제가 생겼어요' : code === 404 ? '찾을 수 없어요' : e.message, ...e.extra }); else end(code);
+    if (res.headersSent) res.destroy(); else if (isApi) json(code, { error: code === 500 ? say('Something went wrong on the server') : e.code === 'ENOENT' ? say('Not found') : say(e.message, ...e.args || []), ...e.extra }); else end(code);
   }
 }).listen(PORT, '127.0.0.1', () => console.log(`http://127.0.0.1:${PORT}`));

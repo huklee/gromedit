@@ -60,7 +60,7 @@ def create(meta, cut):
         clips.append(d)
     p = {**{k: meta[k] for k in ("id", "name", "trip", "point", "part", "set") if meta.get(k)}, "rev": 0, "settings": {k: v for k, v in cut.items() if k not in ("clips", "output", "title") and v}, "clips": clips}
     PROJECTS.mkdir(exist_ok=True)
-    save(p, "첫 편집본", "claude")
+    save(p, "First edit", "claude")
     return p
 
 
@@ -85,7 +85,7 @@ def show(p):
         said = [x[2] for x in c.get("subs", [])] + [x[2] for x in c.get("narr", [])] + [f"{k}={c[k]}" for k in ("title", "subtitle", "title_color", "note", "pop", "tag", "hud", "bgm", "speed", "zoom") if c.get(k)]
         print(f"{n:3} {c['id']:6} {at(t)} {d:4.1f}s {i.get('name', c['src'])} {c['in']:g}-{c['out']:g} | {' / '.join(map(str, said))}")
         t += d
-    print("최근 수정:", *[f"\n  rev {x['rev']} {x['at']} {x['by']}: {x['what']}" for x in p.get("log", [])[-15:]])
+    print("Recent changes:", *[f"\n  rev {x['rev']} {x['at']} {x['by']}: {x['what']}" for x in p.get("log", [])[-15:]])
 
 
 def done(id, key, summary, *made):

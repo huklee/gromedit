@@ -153,6 +153,7 @@ summary::after { content: ""; width: 8px; height: 8px; margin-left: 10px; border
 fieldset { border: 0; padding: 0; margin: 12px 0 20px; }
 legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 .field { margin-top: 12px; display: grid; gap: 6px; }
+.field select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--room); color: var(--text); font: inherit; }
 
 .big { margin-top: 4px; color: var(--soft); }
 .big b { font: 400 3rem/1.15 Title, var(--body); color: var(--text); margin-right: 8px; }

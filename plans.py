@@ -1,4 +1,4 @@
-"""A short example of every style on the "만들기" page: web/data/plans/<plan>.mp4 and .jpg
+"""A short example of every style on the "Create" page: web/data/plans/<plan>.mp4 and .jpg
 
 usage: .venv/bin/python plans.py [plan ...]     (once; again only to change an example)
 Cuts are taken from films made before (out/samples/<id>.json).

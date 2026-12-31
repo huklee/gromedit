@@ -4,10 +4,10 @@ const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const parse = k => { try { return JSON.parse(read(k)) || {}; } catch { return {}; } };
 const json = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${u} (${r.status})`); return r.json(); };
-const HINTS = ['얼굴 크게 나온 장면은 빼줘', '먹는 장면을 많이', '풍경 위주로', '둘이 같이 나온 장면 위주로'];
+const HINTS = [T('Leave out scenes with big faces'), T('Lots of eating'), T('Mostly views'), T('Mostly scenes with both of us')];
 let mode = 'list';
 
-/* ---------- 내 영상 ---------- */
+/* ---------- the list ---------- */
 let list = [], listTimer = 0, listed = '', edits = null, picking = false;
 const picked = new Set();
 async function drawList() {
@@ -18,7 +18,7 @@ async function drawList() {
   showList();
 }
 function showList() {
-  const html = [...list].reverse().map(d => { const p = edits?.find(p => p.id === d.id); return `${picking ? `<button type="button" class="card" data-id="${d.id}">` : `<div class="card" data-id="${d.id}"><a draggable="false" ${p?.youtube ? `href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener"` : `href="editor.html?v=${d.id}"`}>`}<img draggable="false" src="data/samples/${d.id}.jpg?v=${d.version}" alt="" loading="lazy"><b><span class="no">${d.id}</span>${esc(d.name)}</b><small>${esc(d.trip)}, ${at(d.seconds)}</small>${p && p.rev !== p.exported ? '<small class="new">완성 영상에 안 들어간 수정 있음</small>' : ''}${p?.ai.run ? '<small><span class="spin"></span>Claude가 작업 중</small>' : ''}${picking ? '' : `${p?.youtube ? '<svg class="yt" viewBox="0 0 28 20" role="img" aria-label="유튜브에서 재생"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>' : ''}</a><button type="button" class="more" aria-label="${d.id}번 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z"/></svg></button>`}${p?.ai.unseen ? '<span class="dot" role="img" aria-label="새로 고친 내용 있음"></span>' : ''}${picking ? '<i class="tick"></i></button>' : '</div>'}`; }).join('') || '<p>아직 영상이 없어요. 만들기에서 시작해 보세요.</p>';
+  const html = [...list].reverse().map(d => { const p = edits?.find(p => p.id === d.id); return `${picking ? `<button type="button" class="card" data-id="${d.id}">` : `<div class="card" data-id="${d.id}"><a draggable="false" ${p?.youtube ? `href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener"` : `href="editor.html?v=${d.id}"`}>`}<img draggable="false" src="data/samples/${d.id}.jpg?v=${d.version}" alt="" loading="lazy"><b><span class="no">${d.id}</span>${esc(d.name)}</b><small>${esc(d.trip)}, ${at(d.seconds)}</small>${p && p.rev !== p.exported ? `<small class="new">${T('Has changes that are not in the finished film')}</small>` : ''}${p?.ai.run ? `<small><span class="spin"></span>${T('Claude is working')}</small>` : ''}${picking ? '' : `${p?.youtube ? `<svg class="yt" viewBox="0 0 28 20" role="img" aria-label="${T('Play on YouTube')}"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>` : ''}</a><button type="button" class="more" aria-label="${T('Menu of film {0}', d.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z"/></svg></button>`}${p?.ai.unseen ? `<span class="dot" role="img" aria-label="${T('Has new changes')}"></span>` : ''}${picking ? '<i class="tick"></i></button>' : '</div>'}`; }).join('') || `<p>${T('No films yet. Start one on the Create page.')}</p>`;
   if (html !== listed) $('#list').innerHTML = listed = html;
   for (const id of picked) if (!list.some(d => d.id === id)) picked.delete(id);
   mark();
@@ -26,9 +26,9 @@ function showList() {
 /* choosing videos to delete: hold one down, or the button above the list */
 function mark() {
   if (picking) document.querySelectorAll('#list .card').forEach(c => c.setAttribute('aria-pressed', picked.has(c.dataset.id)));
-  $('#pickbar').hidden = !picking; $('#pick').hidden = !list.length; $('#pick').textContent = picking ? '취소' : '선택';
-  $('#picksum').textContent = picked.size ? `${picked.size}개 선택` : '지울 영상을 누르세요'; $('#pickdel').disabled = !picked.size;
-  $('#listhint').textContent = picking ? '누르면 고르거나 뺄 수 있어요.' : '누르면 유튜브나 편집 화면이 열려요. 꾹 누르면 여러 개를 고를 수 있어요.';
+  $('#pickbar').hidden = !picking; $('#pick').hidden = !list.length; $('#pick').textContent = picking ? T('Cancel') : T('Select');
+  $('#picksum').textContent = picked.size ? T('{0} selected', picked.size) : T('Tap the films to delete'); $('#pickdel').disabled = !picked.size;
+  $('#listhint').textContent = picking ? T('Tap to select or unselect.') : T('Tap to open YouTube or the editor. Hold to select several.');
 }
 function pickMode(on, id) { picking = on; picked.clear(); if (id) picked.add(id); showList(); }
 let film1 = null; const linked = () => edits?.find(p => p.id === film1.id)?.youtube; // the video whose menu is open
@@ -46,23 +46,23 @@ $('#list').addEventListener('click', e => {
   if (!picking) {
     if (!e.target.closest('.more')) return; // the card itself is a link
     film1 = list.find(d => d.id === c.dataset.id); $('#h-menu').innerHTML = `<span class="no">${film1.id}</span>${esc(film1.name)}`;
-    $('#menuedit').href = `editor.html?v=${film1.id}`; $('#menuup').textContent = linked() ? '유튜브에 다시 올리기' : '유튜브에 올리기'; return $('#menu').showModal();
+    $('#menuedit').href = `editor.html?v=${film1.id}`; $('#menuup').textContent = linked() ? T('Upload to YouTube again') : T('Upload to YouTube'); return $('#menu').showModal();
   }
   const { id } = c.dataset; if (!picked.delete(id)) picked.add(id); mark();
 });
 for (const b of [$('#menu'), $('#upload')]) b.addEventListener('click', e => { if (e.target === b || e.target.closest('[data-close]')) b.close(); });
 $('#menudel').addEventListener('click', () => { $('#menu').close(); pickMode(true, film1.id); $('#pickdel').click(); });
 /* uploading: Claude does it in the signed-in browser and puts the link here */
-const upSaid = $('#upload .said'), upGo = $('#upgo'); let shown = '비공개';
+const upSaid = $('#upload .said'), upGo = $('#upgo'); let shown = 'Private';
 $('#menuup').addEventListener('click', () => {
-  $('#menu').close(); shown = '비공개'; upSaid.textContent = ''; upGo.disabled = false;
-  $('#h-upload').textContent = `${film1.id}번 유튜브에 ${linked() ? '다시 ' : ''}올리기`; $('#upwho').innerHTML = radios('upwho', ['비공개', '일부 공개', '공개'], shown);
+  $('#menu').close(); shown = 'Private'; upSaid.textContent = ''; upGo.disabled = false;
+  $('#h-upload').textContent = T(linked() ? 'Upload film {0} to YouTube again' : 'Upload film {0} to YouTube', film1.id); $('#upwho').innerHTML = radios('upwho', ['Private', 'Unlisted', 'Public'], shown);
   $('#upold').hidden = !linked(); $('#upload').showModal();
 });
 $('#upload').addEventListener('change', e => { shown = e.target.value; e.stopPropagation(); });
 upGo.addEventListener('click', async () => {
-  upGo.disabled = true; upSaid.textContent = '보내는 중이에요.'; const { id, name, trip } = film1, key = Date.now().toString(36);
-  try { await relay.send(uploadPrompt({ id, name, trip }, shown, linked(), key), { id, key, text: `유튜브에 ${linked() ? '다시 ' : ''}올리기 (${shown})` }); $('#upload').close(); await drawList(); $('#listhint').textContent = `${id}번 업로드를 Claude에게 맡겼어요. 끝나면 유튜브 아이콘이 생겨요.`; }
+  upGo.disabled = true; upSaid.textContent = T('Sending.'); const { id, name, trip } = film1, key = Date.now().toString(36);
+  try { await relay.send(uploadPrompt({ id, name, trip }, shown, linked(), key), { id, key, text: `${linked() ? T('Upload to YouTube again') : T('Upload to YouTube')} (${T(shown)})` }); $('#upload').close(); await drawList(); $('#listhint').textContent = T('Claude is uploading film {0}. The YouTube icon appears when it is done.', id); }
   catch (e) { upSaid.textContent = e.message; upGo.disabled = false; }
 });
 $('#pick').addEventListener('click', () => pickMode(!picking));
@@ -70,20 +70,20 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && picking && !documen
 
 const del = $('#del'), delGo = $('#delgo'); let sure = false;
 function askDelete(second) { // asked twice
-  const films = list.filter(d => picked.has(d.id)), what = films.length === 1 ? '이 영상을' : `영상 ${films.length}개를`; sure = second;
-  $('#h-del').textContent = second ? `정말 ${what} 지울까요?` : `${what} 지울까요?`;
-  $('#delbody').innerHTML = second ? '<p>마지막 확인이에요. 누르면 바로 목록에서 사라져요.</p>' : `<ul>${films.map(d => `<li><span class="no">${d.id}</span>${esc(d.name)}</li>`).join('')}</ul><p class="hint">완성 영상, 편집 내용, 수정 기록이 이 컴퓨터의 휴지통으로 가요. 원본 사진과 영상, 유튜브에 올린 영상은 그대로 있어요.</p>`;
-  delGo.textContent = second ? '네, 지울게요' : '지우기'; del.querySelector('.said').textContent = '';
+  const films = list.filter(d => picked.has(d.id)), one = films.length === 1; sure = second;
+  $('#h-del').textContent = second ? T(one ? 'Really delete this film?' : 'Really delete {0} films?', films.length) : T(one ? 'Delete this film?' : 'Delete {0} films?', films.length);
+  $('#delbody').innerHTML = second ? `<p>${T('This is the last question. The next tap removes it from the list.')}</p>` : `<ul>${films.map(d => `<li><span class="no">${d.id}</span>${esc(d.name)}</li>`).join('')}</ul><p class="hint">${T('The finished film, the edit and its history go to the Trash of this computer. Original photos and videos and anything on YouTube stay.')}</p>`;
+  delGo.textContent = second ? T('Yes, delete') : T('Move to Trash'); del.querySelector('.said').textContent = '';
   delGo.disabled = second; if (second) setTimeout(() => { delGo.disabled = false; }, 700); // so a double tap does not answer both questions
 }
 $('#pickdel').addEventListener('click', () => { askDelete(false); del.showModal(); });
 del.addEventListener('click', e => { if (e.target === del || e.target.closest('[data-close]')) del.close(); });
 delGo.addEventListener('click', async () => {
   if (!sure) return askDelete(true);
-  const ids = [...picked], said = del.querySelector('.said'); delGo.disabled = true; said.textContent = '지우는 중이에요.';
+  const ids = [...picked], said = del.querySelector('.said'); delGo.disabled = true; said.textContent = T('Deleting.');
   try {
     const r = await fetch('api/projects/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }), d = await r.json(); if (!r.ok) throw new Error(d.error);
-    list = list.filter(d => !ids.includes(d.id)); del.close(); pickMode(false); drawNew(); $('#listhint').textContent = `${ids.length}개를 지웠어요. 이 컴퓨터의 휴지통에 있어요.`;
+    list = list.filter(d => !ids.includes(d.id)); del.close(); pickMode(false); drawNew(); $('#listhint').textContent = T('Deleted {0} film{s}. You can find them in the Trash of this computer.', ids.length);
   } catch (e) { said.textContent = e.message; delGo.disabled = false; drawList(); }
 });
 for (const e of ['pageshow', 'visibilitychange']) (e === 'pageshow' ? window : document).addEventListener(e, () => { if (list.length && mode === 'list' && !document.hidden) drawList(); });
@@ -91,31 +91,31 @@ async function like(id) { // from the editor: a new film in the manner of this o
   const film = list.find(d => d.id === id), t = film && index.find(t => t.name.slice(0, 4) === film.trip.slice(0, 4));
   if (!film) return;
   if (t) await select(t.slug);
-  Object.assign(state, film.set, { plan: 'ours', part: film.part || 'all', ref: { id: film.id, name: film.name } });
+  Object.assign(state, plain(film.set || {}), { plan: 'ours', part: film.part || 'all', ref: { id: film.id, name: film.name } });
   drawNew(); setMode('new');
 }
 
-/* ---------- 새로 만들기 ---------- */
+/* ---------- a new film ---------- */
 let loadToken = 0;
 const persist = () => { store('trip:' + current, JSON.stringify(state)); store('trip', current); store('newPath', newPath); };
-const radios = (name, values, on) => `<div class="seg wrap" role="radiogroup">${values.map(x => { const [val, label] = Array.isArray(x) ? x : [x, x]; return `<label><input type="radio" name="${name}" value="${esc(val)}" ${val === on ? 'checked' : ''}><span>${esc(label)}</span></label>`; }).join('')}</div>`;
-const splitBox = (s, pre = '', all = SPLITS) => radios(pre + 'episode', all, s.episode) + (s.episode === '나누기' || s.episode === '컨셉' ? radios(pre + 'parts', ['2편', '3편', '4편', '5편'], s.parts) : '')
-  + (s.episode === '직접' ? `<textarea name="${pre}split" rows="3" maxlength="1000" aria-label="어떻게 나눌지" placeholder="예: 먹은 것만 모아 1편, 걸어 다닌 것 1편, 60초 하이라이트 1편">${esc(s.split)}</textarea>` : `<p class="hint">${SPLIT[s.episode](s)[0]}</p>`);
-const NEXT = { auto: 'must', must: 'drop', drop: 'auto' }, PICK = { auto: '자동', must: '꼭 넣기', drop: '빼기' };
+const radios = (name, values, on) => `<div class="seg wrap" role="radiogroup">${values.map(x => { const [val, label] = Array.isArray(x) ? x : [x, x]; return `<label><input type="radio" name="${name}" value="${esc(val)}" ${val === on ? 'checked' : ''}><span>${esc(T(label))}</span></label>`; }).join('')}</div>`;
+const splitBox = (s, pre = '', all = SPLITS) => radios(pre + 'episode', all, s.episode) + (s.episode === SERIES || s.episode === THEMES ? radios(pre + 'parts', PARTS, s.parts) : '')
+  + (s.episode === OWN ? `<textarea name="${pre}split" rows="3" maxlength="1000" aria-label="${T('How to split it')}" placeholder="${T('Example: one film of the food, one of the walks, one 60-second highlight')}">${esc(s.split)}</textarea>` : `<p class="hint">${SPLIT[s.episode](s)[0]}</p>`);
+const NEXT = { auto: 'must', must: 'drop', drop: 'auto' }, PICK = { auto: T('Automatic'), must: T('Must use'), drop: T('Leave out') };
 
 function drawNew() {
   if (state.ref && !list.some(d => d.id === state.ref.id)) state.ref = null; // that video was deleted
   const cover = t => list.findLast(d => d.trip.slice(0, 4) === t.name.slice(0, 4));
-  $('#trips').innerHTML = index.map(t => { const c = cover(t); return `<label class="card"><input type="radio" name="trip" value="${esc(t.slug)}" ${t.slug === current ? 'checked' : ''}>${c ? `<img src="data/samples/${c.id}.jpg?v=${c.version}" alt="">` : '<i></i>'}<b>${esc(t.name)}</b><small>영상 ${t.videos}개${t.photos ? `, 사진 ${t.photos}장` : ''}</small></label>`; }).join('')
-    + `<label class="card"><input type="radio" name="trip" value="${NEW}" ${current === NEW ? 'checked' : ''}><i>+</i><b>새 여행</b><small>사진·영상 올리기</small></label>`;
+  $('#trips').innerHTML = index.map(t => { const c = cover(t); return `<label class="card"><input type="radio" name="trip" value="${esc(t.slug)}" ${t.slug === current ? 'checked' : ''}>${c ? `<img src="data/samples/${c.id}.jpg?v=${c.version}" alt="">` : '<i></i>'}<b>${esc(t.name)}</b><small>${T('{0} video{s}', t.videos)}${t.photos ? `, ${T('{0} photo{s}', t.photos)}` : ''}</small></label>`; }).join('')
+    + `<label class="card"><input type="radio" name="trip" value="${NEW}" ${current === NEW ? 'checked' : ''}><i>+</i><b>${T('New trip')}</b><small>${T('Upload photos and videos')}</small></label>`;
   $('#newbox').hidden = current !== NEW; drawUp();
   const parts = trip ? [...new Set(trip.items.map(r => r.part))] : [];
-  $('#facts').innerHTML = parts.length > 1 ? `<p class="hint">두 번 이상 다녀온 폴더예요. 쓸 날짜를 골라 주세요.</p>` + radios('part', [['all', '모두'], ...parts.map(p => [String(p), dates(trip.items.filter(r => r.part === p))])], state.part) : '';
-  $('#plans').innerHTML = PLANS.map(p => `<div class="plan"><label><input type="radio" name="plan" value="${p.id}" ${p.id === state.plan ? 'checked' : ''}><img src="data/plans/${p.id}.jpg" alt=""><b>${p.name.slice(3)}</b><span>${p.what}</span><small>${p.need === '추가 설치 없음' ? '바로 시작' : '필요: ' + p.need}</small></label><button type="button" data-plan="${p.id}" aria-label="${p.name.slice(3)} 예시와 설명">예시 보기</button></div>`).join('');
+  $('#facts').innerHTML = parts.length > 1 ? `<p class="hint">${T('This folder has more than one visit. Choose the dates to use.')}</p>` + radios('part', [['all', 'Everything'], ...parts.map(p => [String(p), dates(trip.items.filter(r => r.part === p))])], state.part) : '';
+  $('#plans').innerHTML = PLANS.map(p => `<div class="plan"><label><input type="radio" name="plan" value="${p.id}" ${p.id === state.plan ? 'checked' : ''}><img src="data/plans/${p.id}.jpg" alt=""><b>${T(p.name)}</b><span>${T(p.what)}</span><small>${p.need ? T('Needs {0}', T(p.need)) : T('Ready to start')}</small></label><button type="button" data-plan="${p.id}" aria-label="${T('Example and details of {0}', T(p.name))}">${T('See example')}</button></div>`).join('');
   $('#len').innerHTML = radios('length', OPTS[0][2], state.length);
   $('#split').innerHTML = splitBox(state);
-  $('#opts').innerHTML = [...OPTS.slice(1), ...OPTS2].map(([k, label, vals]) => `<fieldset><legend>${label}</legend>${radios(k, vals, state[k])}</fieldset>`).join('')
-    + `<div class="field" id="bgmbox" ${state.audio === '현장음 중심' ? 'hidden' : ''}><label for="bgm">음악 파일 경로</label><input id="bgm" type="text" value="${esc(state.bgm)}" placeholder="비워 두면 Claude가 먼저 물어봐요" spellcheck="false"></div>`;
+  $('#opts').innerHTML = [...OPTS.slice(1), ...OPTS2].map(([k, label, vals]) => `<fieldset><legend>${T(label)}</legend>${radios(k, vals, state[k])}</fieldset>`).join('')
+    + `<div class="field" id="bgmbox" ${state.audio === 'Mostly natural sound' ? 'hidden' : ''}><label for="bgm">${T('Path of the music file')}</label><input id="bgm" type="text" value="${esc(state.bgm)}" placeholder="${T('If empty, Claude asks you first')}" spellcheck="false"></div>`;
   drawClips(); drawAsk();
 }
 function drawClips() {
@@ -123,7 +123,7 @@ function drawClips() {
   if (!trip) return;
   $('#clips').innerHTML = items().map(r => {
     const p = pick(r), n = notes[r.name]?.note || r.name, f = r.frames[Math.floor(r.frames.length / 2)];
-    return `<button type="button" class="clip" data-name="${esc(r.name)}" data-pick="${p}" ${f ? '' : 'disabled'}>${f ? `<img loading="lazy" alt="" src="data/${encodeURIComponent(trip.slug)}/${f[0]}">` : '<i></i>'}<em>${PICK[p]}</em><b>${esc(n)}</b><small>${r.day}일차 ${r.time.slice(11, 16)}, ${r.kind === 'video' ? mmss(r.seconds) : '사진'}</small></button>`;
+    return `<button type="button" class="clip" data-name="${esc(r.name)}" data-pick="${p}" ${f ? '' : 'disabled'}>${f ? `<img loading="lazy" alt="" src="data/${encodeURIComponent(trip.slug)}/${f[0]}">` : '<i></i>'}<em>${PICK[p]}</em><b>${esc(n)}</b><small>${T('Day {0}', r.day)} ${r.time.slice(11, 16)}, ${r.kind === 'video' ? mmss(r.seconds) : T('Photo')}</small></button>`;
   }).join('');
 }
 async function select(slug) {
@@ -136,7 +136,7 @@ async function select(slug) {
   if (token !== loadToken) return; // a newer choice won
   current = slug; trip = t; notes = n;
   const saved = parse('trip:' + slug);
-  state = { ...DEFAULTS, ...PLANS[0].set, ...saved, picks: { ...saved.picks } };
+  state = { ...DEFAULTS, ...PLANS[0].set, ...plain(saved), picks: { ...saved.picks } };
   drawNew();
 }
 $('#clips').addEventListener('click', e => {
@@ -147,20 +147,20 @@ $('#clips').addEventListener('click', e => {
 });
 $('#reset').addEventListener('click', () => { for (const r of items()) delete state.picks[r.name]; drawClips(); drawAsk(); });
 
-/* ---------- 스타일 예시 ---------- */
+/* ---------- examples of the styles ---------- */
 const about = $('#about'), film = about.querySelector('video');
 $('#plans').addEventListener('click', e => {
   const p = PLANS.find(p => p.id === e.target.dataset.plan); if (!p) return;
-  const { fit, flow, tip } = p.more, set = [['길이', p.set.length], ['컷 속도', p.set.pace], ['소리', p.set.audio], ['자막', p.set.caption], ['필요한 것', p.need === '추가 설치 없음' ? '없음, 바로 시작' : p.need]];
-  $('#h-about').textContent = p.name.slice(3); film.poster = `data/plans/${p.id}.jpg`; film.src = `data/plans/${p.id}.mp4`;
-  $('#aboutbody').innerHTML = `<p>${p.what}</p><p><b>이럴 때 좋아요</b> ${fit}</p><h3>이렇게 흘러가요</h3><ol>${flow.map(x => `<li>${x}</li>`).join('')}</ol><h3>기본 설정</h3><dl>${set.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="hint">${tip} 길이와 소리 같은 설정은 고른 뒤에 바꿀 수 있어요.</p>`;
+  const { fit, flow, tip } = p.more, set = [['Length', p.set.length], ['Cut speed', p.set.pace], ['Sound', p.set.audio], ['Captions', p.set.caption], ['What it needs', p.need || 'Nothing, ready to start']];
+  $('#h-about').textContent = T(p.name); film.poster = `data/plans/${p.id}.jpg`; film.src = `data/plans/${p.id}.mp4`;
+  $('#aboutbody').innerHTML = `<p>${T(p.what)}</p><p><b>${T('Good when')}</b> ${T(fit)}</p><h3>${T('How it goes')}</h3><ol>${flow.map(x => `<li>${T(x)}</li>`).join('')}</ol><h3>${T('Settings it starts with')}</h3><dl>${set.map(([k, v]) => `<dt>${T(k)}</dt><dd>${T(v)}</dd>`).join('')}</dl><p class="hint">${T(tip)} ${T('You can change the length, sound and other settings after choosing it.')}</p>`;
   about.dataset.plan = p.id; about.showModal(); $('#aboutbody').parentElement.scrollTop = 0; film.play().catch(() => {});
 });
 about.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); film.load(); });
 about.addEventListener('click', e => { if (e.target === about || e.target.closest('[data-close]')) about.close(); });
 $('#useplan').addEventListener('click', () => { about.close(); document.querySelector(`[name=plan][value=${about.dataset.plan}]`).click(); });
 
-/* ---------- 사진·영상 올리기 ---------- */
+/* ---------- uploading photos and videos ---------- */
 let up = parse('upload'), sending = null, left = [], skipped = []; // up: { dir, n } the folder these go to; left: files that did not arrive
 if (!up.dir) up = null;
 const keepUp = () => store('upload', JSON.stringify(up || {}));
@@ -169,18 +169,18 @@ const place = d => { up = { n: 0, ...up, dir: d.dir }; newPath = $('#newpath').v
 function forget() { up = null; left = []; skipped = []; newPath = $('#newpath').value = $('#upname').value = ''; keepUp(); drawUp(); drawAsk(); }
 function drawUp() {
   $('#up').disabled = $('#upname').disabled = $('#newpath').disabled = !!sending;
-  $('#up').lastChild.data = up && current === NEW ? '더 올리기' : '사진·영상 올리기';
-  $('#uplist').innerHTML = sending ? `<p>${sending.at}/${sending.of} 올리는 중 <small>${esc(sending.name)}</small></p><progress max="1" value="${sending.done}" aria-label="올린 정도"></progress><p class="hint">끝날 때까지 이 화면을 켜 두세요.</p>`
-    : (up ? `<p><b>${up.n}개</b> 올렸어요. <button type="button" class="text" data-up="forget">새로 시작</button></p>` : '')
-      + (left.length ? `<p class="bad">${left.length}개를 못 올렸어요: ${esc(left.why)} <button type="button" class="text" data-up="again">다시 올리기</button></p>` : '')
-      + (skipped.length ? `<p class="bad">쓸 수 없는 파일이라 뺐어요: ${esc(skipped.join(', '))}</p>` : '');
+  $('#up').lastChild.data = up && current === NEW ? T('Upload more') : T('Upload photos and videos');
+  $('#uplist').innerHTML = sending ? `<p>${T('Uploading {0}/{1}', sending.at, sending.of)} <small>${esc(sending.name)}</small></p><progress max="1" value="${sending.done}" aria-label="${T('Upload progress')}"></progress><p class="hint">${T('Keep this page open until it is done.')}</p>`
+    : (up ? `<p>${T('{0} uploaded.', up.n)} <button type="button" class="text" data-up="forget">${T('Start over')}</button></p>` : '')
+      + (left.length ? `<p class="bad">${esc(T('{0} not uploaded: {1}', left.length, left.why))} <button type="button" class="text" data-up="again">${T('Try again')}</button></p>` : '')
+      + (skipped.length ? `<p class="bad">${esc(T('Left out because the files cannot be used: {0}', skipped.join(', ')))}</p>` : '');
 }
 const putFile = (f, on) => new Promise((ok, no) => { // fetch cannot tell how much has been sent
   const x = new XMLHttpRequest(); x.open('PUT', `api/uploads/${encodeURIComponent(up.dir)}/${encodeURIComponent(f.name.replaceAll('/', ' '))}`);
   x.setRequestHeader('Content-Type', 'application/octet-stream'); x.setRequestHeader('X-Modified', f.lastModified);
   x.upload.onprogress = e => on(e.loaded);
-  x.onload = () => { if (x.status === 200) return ok(); let why; try { why = JSON.parse(x.responseText).error; } catch { /* not from our server */ } no(Object.assign(new Error(why || `서버 오류 ${x.status}`), { status: x.status })); };
-  x.onerror = () => no(new Error('연결이 끊겼어요')); x.send(f);
+  x.onload = () => { if (x.status === 200) return ok(); let why; try { why = JSON.parse(x.responseText).error; } catch { /* not from our server */ } no(Object.assign(new Error(why || T('Server error {0}', x.status)), { status: x.status })); };
+  x.onerror = () => no(new Error(T('The connection was lost'))); x.send(f);
 });
 async function sendFiles(files) {
   if (sending || !files.length) return;
@@ -206,33 +206,33 @@ $('#uplist').addEventListener('click', e => { const a = e.target.dataset.up; if 
 $('#upname').addEventListener('change', async e => { if (up && !sending) try { place(await post({ dir: up.dir, name: e.target.value })); drawAsk(); } catch (err) { $('#status').textContent = err.message; } });
 addEventListener('beforeunload', e => { if (sending) e.preventDefault(); });
 
-/* ---------- 용량 ---------- */
+/* ---------- storage ---------- */
 const gb = b => b >= 1e9 ? (b / 1e9).toFixed(1) + 'GB' : Math.round(b / 1e6) + 'MB';
 async function drawSize() {
   const s = await json('storage.json'), add = l => l.reduce((a, x) => a + x.bytes, 0), V = add(s.videos), O = add(s.trips);
   const rows = (l, head) => { const max = Math.max(...l.map(x => x.bytes)); return l.sort((a, b) => b.bytes - a.bytes).map(x => `<li>${head(x)}<span class="amt">${gb(x.bytes)}</span><i style="width:${x.bytes / max * 100}%"></i></li>`).join(''); };
-  $('#sum').innerHTML = `<b>${gb(V)}</b> 영상 ${s.videos.length}개`;
-  const parts = [['done', '완성 영상', V], ['work', '편집용 미리보기와 임시 컷', s.work], ['orig', '원본 여행 폴더', O], ['else', '그 밖에 쓰는 공간', Math.max(0, s.total - s.free - V - O - s.work)], ['free', '남은 공간', s.free]];
+  $('#sum').innerHTML = `<b>${gb(V)}</b> ${T('{0} film{s}', s.videos.length)}`;
+  const parts = [['done', T('Finished films'), V], ['work', T('Editor previews and temporary cuts'), s.work], ['orig', T('Original trip folders'), O], ['else', T('Other files'), Math.max(0, s.total - s.free - V - O - s.work)], ['free', T('Free space'), s.free]];
   $('#disk').innerHTML = parts.map(([k, , b]) => `<i class="${k}" style="flex-grow:${b / s.total}"></i>`).join('');
   $('#key').innerHTML = parts.map(([k, l, b]) => `<li><i class="${k}"></i>${l}<b>${gb(b)}</b></li>`).join('');
-  $('#each').innerHTML = rows(s.videos, x => { const d = list.find(d => d.id === x.id); return `<a href="editor.html?v=${esc(x.id)}"><span class="no">${esc(x.id)}</span>${esc(d ? d.name : '목록에 없는 영상')}</a>`; });
+  $('#each').innerHTML = rows(s.videos, x => { const d = list.find(d => d.id === x.id); return `<a href="editor.html?v=${esc(x.id)}"><span class="no">${esc(x.id)}</span>${esc(d ? d.name : T('Film not in the list'))}</a>`; });
   $('#orig').innerHTML = rows(s.trips, x => `<span>${esc(x.name)}</span>`);
 }
 
-/* ---------- 요청 보내기 ---------- */
+/* ---------- sending the request ---------- */
 function drawAsk() {
   const memo = $('#memo');
   if (mode !== 'new' || !current) return;
   if (memo.value !== state.memo) memo.value = state.memo || '';
   memo.style.height = 'auto'; memo.style.height = memo.scrollHeight + 'px';
   const c = counts(); let blocked = '';
-  if (trip) $('#cliphint').textContent = `Claude가 ${c.auto.length + c.must.length}개 중에서 골라요.${c.must.length ? ` ${c.must.length}개는 꼭 넣어요.` : ''}${c.drop.length ? ` ${c.drop.length}개는 빼요.` : ''}`;
-  if (current === NEW && sending) blocked = '올리는 중이에요. 다 올라가면 만들 수 있어요.';
-  else if (current === NEW && !newPath.trim()) blocked = '사진이나 영상을 먼저 올려 주세요.';
-  else if (trip && !c.must.length && !c.auto.length) blocked = '장면을 하나 이상 남겨 주세요.';
-  else if (state.episode === '직접' && !state.split.trim()) blocked = '몇 편으로 어떻게 나눌지 적어 주세요.';
+  if (trip) $('#cliphint').textContent = [T('Claude chooses from {0} scene{s}.', c.auto.length + c.must.length), c.must.length && T('{0} must be used.', c.must.length), c.drop.length && T('{0} left out.', c.drop.length)].filter(Boolean).join(' ');
+  if (current === NEW && sending) blocked = T('Uploading. You can create the film when it is done.');
+  else if (current === NEW && !newPath.trim()) blocked = T('Please upload photos or videos first.');
+  else if (trip && !c.must.length && !c.auto.length) blocked = T('Please keep at least one scene.');
+  else if (state.episode === OWN && !state.split.trim()) blocked = T('Please write how to split it.');
   persist();
-  $('#marks').innerHTML = state.ref ? `<button type="button" data-unref="1" aria-label="${state.ref.id}번 느낌 빼기">${state.ref.id}번 느낌으로 ×</button>` : '';
+  $('#marks').innerHTML = state.ref ? `<button type="button" data-unref="1" aria-label="${T('Do not follow film {0}', state.ref.id)}">${T('Like film {0}', state.ref.id)} ×</button>` : '';
   $('#asks').innerHTML = HINTS.map(a => `<button type="button" data-hint="${esc(a)}" aria-pressed="${state.memo.includes(a)}">${esc(a)}</button>`).join('');
   $('#send').disabled = !!blocked; $('#status').textContent = blocked;
 }
@@ -246,8 +246,8 @@ let askKey = '';
 async function copy() {
   let ok = true;
   try { await navigator.clipboard.writeText($('#prompt').textContent); } catch { ok = false; getSelection().selectAllChildren($('#prompt')); }
-  $('#h-sheet').textContent = ok ? '요청을 복사했어요' : '아래 내용을 복사해 주세요';
-  $('#sheetsub').textContent = ok ? 'Claude에게 바로 보내거나, 대화창에 붙여 넣으세요.' : '자동 복사가 막혀 있어서 본문을 선택해 뒀어요.';
+  $('#h-sheet').textContent = ok ? T('Request copied') : T('Please copy the text below');
+  $('#sheetsub').textContent = ok ? T('Send it to Claude now, or paste it into a chat.') : T('Copying is blocked, so the text is selected for you.');
 }
 $('#ask').addEventListener('submit', e => {
   e.preventDefault();
@@ -256,10 +256,10 @@ $('#ask').addEventListener('submit', e => {
 });
 $('#setup').addEventListener('click', () => relay.settings());
 $('#relay').addEventListener('click', async () => {
-  $('#relay').disabled = true; $('#sheetsub').textContent = '보내는 중이에요.'; // stays off once sent, so a second tap cannot send it twice
+  $('#relay').disabled = true; $('#sheetsub').textContent = T('Sending.'); // stays off once sent, so a second tap cannot send it twice
   const isNew = current === NEW;
-  try { await relay.send($('#prompt').textContent, { id: 'new', key: askKey, text: [trip?.name || newPath, state.memo.trim()].filter(Boolean).join(': ').slice(0, 4000) }); $('#h-sheet').textContent = 'Claude에게 보냈어요'; $('#sheetsub').textContent = '오른쪽 위 대기열에서 진행 상황을 볼 수 있어요.'; if (isNew) forget(); }
-  catch (e) { $('#relay').disabled = false; $('#h-sheet').textContent = '보내지 못했어요'; $('#sheetsub').textContent = e.message; }
+  try { await relay.send($('#prompt').textContent, { id: 'new', key: askKey, text: [trip?.name || newPath, state.memo.trim()].filter(Boolean).join(': ').slice(0, 4000) }); $('#h-sheet').textContent = T('Sent to Claude'); $('#sheetsub').textContent = T('You can follow it in the queue at the upper right.'); if (isNew) forget(); }
+  catch (e) { $('#relay').disabled = false; $('#h-sheet').textContent = T('Could not send it'); $('#sheetsub').textContent = e.message; }
 });
 $('#copy').addEventListener('click', copy);
 $('#close').addEventListener('click', () => $('#sheet').close());
@@ -279,10 +279,10 @@ function setMode(m) {
   scrollTo(0, 0);
   if (m === 'list' && list.length) drawList();
   if (m === 'find') drawFind();
-  if (m === 'size') drawSize().catch(e => { $('#sum').textContent = `용량을 읽지 못했어요: ${e.message}`; });
+  if (m === 'size') drawSize().catch(e => { $('#sum').textContent = T('Could not read the storage: {0}', e.message); });
   drawAsk();
 }
-const fail = e => { $('#status').textContent = `자료를 읽지 못했어요: ${e.message}. 새로고침해 주세요.`; };
+const fail = e => { $('#status').textContent = T('Could not read the data: {0}. Please reload.', e.message); };
 document.addEventListener('change', e => {
   const { name, value, type } = e.target;
   if (type !== 'radio') return;
@@ -290,7 +290,7 @@ document.addEventListener('change', e => {
   if (name === 'trip') return void select(value).catch(fail);
   state[name] = value;
   if (name === 'plan') { state.ref = null; Object.assign(state, planOf().set); drawNew(); document.querySelector(`[name=plan][value=${value}]`).focus(); return; }
-  if (name === 'audio') $('#bgmbox').hidden = value === '현장음 중심';
+  if (name === 'audio') $('#bgmbox').hidden = value === 'Mostly natural sound';
   if (name === 'part') drawClips();
   if (name === 'episode') { $('#split').innerHTML = splitBox(state); ($('#split textarea') || $('#split :checked')).focus(); }
   drawAsk();

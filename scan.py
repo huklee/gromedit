@@ -100,7 +100,7 @@ def scan_one(path, folder, out):
         gp = meta.pop("gpmd")
         r |= meta
         if not r["seconds"]:
-            r["warn"].append("영상을 읽을 수 없음")
+            r["warn"].append("cannot read the video")
         elif gp:
             fix = parse_gps(run("-v", "error", "-i", path, "-map", f"0:{gp}", "-c", "copy", "-f", "rawvideo", "-").stdout)
             if fix:
@@ -120,7 +120,7 @@ def scan_one(path, folder, out):
         if f.exists():
             r["frames"] = [[f.name, 0]]
         else:
-            r["warn"].append("미리보기를 만들 수 없음")
+            r["warn"].append("cannot make a preview")
     r["date_from"] = "metadata" if created else "filename" if name_date(path.name) else "mtime"
     r["time"] = (created or name_date(path.name) or dt.datetime.fromtimestamp(st.st_mtime)).isoformat()[:19]
     return r

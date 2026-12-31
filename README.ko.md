@@ -1,0 +1,144 @@
+<div align="center">
+  <img src="docs/logo.png" width="140" alt="gromedit 로고: 슬레이트 모자를 쓴 점토 비글">
+  <h1>gromedit</h1>
+  <p><strong>여행 사진과 영상을 넣으면 vlog가 나와요.</strong><br>첫 편집은 Claude가 하고, 마무리는 폰이나 컴퓨터에서 직접 해요.</p>
+  <p>
+    <img src="https://img.shields.io/badge/platform-macOS-lightgrey?style=flat" alt="플랫폼: macOS">
+    <img src="https://img.shields.io/badge/Node.js-no%20dependencies-5FA04E?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js, 추가 패키지 없음">
+    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.12">
+  </p>
+  <p><a href="README.md">English</a> · <b>한국어</b></p>
+  <p>
+    <a href="#기능">기능</a> ·
+    <a href="#시작하기">시작하기</a> ·
+    <a href="#사용법">사용법</a> ·
+    <a href="#작동-방식">작동 방식</a> ·
+    <a href="docs/reference.md">자세한 설명 (영어)</a>
+  </p>
+</div>
+
+gromedit은 여행 폴더를 자막과 음악이 있는 vlog로 만들어요. [Claude Code](https://claude.com/claude-code)가 장면을 골라 첫 편집을 하고, 폰에서도 되는 웹 편집기에서 고쳐요. 둘 다 같은 편집 파일을 쓰기 때문에 번갈아 가며 고칠 수 있어요.
+
+> [!NOTE]
+> Mac 한 대에서 돌리는 개인 프로젝트예요.
+
+## 기능
+
+- **Claude의 첫 편집**: 여행, 스타일, 길이, 편 수를 골라 요청을 보내요.
+- **웹 편집기**: 폰이나 컴퓨터에서 자르고, 순서를 바꾸고, 자막과 음악을 넣어요.
+- **고쳐 달라고 부탁하기**: 편집기에서 바라는 점을 적고, 모든 부탁을 대기열 하나에서 봐요.
+- **빠른 다시 만들기**: 바뀐 컷만 새로 인코딩해요.
+- **원본은 그대로**: 여행 폴더는 읽기만 해요.
+- **내 Mac에서 음성 처리**: 말하는 구간 찾기와 받아쓰기는 Mac 안에서 돌아가요.
+- **여행 찾기**: 시킬 때만 Claude가 구글 포토에서 한 해의 여행을 찾아요.
+- **영어와 한국어**: 처음에는 영어로 나오고, 설정에서 바꿀 수 있어요. Claude에게 보내는 요청도 같은 언어로 써요.
+- **유튜브에 올리기**: Claude가 로그인된 브라우저로 완성 영상을 올리고 링크를 저장해요.
+
+## 시작하기
+
+### 필요한 것
+
+- macOS, 버전 26에서 확인했어요 (렌더링에 VideoToolbox, `sips`, 시스템 글꼴을 써요)
+- [Node.js](https://nodejs.org), 버전 26에서 확인했어요
+- [uv](https://docs.astral.sh/uv/), Python 3.12를 설치해 줘요
+- [Claude Code](https://claude.com/claude-code), 첫 편집과 큰 수정에 써요
+
+FFmpeg은 Python 패키지에 들어 있어요.
+
+### 설치
+
+```bash
+git clone https://github.com/huklee/gromedit.git
+cd gromedit
+
+# Python 환경
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python imageio-ffmpeg pillow numpy fonttools onnxruntime pywhispercpp
+
+# 자막 글꼴과 말하는 구간을 찾는 모델
+mkdir -p out/fonts out/models
+curl -L -o out/fonts/Jua-Regular.ttf https://github.com/google/fonts/raw/main/ofl/jua/Jua-Regular.ttf
+curl -L -o out/fonts/BlackHanSans-Regular.ttf https://github.com/google/fonts/raw/main/ofl/blackhansans/BlackHanSans-Regular.ttf
+curl -L -o out/models/silero_vad.onnx https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx
+
+# 효과음과 배경음악
+.venv/bin/python sfx.py
+.venv/bin/python bgm.py   # 34곡, 오래 걸릴 수 있어요
+```
+
+공유마당 28곡은 사이트가 자동 다운로드를 막아서 `bgm.py`가 링크만 보여 줘요. 쓰려면 화면에 나온 경로에 직접 받아 두고 `bgm.py`를 다시 실행하세요.
+
+### 실행
+
+```bash
+.venv/bin/python scan.py "/여행/폴더/경로"   # 여행 읽기
+.venv/bin/python library.py                  # 편집기용 미리보기 만들기
+node serve.mjs                               # http://127.0.0.1:58462 열기
+```
+
+서버는 이 Mac에서만 접속할 수 있고 로그인이 없어요. 폰에서 쓰려면 [Tailscale Serve](https://tailscale.com/kb/1312/serve) 같은 사설망으로 연결하세요.
+
+## 사용법
+
+1. **여행 추가**: 폴더에 `scan.py`를 실행하거나, 만들기 화면에서 사진과 영상을 올려요.
+2. **영상 요청**: 스타일, 길이, 편 수를 골라요. 요청을 Claude Code 스레드로 보내거나, 복사해서 직접 붙여 넣어요.
+3. **편집**: 영상을 열어 컷, 자막, 음악을 바꾸거나 Claude에게 부탁해요.
+4. **내보내기**: 편집기에서 내보내거나 `.venv/bin/python project.py render <번호>`를 실행해요.
+
+화면에서 요청을 바로 보내려면 로컬 릴레이가 필요해요([설명](docs/reference.md#sending-requests-to-claude)). 복사해서 쓰면 없어도 돼요.
+
+<details>
+<summary><strong>선택: 자막용 받아쓰기</strong></summary>
+
+<br>
+
+Whisper 모델(574MB)을 받은 뒤 받아쓰기를 실행해요. 끝나면 모델은 지워도 돼요.
+
+```bash
+curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+.venv/bin/python transcribe.py [여행 이름 앞부분]
+```
+
+</details>
+
+## 작동 방식
+
+| 단계 | 하는 일 | 파일 |
+|---|---|---|
+| 스캔 | 원본에서 찍은 시각, 크기, 작은 화면을 읽어요 | `scan.py` |
+| 추출 | 540p 미리보기, 필름 띠, 소리 크기를 파일마다 한 번만 만들어요 | `library.py` |
+| 편집 | 영상 전체를 `projects/<번호>.json` 하나에 담고 이전 버전도 남겨요 | `project.py`, `web/` |
+| 렌더 | 컷마다 인코딩해 남겨 두고 이어 붙여 MP4로 만들어요 | `render.py` |
+
+웹 화면은 빌드 과정이 없는 JavaScript이고, `serve.mjs`는 Node.js 기본 기능만 써요.
+
+### 내 자료
+
+`projects/`, `out/`, `web/data/`에는 편집 내용, 복사한 영상, 완성 영상이 들어 있어요. Git에는 올라가지 않으니 **`projects/`는 따로 백업하세요.**
+
+영상은 이 Mac에서 처리해요. Claude가 편집할 때 읽는 화면, 받아쓴 말, 메모는 Anthropic으로 전송돼요.
+
+## 문서
+
+- [자세한 설명](docs/reference.md): 명령, 자료 파일, 대기열, 영상 지우기와 되살리기 (영어)
+- [편집 기준](profile/vlog.md): 모든 영상이 따르는 규칙
+- [유튜브에 올리기](profile/youtube.md), [여행 찾기](profile/find-trips.md): Claude가 따르는 순서
+
+## 개발
+
+```bash
+node --test checks/*.test.mjs
+.venv/bin/python test_scan.py
+```
+
+테스트 하나가 `library.py`가 만드는 폴더를 쓰니, 먼저 `library.py`를 한 번 실행하세요. 속도 측정은 [벤치마크](docs/reference.md#benchmarks)에 있어요.
+
+## 출처
+
+- 음악: Kevin MacLeod ([incompetech.com](https://incompetech.com)), 공유마당, Internet Archive의 음악가들. 출처는 `bgm.py`에 있어요. **영상을 공개할 때는 쓴 곡마다 출처를 적으세요.**
+- 지도 자료 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 기여자, ODbL
+- [FFmpeg](https://ffmpeg.org), [whisper.cpp](https://github.com/ggerganov/whisper.cpp), [Silero VAD](https://github.com/snakers4/silero-vad), 주아체와 검은고딕 글꼴
+
+## 라이선스
+
+아직 정하지 않아서 모든 권리를 보유해요.
