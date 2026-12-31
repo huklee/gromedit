@@ -9,7 +9,7 @@ export const refuse = (code, message, extra) => { const [text, ...args] = [messa
 export const plain = v => String(v ?? '').normalize('NFC').replace(/[\/\\:"`$\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+/, '').trim(); // a name that is safe in a path and in a quoted command
 export const unused = async (dir, name, ext = '') => { for (let n = 1; ; n++) { const p = path.join(dir, `${name}${n > 1 ? ` ${n}` : ''}${ext}`); if (!await there(p)) return p; } };
 export const stamp = t => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
-export const run = (cmd, args) => new Promise((ok, no) => { let out = ''; const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'] }); p.stdout.on('data', b => { out += b; }); p.on('error', no); p.on('close', code => code === 0 ? ok(out.trim()) : no(new Error(`${path.basename(cmd)} ${code}`))); });
+export const run = (cmd, args, more) => new Promise((ok, no) => { let out = ''; const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'ignore'], ...more }); p.stdout.on('data', b => { out += b; }); p.on('error', no); p.on('close', code => code === 0 ? ok(out.trim()) : no(new Error(`${path.basename(cmd)} ${code}`))); });
 
 let queue = Promise.resolve(); // one save at a time, so two saves cannot pass the revision check together
 export const inLine = f => queue = queue.catch(() => {}).then(f);

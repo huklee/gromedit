@@ -3,11 +3,13 @@ usage: .venv/bin/python -m gromedit.bgm   -> out/music/cc/<key>.m4a
 TRACKS: Kevin MacLeod (incompetech.com), CC BY 4.0. GONGU: 공유마당 (gongu.copyright.or.kr), CC BY or donated for free use.
 POP: songs with vocals from the Internet Archive (archive.org), CC BY.
 Credit them wherever a video is published."""
-import re, subprocess, urllib.parse, urllib.request
+import hashlib, json, re, subprocess, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from .paths import FF, ROOT
 
 OUT = ROOT / "out/music/cc"
+MINE = ROOT / "out/music/mine.json"  # {key: title} of the songs uploaded on the Music page, the newest first
 URL = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
 TRACKS = {
     "stroll": "Suave Standpipe", "waltz": "Valse Gymnopedie", "satie": "Gymnopedie No. 1", "bossa": "Bossa Antigua", "sneaky": "Sneaky Snitch",
@@ -53,6 +55,37 @@ START = {"hero": 48, "fairy": 16, "flute": 1, "boat": 1.15, "boatfast": 3.51, "f
          "perfect": 3.4, "coast": 5, "noworries": 1.9, "sweetlove": 36, "california": 53.2, "seventeen": 48.4, "wannaknow": 12, "goodtogo": 4.6}  # skip intros too quiet to hear under a short scene
 
 
+def mine():
+    return json.loads(MINE.read_text()) if MINE.exists() else {}
+
+
+def tracks():
+    return {**mine(), **TRACKS}
+
+
+def level(raw, out, start=0):
+    log = subprocess.run([FF, "-hide_banner", "-nostdin", "-ss", str(start), "-i", str(raw), "-map", "0:a:0", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    lufs = float(re.findall(r"I: +(-?[\d.]+) LUFS", log)[-1])
+    subprocess.run([FF, "-v", "error", "-nostdin", "-y", "-ss", str(start), "-i", str(raw), "-map", "0:a:0", "-map_metadata", "-1", "-af", f"volume={-16 - lufs:.2f}dB,alimiter=limit=0.9:level=0", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", str(out)], check=True)
+    return lufs
+
+
+def add(raw, title):
+    """A song of the user's own. The key comes from the content, so the same file twice is one song."""
+    raw = Path(raw); key = "my" + hashlib.sha1(raw.read_bytes()).hexdigest()[:10]
+    if not (OUT / f"{key}.m4a").exists():
+        OUT.mkdir(parents=True, exist_ok=True)
+        half = raw.with_suffix(".level.m4a")
+        try:
+            if level(raw, half) < -60:
+                raise ValueError("no sound in it")
+            half.replace(OUT / f"{key}.m4a")
+        finally:
+            half.unlink(missing_ok=True)
+    tmp = MINE.with_suffix(".tmp"); tmp.write_text(json.dumps({key: title, **{k: t for k, t in mine().items() if k != key}}, ensure_ascii=False, indent=1)); tmp.replace(MINE)
+    return key
+
+
 def get(item):
     key, title = item
     out, raw = OUT / f"{key}.m4a", OUT / f"{key}.mp3"
@@ -64,9 +97,7 @@ def get(item):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     if not raw.exists():
         raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
-    log = subprocess.run([FF, "-hide_banner", "-nostdin", "-ss", str(START.get(key, 0)), "-i", str(raw), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
-    lufs = float(re.findall(r"I: +(-?[\d.]+) LUFS", log)[-1])
-    subprocess.run([FF, "-v", "error", "-nostdin", "-y", "-ss", str(START.get(key, 0)), "-i", str(raw), "-map", "0:a:0", "-map_metadata", "-1", "-af", f"volume={-16 - lufs:.2f}dB,alimiter=limit=0.9:level=0", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", str(out)], check=True)
+    lufs = level(raw, out, START.get(key, 0))
     raw.unlink()
     return f"{key}: {title}, {lufs} LUFS"
 

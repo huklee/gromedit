@@ -8,7 +8,7 @@ import { relay, setThread, thread } from './relay.mjs';
 import { current, render, stop } from './render.mjs';
 import { ai, asks, edit, finished, waiting } from './requests.mjs';
 import { takeOut, trips } from './trips.mjs';
-import { folder, upload } from './uploads.mjs';
+import { folder, song, upload } from './uploads.mjs';
 import { read, refuse, stamp } from './util.mjs';
 
 async function bodyOf(req) {
@@ -24,6 +24,7 @@ export async function api(req, url) {
     return current() || {};
   }
   if (kind === 'uploads') { if (req.method === 'POST') return folder(await bodyOf(req)); if (req.method === 'PUT') return upload(req, id, what); }
+  if (kind === 'music' && req.method === 'PUT') return song(req, id);
   if (kind === 'trips') { if (req.method === 'POST') await takeOut(await bodyOf(req)); return trips(); }
   if (kind === 'settings') return req.method === 'PUT' ? setThread((await bodyOf(req))?.thread) : { thread: await thread() };
   if (kind === 'relay' && req.method === 'POST') { const b = await bodyOf(req); return relay(b?.text, b?.ask); }

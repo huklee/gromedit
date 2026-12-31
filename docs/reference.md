@@ -39,6 +39,7 @@ The cut format is described at the top of `gromedit/render.py`.
 | `out/cache/` | Rendered cuts, up to 2.5 GB |
 | `out/pieces/` | 360p preview pieces for phones, up to 1 GB |
 | `out/uploads/<trip>/` | Files uploaded on the create page. HEIC becomes JPG and the rest are kept as they are. Never deleted automatically. |
+| `out/music/` | The music list. Songs uploaded on the Music page are levelled like the others and kept in `cc/`, with their titles in `mine.json`. |
 | `out/trips/` | Files downloaded from Google Photos |
 
 All of these are personal, so Git ignores them. `samples.py`, which holds the first cuts of earlier films, is ignored too because it contains real conversations. `tools/dry.py` and `tools/music.py` need it. Back up `samples.py` and `projects/` separately.

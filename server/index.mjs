@@ -1,5 +1,5 @@
 // Loopback server for web/ (Range support is needed for video on iPhone) and for the edits in projects/. Reached through tailscale serve.
-// It writes only uploaded photos and videos (out/uploads/), projects/<id>.json, their history, the requests to Claude (projects/asks/) and the Claude thread id, and starts only `.venv/bin/python -m gromedit.project render <id>`. A deleted video goes to the Trash of this Mac.
+// It writes only uploaded photos and videos (out/uploads/), uploaded songs (out/music/), projects/<id>.json, their history, the requests to Claude (projects/asks/) and the Claude thread id, and starts only `.venv/bin/python -m gromedit.project render <id>`. A deleted video goes to the Trash of this Mac.
 // It also passes requests on to that Claude thread through the bridge's local relay, which refuses browsers.
 // config.mjs has the places, api.mjs the addresses; one file for each thing they do.
 import http from 'node:http';
@@ -26,7 +26,7 @@ http.createServer({ requestTimeout: 0 }, async (req, res) => { // a long video f
     if (!/^(localhost|127\.0\.0\.1|[\w-]+\.[\w-]+\.ts\.net)(:\d+)?$/.test(host)) return end(403); // a foreign name pointed at this address
     if (isApi) {
       // another website open in the same browser must not be able to change an edit
-      if (req.method !== 'GET' && (!req.headers.origin || new URL(req.headers.origin).host !== host || req.headers['content-type'] !== (req.method === 'PUT' && name.startsWith('/api/uploads/') ? 'application/octet-stream' : 'application/json'))) return json(403, { error: say('Only this page can change things') });
+      if (req.method !== 'GET' && (!req.headers.origin || new URL(req.headers.origin).host !== host || req.headers['content-type'] !== (req.method === 'PUT' && /^\/api\/(uploads|music)\//.test(name) ? 'application/octet-stream' : 'application/json'))) return json(403, { error: say('Only this page can change things') });
       return json(200, await api(req, name));
     }
     if (!['GET', 'HEAD'].includes(req.method)) return end(405);
