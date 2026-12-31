@@ -137,7 +137,7 @@ function music(force) {
   if (bg.key !== p.key) { bg.key = p.key; bg.src = near(tune(p.key)); force = true; }
   if (bg.readyState >= 1) { const want = (p.off + st.t - p.a) % bg.duration; if ((force || Math.abs(bg.currentTime - want) > .35) && !bg.seeking) bg.currentTime = want; }
   if (bg.paused) bg.play().catch(() => {});
-  bgGain.gain.setTargetAtTime(st.clips[st.i].music ?? st.base, ctx.currentTime, .1);
+  bgGain.gain.setTargetAtTime((st.clips[st.i].music ?? st.base) * O.fade(st.clips, p, st.t), ctx.currentTime, .1);
 }
 
 /* ---------- time ---------- */

@@ -18,8 +18,14 @@ export function music(clips) {
   parts.forEach((p, n) => { p.end = parts[n + 1]?.i ?? clips.length; p.b = t[p.end]; p.off = clips[p.i].bgm_in ?? used[p.key] ?? 0; used[p.key] = p.off + p.b - p.a; });
   return parts;
 }
+// how loud a song is at t, 0-1, for the fades of its marker. The last song always fades out with the film. Same in gromedit/render.py
+export function fade(clips, p, t) {
+  const d = Math.min(2, (p.b - p.a) / 2), c = clips[p.i], up = c.bgm_fade_in ? (t - p.a) / d : 1, down = c.bgm_fade_out && p.end < clips.length ? (p.b - t) / d : 1;
+  return Math.max(0, Math.min(1, up, down));
+}
 
-const mark = c => clean({ bgm: c.bgm, bgm_in: c.bgm_in }), unmark = c => without(c, 'bgm', 'bgm_in');
+const MARK = ['bgm', 'bgm_in', 'bgm_fade_in', 'bgm_fade_out'], mark = c => clean(Object.fromEntries(MARK.map(k => [k, c[k]])));
+export const unmark = c => without(c, ...MARK);
 // a music marker means "from here on", so it stays at its place in the film when the cut carrying it leaves
 export function remove(clips, i) {
   const rest = clips.filter((_, n) => n !== i);
@@ -42,7 +48,7 @@ export function split(clips, i, t, still) {
   if (t < 3 / FPS || d - t < 3 / FPS) return clips;
   const mid = r3(c.in + t * s), back = still ? t * s : 0;
   const left = { ...c, out: mid, subs: c.subs?.filter(x => x[0] < mid), narr: c.narr?.filter(x => x[0] < t).map(([a, b, x]) => [a, Math.min(b, t), x]), sfx: c.sfx?.filter(x => x[0] < t) };
-  const right = { ...without(c, 'bgm', 'bgm_in', 'title', 'subtitle', 'title_color', 'pop'), id: newId(), in: still ? c.in : mid, out: still ? r3(c.out - back) : c.out,
+  const right = { ...without(unmark(c), 'title', 'subtitle', 'title_color', 'pop'), id: newId(), in: still ? c.in : mid, out: still ? r3(c.out - back) : c.out,
     subs: c.subs?.filter(x => x[1] > mid).map(([a, b, ...x]) => [r3(a - back), r3(b - back), ...x]),
     narr: c.narr?.filter(x => x[1] > t).map(([a, b, x]) => [r3(Math.max(0, a - t)), r3(b - t), x]), sfx: c.sfx?.filter(x => x[0] >= t).map(([a, x]) => [r3(a - t), x]) };
   return [...clips.slice(0, i), clean(left), clean(right), ...clips.slice(i + 1)];

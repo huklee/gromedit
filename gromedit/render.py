@@ -11,7 +11,7 @@ cut.json: {"output": "out/x.mp4", "size": [1920,1080], "fps": 30, "look": "natur
              "pop": "큰 강조 자막" (bounces in), "hud": "오늘 걸음: 2만 보" (top right, stays), "sfx": [[0.2, "ding"]] (sounds from gromedit/sfx.py, finished-clip time),
              "freeze": true (hold the first frame for out-in seconds), "title"/"subtitle" (a title on this clip instead of the first), "title_color": "0xFFE14D" (the label behind the subtitle),
              "gamma": 1.6 (brighten a night shot), "tag": "1일차 | 노트르담" (top left), "zoom": 1.0, "zoom_y": 0.4, "music": 0.3 (music level for this clip),
-             "bgm": "/path2.mp3" (switch to this track from this clip on; a track used again resumes where it stopped), "bgm_in": 32.5 (start that track here, in seconds)}]}
+             "bgm": "/path2.mp3" (switch to this track from this clip on; a track used again resumes where it stopped), "bgm_in": 32.5 (start that track here, in seconds), "bgm_fade_in"/"bgm_fade_out": true (2 s; the last track always fades out with the film)}]}
 Photos work too: give "in": 0 and "out": seconds to hold.
 """
 import hashlib, inspect, json, re, shutil, subprocess, sys, tempfile, wave
@@ -176,7 +176,7 @@ def cached(cut, c, i, tmp):
     """Encode one cut, or reuse it if nothing that shows or sounds in it has changed. Music and effects are mixed later."""
     s, last = Path(c["path"]).stat(), i == len(cut["clips"]) - 1
     look = {k: v for k, v in cut.items() if k not in ("clips", "output", "bgm", "bgm_gain") and (i == 0 or k not in ("title", "subtitle"))}
-    clip = {k: v for k, v in c.items() if k not in ("music", "bgm", "bgm_in", "sfx")}
+    clip = {k: v for k, v in c.items() if k not in ("music", "bgm", "bgm_in", "bgm_fade_in", "bgm_fade_out", "sfx")}
     code = "".join(inspect.getsource(f) for f in (segment, text, length, *([heading] if c.get("title") or i == 0 else [])))
     key = hashlib.sha1(json.dumps([look, clip, i == 0, last, s.st_size, s.st_mtime_ns, code], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     hit = CACHE / f"{key}.mov"
@@ -217,10 +217,10 @@ def make(cut):
         (tmp / "list.txt").write_text("".join(f"file 'seg{i:03}.mov'\n" for i in range(len(cut["clips"]))))
         inp = ["-f", "concat", "-i", "list.txt"]
         blips = np.zeros((int(total * 48000) + 96000, 2), np.float32)
-        parts, env, prev, t0 = [[0, cut["bgm"], None]] if cut.get("bgm") else [], [], 0, 0
+        parts, env, prev, t0 = [[0, cut["bgm"], {}]] if cut.get("bgm") else [], [], 0, 0
         for c in cut["clips"]:
             if c.get("bgm"):
-                parts.append([t0, c["bgm"], c.get("bgm_in")])
+                parts.append([t0, c["bgm"], c])
             for at, name in c.get("sfx", []):
                 with wave.open(str(SFX / f"{name}.wav")) as f:
                     x = np.frombuffer(f.readframes(f.getnframes()), np.int16).reshape(-1, 2) / 32768
@@ -237,13 +237,16 @@ def make(cut):
         env = "+".join(f"({'+'.join(env[n:n + 50])})" for n in range(0, len(env), 50)) or "0"
         if parts:
             fc, used = "", {}
-            for n, (a, b, start) in enumerate(parts):
-                sec, off = (parts[n + 1][0] if n + 1 < len(parts) else total) - a, used.get(b, 0) if start is None else start
+            for n, (a, b, c) in enumerate(parts):
+                sec, off = (parts[n + 1][0] if n + 1 < len(parts) else total) - a, c.get("bgm_in", used.get(b, 0))
                 used[b] = off + sec
                 if sec <= 0:
                     sec = .01
+                slow = min(2, sec / 2)  # same in web/js/ops.js fade()
+                up = slow if c.get("bgm_fade_in") else .2
+                gone, down = (sec - slow, slow) if c.get("bgm_fade_out") and n + 1 < len(parts) else (sec, .6)
                 inp += ["-stream_loop", -1, "-i", Path(b).expanduser().resolve()]
-                fc += f"[{n + 1}:a]atrim={off:.3f}:{off + sec + .6:.3f},asetpts=PTS-STARTPTS,afade=in:d=0.2,afade=out:st={sec:.3f}:d=0.6,adelay={int(a * 1000)}:all=1[b{n}];"
+                fc += f"[{n + 1}:a]atrim={off:.3f}:{off + sec + .6:.3f},asetpts=PTS-STARTPTS,afade=in:d={up:.3f},afade=out:st={gone:.3f}:d={down:.3f},adelay={int(a * 1000)}:all=1[b{n}];"
             # amix sometimes emits frames without a timestamp; asetpts restores it, else the level envelope is NaN = silent music;
             # asetnsamples because the level is set once per frame, and amix frames can last a second
             fc += "".join(f"[b{n}]" for n in range(len(parts))) + f"amix=inputs={len(parts)}:duration=longest:normalize=0,asetpts=N/SR/TB,asetnsamples=n=1024,volume='{env}':eval=frame,afade=out:st={max(0, total - 2):.2f}:d=2[m];[0:a][m][{len(parts) + 1}:a]amix=inputs=3:duration=first:normalize=0[a]"
