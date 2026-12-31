@@ -131,14 +131,30 @@ def ease(x):
     x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 
 
-def mapcard(place, day, title, stops, views, sec, key, marks=(), food=(), train=False):
-    """stops: [(second it is reached, name, lat, lon, label side "l" "r" "t" "b", number on the pin if not 1, 2, 3...)]; views: [(second, lat, lon, width in metres)]; marks: [(name, lat, lon)]; food: names of the stops with a yellow pin; train: follow the railway, not the roads"""
+TIP = 420  # how far down the bubble its tail points
+
+
+def speech(path, credit, font, Z):
+    """The bubble with the photo; its tail ends at the left edge, TIP below the top."""
+    im = Image.new("RGBA", (830 * Z, 590 * Z)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((50 * Z, 0, 830 * Z - 1, 590 * Z - 1), 30 * Z, fill=INK)
+    d.polygon([(0, TIP * Z), (54 * Z, (TIP - 45) * Z), (54 * Z, (TIP + 25) * Z)], fill=INK)
+    w, h = 744 * Z, 496 * Z
+    mask = Image.new("L", (w, h)); ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), 18 * Z, fill=255)
+    im.paste(Image.open(path).convert("RGB").resize((w, h), Image.Resampling.LANCZOS), (68 * Z, 18 * Z), mask)
+    d.text((812 * Z, 552 * Z), credit, font=font, fill="white", anchor="rm")
+    return im
+
+
+def mapcard(place, day, title, stops, views, sec, key, marks=(), food=(), train=False, photo=None):
+    """stops: [(second it is reached, name, lat, lon, label side "l" "r" "t" "b", number on the pin if not 1, 2, 3...)]; views: [(second, lat, lon, width in metres)]; marks: [(name, lat, lon)]; food: names of the stops with a yellow pin; train: follow the railway, not the roads; photo: [(path of a 3:2 photo, credit line, second it takes over)] in a speech bubble that opens at the last stop, which should sit left of the middle"""
     m, path, Z = shapes(place), WORK / f"cardmap{key}-{day}.mp4", 2  # gromedit/library.py lists card*.mp4; drawn at twice the size, then halved for smooth edges
     F = lambda s: ImageFont.truetype(FONT, s * Z, index=6)
     big, mid, small, tiny = F(92), F(50), F(40), F(22)
     p = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", "30", "-i", "-",
                           "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(path)], stdin=subprocess.PIPE)
     base = last = None
+    bubbles = [(at, speech(src, credit, F(22), Z)) for src, credit, at in photo or []]
     at = [(st[3], st[2]) for st in stops]
     legs = [route([(0, w, False) for w in m["rail"]] if train else m["roads"], a, b) for a, b in zip(at, at[1:])]
     for f in range(round(sec * 30)):
@@ -179,6 +195,11 @@ def mapcard(place, day, title, stops, views, sec, key, marks=(), food=(), train=
             w, h, g = d.textlength(name, font=small) + 36 * Z, 62 * Z, 38 * Z
             lx, ly = {"r": (x + g, y - h / 2), "l": (x - g - w, y - h / 2), "t": (x - w / 2, y - g - h), "b": (x - w / 2, y + g)}[side]
             d.rounded_rectangle((lx, ly, lx + w, ly + h), 16 * Z, fill=INK); d.text((lx + w / 2, ly + h / 2), name, font=small, fill="white", anchor="mm")
+        if bubbles and (k := (t - stops[-1][0] - .15) / .25) > 0:  # opens a little too large, then settles
+            bubble = [b for at, b in bubbles if at <= t or at == bubbles[0][0]][-1]
+            k = max(.05, ease(k) * (1 + .3 * max(0, 1 - k)))
+            b = bubble.resize((round(bubble.width * k), round(bubble.height * k)), Image.Resampling.BILINEAR) if k != 1 else bubble
+            im.paste(b, (round(xy[-1][0] + 34 * Z), round(xy[-1][1] - TIP * Z * k)), b)
         w = max(d.textlength(title, font=big), 300 * Z)
         d.rounded_rectangle((70 * Z, 64 * Z, 150 * Z + w, 280 * Z), 28 * Z, fill=INK)
         d.text((110 * Z, 88 * Z), f"DAY {day}" if isinstance(day, int) else day, font=mid, fill="#f0b93a"); d.text((108 * Z, 152 * Z), title, font=big, fill="white")

@@ -19,6 +19,8 @@ Run these in the repository. The ones that start with `gromedit.` are Python mod
 | `gromedit.project index` | Rebuilds the list of films. |
 | `gromedit.project youtube <id> <link>` | Saves a film's YouTube link. |
 | `gromedit.project done <id> <key> "<summary>"` | Marks a request as finished. |
+| `gromedit.spots find "<place>"` | Finds free photos of a place on Wikimedia Commons, for the map cards. Only the words you type are sent. |
+| `gromedit.spots take <film> <key> <number or path>` | Saves one of them, or your own photo, for the map card of a film. |
 | `gromedit.trips days <year>` | Lists days with many photos. |
 | `gromedit.plans [style]` | Rebuilds the style examples on the create page from earlier films. Needed only to change an example. |
 | `node server/index.mjs` | Serves the pages on `127.0.0.1:58462`. Set `PORT` to change the port. |

@@ -157,6 +157,7 @@ function buildEdit(p, c, memo, key) {
   return [T('Continue the edit of trip vlog {0} "{1}" ({2}).', p.id, p.name, p.trip), '', T('## Request'), memo.trim() || T('(write what you want here)'), '',
     T('I was looking at {0}, cut {1} (id {2}, source {3}). "This cut" or "here" in the request means this one.', c.at, c.n, c.id, c.file + (c.say ? T(', caption "{0}"', c.say) : '')), '',
     T('## How to work'), T('- Work in {0}. First read the editing rules in profile/vlog.md. Where the request differs, the request comes first.', HOME),
+    T('- If a guide in .claude/skills/ fits the request (maps, photos of places, several photos in one picture), read its SKILL.md first and follow it.'),
     T('- The edit is all in projects/{0}.json. Read it with .venv/bin/python -m gromedit.project show {0}.', p.id),
     T('- Descriptions of the sources, what was said and the loudness are already in web/data/library.json. Do not extract them from the originals again.'),
     T('- Change it with load and save of gromedit/project.py. Give save one line in English about what changed. An open editor shows it at once.'),
