@@ -179,14 +179,21 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--yellow); touc
 
 /* full screen, and a phone on its side */
 .full #top, .full #work, .full #side, .full #tools, .full #media { display: none !important; }
-.full #stage { flex: 1; } .full #screen { width: auto; height: 100%; max-width: 100%; }
+.full.ed { padding: 0; } html:has(.full) { background: #000; }
+.full.ed #stage { flex: 1; width: 100%; container-type: size; } .full.ed #screen { width: min(100cqw, 100cqh * 16 / 9); }
 .full #transport { position: absolute; inset: auto 0 0; padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgb(0 0 0 / .75)); transition: opacity .2s; }
 .full.playing #transport { opacity: 0; } .full.playing #transport:focus-within, .full.playing #transport:hover { opacity: 1; }
 .full #undo, .full #redo { display: none; }
+/* a phone held upright: lay the picture on its side. Safari on iPhone cannot make a page full screen or turn it */
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  .full.ed { inset: 0 auto auto 100%; width: 100dvh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
+  .full #transport { padding: 0 max(12px, env(safe-area-inset-bottom)) 0 max(16px, env(safe-area-inset-top)); }
+  .full :is(#ai, #hist) { display: none; } /* their sheets would open upright */
+}
 @media (orientation: landscape) and (max-height: 500px) {
   body.ed { padding: 0; }
   .ed #top, .ed #work, .ed #side, .ed #tools { display: none; }
-  .ed #stage { flex: 1; } .ed #screen { width: auto; height: 100dvh; max-width: 100%; }
+  .ed #stage { flex: 1; width: 100%; container-type: size; } .ed #screen { width: min(100cqw, 100cqh * 16 / 9); }
   .ed #transport { position: absolute; inset: auto 0 0; padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgb(0 0 0 / .75)); transition: opacity .2s; }
   .ed.playing #transport { opacity: 0; }
 }
