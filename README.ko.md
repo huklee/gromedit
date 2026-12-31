@@ -53,7 +53,7 @@ cd gromedit
 
 # Python 환경
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python imageio-ffmpeg pillow numpy fonttools onnxruntime pywhispercpp
+uv pip install --python .venv/bin/python -r requirements.txt
 
 # 자막 글꼴과 말하는 구간을 찾는 모델
 mkdir -p out/fonts out/models
@@ -62,28 +62,28 @@ curl -L -o out/fonts/BlackHanSans-Regular.ttf https://github.com/google/fonts/ra
 curl -L -o out/models/silero_vad.onnx https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx
 
 # 효과음과 배경음악
-.venv/bin/python sfx.py
-.venv/bin/python bgm.py   # 34곡, 오래 걸릴 수 있어요
+.venv/bin/python -m gromedit.sfx
+.venv/bin/python -m gromedit.bgm   # 34곡, 오래 걸릴 수 있어요
 ```
 
-공유마당 28곡은 사이트가 자동 다운로드를 막아서 `bgm.py`가 링크만 보여 줘요. 쓰려면 화면에 나온 경로에 직접 받아 두고 `bgm.py`를 다시 실행하세요.
+공유마당 28곡은 사이트가 자동 다운로드를 막아서 `gromedit/bgm.py`가 링크만 보여 줘요. 쓰려면 화면에 나온 경로에 직접 받아 두고 `.venv/bin/python -m gromedit.bgm`을 다시 실행하세요.
 
 ### 실행
 
 ```bash
-.venv/bin/python scan.py "/여행/폴더/경로"   # 여행 읽기
-.venv/bin/python library.py                  # 편집기용 미리보기 만들기
-node serve.mjs                               # http://127.0.0.1:58462 열기
+.venv/bin/python -m gromedit.scan "/여행/폴더/경로"   # 여행 읽기
+.venv/bin/python -m gromedit.library                  # 편집기용 미리보기 만들기
+npm start                                             # http://127.0.0.1:58462 열기
 ```
 
 서버는 이 Mac에서만 접속할 수 있고 로그인이 없어요. 폰에서 쓰려면 [Tailscale Serve](https://tailscale.com/kb/1312/serve) 같은 사설망으로 연결하세요.
 
 ## 사용법
 
-1. **여행 추가**: 폴더에 `scan.py`를 실행하거나, 만들기 화면에서 사진과 영상을 올려요.
+1. **여행 추가**: 폴더에 `.venv/bin/python -m gromedit.scan`을 실행하거나, 만들기 화면에서 사진과 영상을 올려요.
 2. **영상 요청**: 스타일, 길이, 편 수를 골라요. 요청을 Claude Code 스레드로 보내거나, 복사해서 직접 붙여 넣어요.
 3. **편집**: 영상을 열어 컷, 자막, 음악을 바꾸거나 Claude에게 부탁해요.
-4. **내보내기**: 편집기에서 내보내거나 `.venv/bin/python project.py render <번호>`를 실행해요.
+4. **내보내기**: 편집기에서 내보내거나 `.venv/bin/python -m gromedit.project render <번호>`를 실행해요.
 
 화면에서 요청을 바로 보내려면 로컬 릴레이가 필요해요([설명](docs/reference.md#sending-requests-to-claude)). 복사해서 쓰면 없어도 돼요.
 
@@ -96,7 +96,7 @@ Whisper 모델(574MB)을 받은 뒤 받아쓰기를 실행해요. 끝나면 모�
 
 ```bash
 curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
-.venv/bin/python transcribe.py [여행 이름 앞부분]
+.venv/bin/python -m gromedit.transcribe [여행 이름 앞부분]
 ```
 
 </details>
@@ -105,12 +105,12 @@ curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/res
 
 | 단계 | 하는 일 | 파일 |
 |---|---|---|
-| 스캔 | 원본에서 찍은 시각, 크기, 작은 화면을 읽어요 | `scan.py` |
-| 추출 | 540p 미리보기, 필름 띠, 소리 크기를 파일마다 한 번만 만들어요 | `library.py` |
-| 편집 | 영상 전체를 `projects/<번호>.json` 하나에 담고 이전 버전도 남겨요 | `project.py`, `web/` |
-| 렌더 | 컷마다 인코딩해 남겨 두고 이어 붙여 MP4로 만들어요 | `render.py` |
+| 스캔 | 원본에서 찍은 시각, 크기, 작은 화면을 읽어요 | `gromedit/scan.py` |
+| 추출 | 540p 미리보기, 필름 띠, 소리 크기를 파일마다 한 번만 만들어요 | `gromedit/library.py` |
+| 편집 | 영상 전체를 `projects/<번호>.json` 하나에 담고 이전 버전도 남겨요 | `gromedit/project.py`, `web/` |
+| 렌더 | 컷마다 인코딩해 남겨 두고 이어 붙여 MP4로 만들어요 | `gromedit/render.py` |
 
-웹 화면은 빌드 과정이 없는 JavaScript이고, `serve.mjs`는 Node.js 기본 기능만 써요.
+웹 화면은 빌드 과정이 없는 JavaScript이고, `server/index.mjs`는 Node.js 기본 기능만 써요.
 
 ### 내 자료
 
@@ -126,16 +126,29 @@ curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/res
 
 ## 개발
 
-```bash
-node --test checks/*.test.mjs
-.venv/bin/python test_scan.py
+### 폴더 구조
+
+```
+gromedit/   Python: 여행 스캔, 편집 저장, 렌더, 음악과 효과음
+server/     Node.js 서버: 하는 일마다 파일 하나, 주소는 api.mjs
+web/        화면, js/ css/ assets/
+profile/    Claude가 따르는 편집 기준
+tests/      자동 테스트
+tools/      완성 영상 검사, 속도 측정
+docs/       자세한 설명
 ```
 
-테스트 하나가 `library.py`가 만드는 폴더를 쓰니, 먼저 `library.py`를 한 번 실행하세요. 속도 측정은 [벤치마크](docs/reference.md#benchmarks)에 있어요.
+### 테스트
+
+```bash
+npm test
+```
+
+테스트 하나가 `gromedit/library.py`가 만드는 폴더를 쓰니, 먼저 `.venv/bin/python -m gromedit.library`를 한 번 실행하세요. 속도 측정은 [벤치마크](docs/reference.md#benchmarks)에 있어요.
 
 ## 출처
 
-- 음악: Kevin MacLeod ([incompetech.com](https://incompetech.com)), 공유마당, Internet Archive의 음악가들. 출처는 `bgm.py`에 있어요. **영상을 공개할 때는 쓴 곡마다 출처를 적으세요.**
+- 음악: Kevin MacLeod ([incompetech.com](https://incompetech.com)), 공유마당, Internet Archive의 음악가들. 출처는 `gromedit/bgm.py`에 있어요. **영상을 공개할 때는 쓴 곡마다 출처를 적으세요.**
 - 지도 자료 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 기여자, ODbL
 - [FFmpeg](https://ffmpeg.org), [whisper.cpp](https://github.com/ggerganov/whisper.cpp), [Silero VAD](https://github.com/snakers4/silero-vad), 주아체와 검은고딕 글꼴
 

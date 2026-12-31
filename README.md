@@ -53,7 +53,7 @@ cd gromedit
 
 # Python environment
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python imageio-ffmpeg pillow numpy fonttools onnxruntime pywhispercpp
+uv pip install --python .venv/bin/python -r requirements.txt
 
 # Caption fonts and the speech detection model
 mkdir -p out/fonts out/models
@@ -62,28 +62,28 @@ curl -L -o out/fonts/BlackHanSans-Regular.ttf https://github.com/google/fonts/ra
 curl -L -o out/models/silero_vad.onnx https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx
 
 # Sound effects and background music
-.venv/bin/python sfx.py
-.venv/bin/python bgm.py   # 34 tracks, can take a long time
+.venv/bin/python -m gromedit.sfx
+.venv/bin/python -m gromedit.bgm   # 34 tracks, can take a long time
 ```
 
-`bgm.py` also prints links for 28 Gongu Madang tracks, because that site blocks scripts. To use them, download each one to the path it shows and run `bgm.py` again.
+`gromedit/bgm.py` also prints links for 28 Gongu Madang tracks, because that site blocks scripts. To use them, download each one to the path it shows and run `.venv/bin/python -m gromedit.bgm` again.
 
 ### Run
 
 ```bash
-.venv/bin/python scan.py "/path/to/trip folder"   # read a trip
-.venv/bin/python library.py                       # make previews for the editor
-node serve.mjs                                    # open http://127.0.0.1:58462
+.venv/bin/python -m gromedit.scan "/path/to/trip folder"   # read a trip
+.venv/bin/python -m gromedit.library                       # make previews for the editor
+npm start                                                 # open http://127.0.0.1:58462
 ```
 
 The server listens on this Mac only and has no login. To use it on a phone, put it behind a private network such as [Tailscale Serve](https://tailscale.com/kb/1312/serve).
 
 ## Usage
 
-1. **Add a trip.** Run `scan.py` on a folder, or upload photos and videos on the create page.
+1. **Add a trip.** Run `.venv/bin/python -m gromedit.scan` on a folder, or upload photos and videos on the create page.
 2. **Request a film.** Choose the style, length and number of films. Send the request to a Claude Code thread, or copy it and paste it into Claude Code yourself.
 3. **Edit.** Open the film, change cuts, captions and music, or ask Claude for a change.
-4. **Export.** Export in the editor, or run `.venv/bin/python project.py render <id>`.
+4. **Export.** Export in the editor, or run `.venv/bin/python -m gromedit.project render <id>`.
 
 Sending requests straight from the page needs a local relay, described in the [reference](docs/reference.md#sending-requests-to-claude). Copying works without it.
 
@@ -96,7 +96,7 @@ Download the Whisper model (574 MB), then run the transcription. You can delete 
 
 ```bash
 curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
-.venv/bin/python transcribe.py [trip-prefix]
+.venv/bin/python -m gromedit.transcribe [trip-prefix]
 ```
 
 </details>
@@ -105,12 +105,12 @@ curl -L -o out/models/turbo.bin https://huggingface.co/ggerganov/whisper.cpp/res
 
 | Step | What happens | Where |
 |---|---|---|
-| Scan | Reads capture times, sizes and small frames from the originals | `scan.py` |
-| Extract | Makes 540p previews, film strips and loudness data, once per file | `library.py` |
-| Edit | Keeps the whole film in one file, `projects/<id>.json`, with its history | `project.py`, `web/` |
-| Render | Encodes each cut, keeps it in a cache and joins the cuts into an MP4 | `render.py` |
+| Scan | Reads capture times, sizes and small frames from the originals | `gromedit/scan.py` |
+| Extract | Makes 540p previews, film strips and loudness data, once per file | `gromedit/library.py` |
+| Edit | Keeps the whole film in one file, `projects/<id>.json`, with its history | `gromedit/project.py`, `web/` |
+| Render | Encodes each cut, keeps it in a cache and joins the cuts into an MP4 | `gromedit/render.py` |
 
-The web pages are plain JavaScript with no build step, and `serve.mjs` uses only the Node.js standard library.
+The web pages are plain JavaScript with no build step, and `server/index.mjs` uses only the Node.js standard library.
 
 ### Your data
 
@@ -126,16 +126,29 @@ Footage is processed on your Mac. When Claude edits, the frames, transcripts and
 
 ## Development
 
-```bash
-node --test checks/*.test.mjs
-.venv/bin/python test_scan.py
+### Project structure
+
+```
+gromedit/   Python: scan trips, keep edits, render films, music and sounds
+server/     Node.js server: one file per task, addresses in api.mjs
+web/        Pages, with js/, css/ and assets/
+profile/    Editing rules Claude follows (Korean)
+tests/      Automated tests
+tools/      Checks for finished films, and benchmarks
+docs/       Reference
 ```
 
-Run `library.py` once before the tests, because one of them needs the folder it creates. For speed measurements, see [benchmarks](docs/reference.md#benchmarks).
+### Tests
+
+```bash
+npm test
+```
+
+Run `.venv/bin/python -m gromedit.library` once before the tests, because one of them needs the folder it creates. For speed measurements, see [benchmarks](docs/reference.md#benchmarks).
 
 ## Credits
 
-- Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)), Gongu Madang and Internet Archive artists. `bgm.py` lists the sources. **Credit each track you use when you publish a film.**
+- Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)), Gongu Madang and Internet Archive artists. `gromedit/bgm.py` lists the sources. **Credit each track you use when you publish a film.**
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL
 - [FFmpeg](https://ffmpeg.org), [whisper.cpp](https://github.com/ggerganov/whisper.cpp), [Silero VAD](https://github.com/snakers4/silero-vad), and the Jua and Black Han Sans fonts
 

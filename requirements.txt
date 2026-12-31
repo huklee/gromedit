@@ -1,0 +1,6 @@
+fonttools
+imageio-ffmpeg
+numpy
+onnxruntime
+pillow
+pywhispercpp
