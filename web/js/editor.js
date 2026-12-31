@@ -73,8 +73,10 @@ const remember = () => P && store('ui:' + P.id, JSON.stringify({ t: st.t, pps, v
 async function pull(note) { // take what is on the server
   const p = await api('projects/' + P.id); P = p; undo.push(clips); redo = []; use(p.clips); dirty.clear(); store('draft:' + P.id, null); say(note); refresh();
 }
+let asking = false; // a request was being written when the question came up
 function conflict() {
-  pl.pause();
+  const s = $('#sheet'); if (s.open && s.dataset.kind === 'conflict') return; // already asking; poll() comes here again
+  pl.pause(); asking = s.open && s.dataset.kind === 'ask';
   sheet('conflict', T('It was changed somewhere else first'), `<p>${T('Another device or Claude changed film {0}. Which one do you want to use?', P.id)}</p><div class="acts"><button type="button" data-do="theirs">${T('Use the other one')}</button><button type="button" data-do="mine" class="main">${T('Overwrite with mine')}</button></div>`);
 }
 let aiNow = null;
@@ -350,7 +352,7 @@ document.addEventListener('input', e => {
   else if (el.id === 'tint') draft('Title background', O.set(from, i, { title_color: '0x' + el.value.slice(1) }));
   else if (d.run) draft('Labels', O.setRun(from, i, d.run, el.value));
   else if (el.id === 'find') drawItems();
-  else if (el.id === 'memo') { P.memo = el.value; dirty.add('Request note'); clearTimeout(timer); timer = setTimeout(save, 800); }
+  else if (el.id === 'memo') store('ask:' + P.id, JSON.stringify(el.value)); // not an edit: writing a request must not clash with what Claude changes
 });
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
@@ -489,16 +491,17 @@ async function showVersions() {
   sheet('versions', T('Earlier versions'), l.length ? `<p class="hint">${T('Choosing one replaces the current edit. Undo brings it back.')}</p><div class="list">${l.map(v => `<button type="button" data-rev="${v.rev}"><span>${v.saved.slice(5, 16).replace('T', ' ')} · ${v.by === 'web' ? T('Edited here') : 'Claude'}<br><small>${esc((v.what || '').split(', ').map(w => T(w)).join(', '))}</small></span><small>${T('{0} cut{s}', v.cuts)}</small></button>`).join('')}</div>` : `<p>${T('No earlier versions yet. Once you start editing, one is kept every 5 minutes.')}</p>`);
 }
 async function settle() { // render and Claude both read the saved file
-  await save(); for (let n = 0; (saving || dirty.size) && n < 40; n++) await new Promise(r => setTimeout(r, 200));
+  await save(); for (let n = 0; (saving || dirty.size) && $('#sheet').dataset.kind !== 'conflict' && n < 40; n++) await new Promise(r => setTimeout(r, 200));
   if (dirty.size) throw new Error(T('Saving has not finished. Please check the connection'));
 }
 const request = key => { const c = cur(); return buildEdit(P, { n: st.i + 1, id: c.id, at: clock(st.t), file: item(c).name, say: lines(c) }, $('#memo').value, key); };
 const newKey = () => Date.now().toString(36);
 const ASKS = [T('Add our trip photos'), T('Make it shorter'), T('Make the captions funnier'), T('Make the music more upbeat'), T('Make the first scene more fun'), T('Also make a 30-second vertical Short')];
 $('#ai').onclick = () => ask();
-function ask() {
+function ask(again) { // again: go on writing where it was interrupted
   pl.pause(); done();
-  sheet('ask', T('Ask AI'), `<p class="hint">${T('Claude continues this edit. It is also told that you are looking at cut {0}.', st.i + 1)}</p><textarea class="t" id="memo" rows="3" maxlength="4000" aria-label="${T('What to ask for')}" placeholder="${T('What should change?')}">${esc(P.memo || '')}</textarea><div class="chips">${ASKS.map(a => `<button type="button" data-ask="${a}">${a}</button>`).join('')}</div><div class="acts"><button type="button" data-close>${T('Close')}</button><button type="button" data-do="copyask">${T('Copy')}</button><button type="button" data-do="sendask" class="main">${T('Send to Claude')}</button></div><p id="askmsg" role="status" class="hint"></p>`);
+  sheet('ask', T('Ask AI'), `<p class="hint">${T('Claude continues this edit. It is also told that you are looking at cut {0}.', st.i + 1)}</p><textarea class="t" id="memo" rows="3" maxlength="4000" aria-label="${T('What to ask for')}" placeholder="${T('What should change?')}">${esc(recall('ask:' + P.id) ?? P.memo ?? '')}</textarea><div class="chips">${ASKS.map(a => `<button type="button" data-ask="${a}">${a}</button>`).join('')}</div><div class="acts"><button type="button" data-close>${T('Close')}</button><button type="button" data-do="copyask">${T('Copy')}</button><button type="button" data-do="sendask" class="main">${T('Send to Claude')}</button></div><p id="askmsg" role="status" class="hint"></p>`);
+  if (again) { const m = $('#memo'); m.focus(); m.setSelectionRange(m.value.length, m.value.length); }
 }
 $('#sheet').addEventListener('click', async e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
@@ -508,8 +511,8 @@ $('#sheet').addEventListener('click', async e => {
     if (d.do === 'versions') await showVersions();
     if (d.do === 'changes') await showChanges();
     if (d.do === 'ask') ask();
-    if (d.do === 'theirs') { clearTimeout(timer); dirty.clear(); store('draft:' + P.id, null); $('#sheet').close(); await pull(T('Loaded the other edit')); }
-    if (d.do === 'mine') { P.rev = (await api(`projects/${P.id}/state`)).rev; dirty.add('Overwrite'); $('#sheet').close(); }
+    if (d.do === 'theirs') { clearTimeout(timer); dirty.clear(); store('draft:' + P.id, null); $('#sheet').close(); await pull(T('Loaded the other edit')); if (asking) ask(true); }
+    if (d.do === 'mine') { P.rev = (await api(`projects/${P.id}/state`)).rev; dirty.add('Overwrite'); $('#sheet').close(); if (asking) { ask(true); save(); } }
     if (d.do === 'stop') { job = await api('job', 'DELETE'); drawExport(); exportButton(); }
     if (d.do === 'render') {
       b.disabled = true; await settle();
