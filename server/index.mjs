@@ -10,6 +10,7 @@ import i18n from '../web/js/i18n.js';
 import { api } from './api.mjs';
 import { OUT, PORT, WEB } from './config.mjs';
 import { piece } from './pieces.mjs';
+import { preview } from './preview.mjs';
 import { storage } from './storage.mjs';
 
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.woff': 'font/woff', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.wav': 'audio/wav' };
@@ -35,7 +36,12 @@ http.createServer({ requestTimeout: 0 }, async (req, res) => { // a long video f
     if (!(target.startsWith(WEB + path.sep) || target.startsWith(OUT + path.sep)) || !TYPE[path.extname(target)]) return end(404);
     const { size } = await fs.stat(target);
     const head = { 'Content-Type': TYPE[path.extname(target)], 'Accept-Ranges': 'bytes', 'Cache-Control': name.startsWith('/data/media/') ? 'max-age=31536000, immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff' };
-    if (/^(text|application\/json)/.test(head['Content-Type']) && /gzip/.test(req.headers['accept-encoding'] || '')) { const b = gzipSync(await fs.readFile(target)); return res.writeHead(200, { 'Content-Type': head['Content-Type'], 'Cache-Control': head['Cache-Control'], 'X-Content-Type-Options': 'nosniff', 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding', 'Content-Length': b.length }).end(req.method === 'HEAD' ? undefined : b); }
+    const film = name === '/editor.html' && /[?&]v=(\d{1,4})(&|$)/.exec(req.url)?.[1], made = film && await preview(film, `${req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${host}`).catch(() => null); // without it the page says itself what is wrong
+    const zip = /^(text|application\/json)/.test(head['Content-Type']) && /gzip/.test(req.headers['accept-encoding'] || '');
+    if (zip || made) {
+      const text = made || await fs.readFile(target), b = zip ? gzipSync(text) : Buffer.from(text);
+      return res.writeHead(200, { 'Content-Type': head['Content-Type'], 'Cache-Control': head['Cache-Control'], 'X-Content-Type-Options': 'nosniff', ...(zip && { 'Content-Encoding': 'gzip' }), Vary: 'Accept-Encoding', 'Content-Length': b.length }).end(req.method === 'HEAD' ? undefined : b);
+    }
     let start = 0, stop = size - 1, code = 200;
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
     if (m && (m[1] || m[2])) {
