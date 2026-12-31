@@ -61,8 +61,10 @@ curl -L -o out/models/silero_vad.onnx https://github.com/snakers4/silero-vad/raw
 
 # Sound effects and background music
 .venv/bin/python sfx.py
-.venv/bin/python bgm.py   # 62 tracks, can take a long time
+.venv/bin/python bgm.py   # 34 tracks, can take a long time
 ```
+
+`bgm.py` also prints links for 28 Gongu Madang tracks, because that site blocks scripts. To use them, download each one to the path it shows and run `bgm.py` again.
 
 ### Run
 
