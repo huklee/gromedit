@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
 import i18n from '../web/js/i18n.js';
 const root = path.join(import.meta.dirname, '..'), read = f => readFileSync(path.join(root, f), 'utf8'), KO = i18n.WORDS.ko, KOREAN = /[가-힣]/;
-const code = ['web/js', 'server'].flatMap(d => readdirSync(path.join(root, d)).filter(f => f !== 'ko.js' && f !== 'i18n.js').map(f => `${d}/${f}`)).map(read).join('\n'), pages = ['web/index.html', 'web/editor.html'].map(read);
+const code = ['web/js', 'server'].flatMap(d => readdirSync(path.join(root, d)).filter(f => f !== 'ko.js' && f !== 'i18n.js').map(f => `${d}/${f}`)).map(read).join('\n'), pages = ['web/index.html', 'web/editor.html', 'web/keep.html'].map(read);
 const literals = new Set([...code.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)].map(m => m[1] ?? m[2]));
 
 test('nothing is left without its Korean, and no Korean is left over', () => {
@@ -32,7 +32,7 @@ test('a request is written in one language, whatever the settings were saved in'
       const old = plain({ episode: '나누기', parts: '4편', length: '4-6분', audio: '음악 중심', stop: '컷 목록에서 멈추고 확인받기', memo: '' }); globalThis.old = old;
       const trip1 = { id: '2019-08-11', title: 'Busan', place: 'Korea', start: '2019-08-11', end: '2019-08-13', from: '2019-08-11T08:00', to: '2019-08-13T20:00', photos: 5, videos: 2, note: 'x', partner: ['a'] };
       globalThis.out = [...SPLITS.map(([v]) => v), 'old'].flatMap(v => PLANS.map(p => buildPrompt('k', trip1, { ...DEFAULTS, ...p.set, plan: p.id, split: 'x', shorts: 'Add one 30s vertical film', organize: 'Only suggest an order', ...(v === 'old' ? old : { episode: v }) })))
-        .concat(buildEdit({ id: '1', name: 'n', trip: 't' }, { at: '0:01', n: 2, id: 'c', file: 'f', say: 's' }, '', 'k'), uploadPrompt({ id: '1', name: 'n', trip: 't' }, 'Private', 'abc', 'k'), uploadPrompt({ id: '1', name: 'n', trip: 't' }, 'Public', '', 'k'), scanPrompt('2019', 'k'), freePrompt('x', '3', 'k'));`, c);
+        .concat(buildEdit({ id: '1', name: 'n', trip: 't' }, { at: '0:01', n: 2, id: 'c', file: 'f', say: 's' }, '', 'k'), uploadPrompt({ id: '1', name: 'n', trip: 't' }, 'Private', 'abc', 'k'), uploadPrompt({ id: '1', name: 'n', trip: 't' }, 'Public', '', 'k'), scanPrompt('2019', 'k'), keepPrompt('2019-08-11', 'k'), freePrompt('x', '3', 'k'));`, c);
     assert.equal(c.old.episode, 'Split'); assert.equal(c.old.parts, '4 films');
     for (const p of c.out) { assert.equal(KOREAN.test(p), lang === 'ko', p.slice(0, 200)); assert.doesNotMatch(p, /undefined|\{\d\}|\{s\}|\[object/); assert.match(p, /gromedit\.project done/); }
   }

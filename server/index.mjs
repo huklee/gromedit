@@ -1,5 +1,5 @@
 // Loopback server for web/ (Range support is needed for video on iPhone) and for the edits in projects/. Reached through tailscale serve.
-// It writes only uploaded photos and videos (out/uploads/), uploaded songs (out/music/), projects/<id>.json, their history, the requests to Claude (projects/asks/) and the Claude thread id, and starts only `.venv/bin/python -m gromedit.project render <id>`. A deleted video goes to the Trash of this Mac.
+// It writes only uploaded photos and videos (out/uploads/), uploaded songs (out/music/), projects/<id>.json, their history, what to keep of a trip (projects/trips/), the requests to Claude (projects/asks/) and the Claude thread id, and starts only `.venv/bin/python -m gromedit.project render <id>`. A deleted video goes to the Trash of this Mac.
 // It also passes requests on to that Claude thread through the bridge's local relay, which refuses browsers.
 // config.mjs has the places, api.mjs the addresses; one file for each thing they do.
 import http from 'node:http';

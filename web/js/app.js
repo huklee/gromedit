@@ -46,7 +46,7 @@ $('#list').addEventListener('click', e => {
   if (!picking) {
     if (!e.target.closest('.more')) return; // the card itself is a link
     film1 = list.find(d => d.id === c.dataset.id); $('#h-menu').innerHTML = `<span class="no">${film1.id}</span>${esc(film1.name)}`;
-    $('#menuedit').href = `editor.html?v=${film1.id}`; $('#menuup').textContent = linked() ? T('Upload to YouTube again') : T('Upload to YouTube'); return $('#menu').showModal();
+    $('#menuedit').href = `editor.html?v=${film1.id}`; $('#menukeep').href = `keep.html?v=${film1.id}`; $('#menuup').textContent = linked() ? T('Upload to YouTube again') : T('Upload to YouTube'); return $('#menu').showModal();
   }
   const { id } = c.dataset; if (!picked.delete(id)) picked.add(id); mark();
 });
