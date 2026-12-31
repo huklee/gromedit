@@ -1,0 +1,9 @@
+.venv/
+web/data/
+out/
+.hallmark/
+.DS_Store
+__pycache__/
+projects/
+# cut lists with what was really said on the trips
+samples.py

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <!-- The beagle, as if pressed out of clay. The page uses small pictures made from this file. -->
+  <defs>
+    <filter id="clay" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="1" seed="4" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="16" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feGaussianBlur in="rough" stdDeviation="1.2" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="9" result="edge"/>
+      <feGaussianBlur in="shape" stdDeviation="30" result="dome"/>
+      <feComposite in="edge" in2="dome" operator="arithmetic" k2=".35" k3=".65" result="round"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".028 .04" numOctaves="2" seed="9" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .13 0 0 0 0" result="prints"/>
+      <feComposite in="round" in2="prints" operator="arithmetic" k2=".9" k3=".5" result="bumpy"/>
+      <feGaussianBlur in="bumpy" stdDeviation="1.8" result="bump"/>
+      <feDiffuseLighting in="bump" surfaceScale="42" diffuseConstant="1.3" lighting-color="#fff4e2" result="light"><feDistantLight azimuth="240" elevation="58"/></feDiffuseLighting>
+      <feComposite in="shape" in2="light" operator="arithmetic" k1=".8" k2=".2" result="lit"/>
+      <feSpecularLighting in="bump" surfaceScale="30" specularConstant=".2" specularExponent="26" lighting-color="#fff" result="shine"><feDistantLight azimuth="240" elevation="40"/></feSpecularLighting>
+      <feComposite in="lit" in2="shine" operator="arithmetic" k2="1" k3=".8" result="all"/>
+      <feComposite in="all" in2="shape" operator="in" result="cut"/>
+      <feDropShadow in="cut" dx="3" dy="7" stdDeviation="7" flood-color="#2a1505" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <path filter="url(#clay)" d="M140 392h200q14 0 12 18-8 36-112 36t-112-36q-2-18 12-18z" fill="#3fd0bd"/>
+  <path filter="url(#clay)" d="M240 112c92 0 146 62 146 146 0 102-62 164-146 164S94 360 94 258c0-84 54-146 146-146z" fill="#fff8ea"/>
+  <path filter="url(#clay)" d="M140 146C112 118 62 142 40 200c-18 46-24 92-12 128 14 42 66 40 84-2 18-44 10-96 32-136 8-16 6-34-4-44z" fill="#7a4527"/>
+  <path filter="url(#clay)" d="M340 146c28-28 78-4 100 54 18 46 24 92 12 128-14 42-66 40-84-2-18-44-10-96-32-136-8-16-6-34 4-44z" fill="#7a4527"/>
+  <ellipse filter="url(#clay)" cx="240" cy="346" rx="84" ry="62" fill="#fffaf0"/>
+  <path filter="url(#clay)" d="M202 298q38-24 76 0 4 40-38 48-42-8-38-48z" fill="#26211f"/>
+  <circle filter="url(#clay)" cx="174" cy="240" r="42" fill="#fff" stroke="#b9a58a" stroke-width="5"/>
+  <g transform="translate(174 241) scale(.7)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
+    <path d="M-8-8 8 8M8-8-8 8" stroke="#f7e3a6" stroke-width="5" stroke-linecap="round"/><g fill="#150b05"><circle cx="-9" cy="-9" r="4"/><circle cx="9" cy="-9" r="4"/><circle cx="-9" cy="9" r="4"/><circle cx="9" cy="9" r="4"/></g></g>
+  <circle filter="url(#clay)" cx="306" cy="240" r="42" fill="#fff" stroke="#b9a58a" stroke-width="5"/>
+  <g transform="translate(306 241) scale(.7)"><circle filter="url(#clay)" r="34" fill="#5b3a26"/><circle r="23" fill="#3a2416" stroke="#25150b" stroke-width="3"/>
+    <path d="M-8-8 8 8M8-8-8 8" stroke="#f7e3a6" stroke-width="5" stroke-linecap="round"/><g fill="#150b05"><circle cx="-9" cy="-9" r="4"/><circle cx="9" cy="-9" r="4"/><circle cx="-9" cy="9" r="4"/><circle cx="9" cy="9" r="4"/></g></g>
+  <g transform="rotate(-8 240 80)">
+    <rect filter="url(#clay)" x="104" y="36" width="272" height="78" rx="20" fill="#f4ecdc"/>
+    <path filter="url(#clay)" d="M150 40h48l-28 70h-48zM238 40h48l-28 70h-48zM326 40h40l-22 70h-46z" fill="#3a352d"/>
+  </g>
+</svg>

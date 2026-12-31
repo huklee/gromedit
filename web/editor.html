@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14130f">
+<meta name="robots" content="noindex">
+<title>편집</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body class="ed" data-view="edit">
+<header id="top">
+  <a href="./" class="ib" aria-label="내 영상으로" data-i="back"></a>
+  <h1 id="name"></h1>
+  <p id="saved" role="status"></p>
+  <div class="seg" id="views" role="radiogroup" aria-label="보기">
+    <label><input type="radio" name="view" value="edit" checked><span>편집</span></label>
+    <label><input type="radio" name="view" value="board"><span>스토리보드</span></label>
+    <label><input type="radio" name="view" value="script"><span>대본</span></label>
+    <label><input type="radio" name="view" value="big"><span>크게</span></label>
+  </div>
+  <button type="button" id="queue" class="ib" aria-label="AI 대기열"></button>
+  <button type="button" id="more" class="ib" aria-label="더 보기" data-i="more"></button>
+  <button type="button" id="export" class="main">내보내기</button>
+</header>
+
+<section id="media" aria-label="소스">
+  <header><h2>소스</h2><button type="button" id="mediaclose" class="ib" aria-label="닫기" data-i="x"></button></header>
+  <input id="find" type="search" placeholder="장면이나 말로 찾기" aria-label="장면이나 말로 찾기" autocomplete="off">
+  <div class="seg wrap" id="kinds" role="radiogroup" aria-label="소스 종류">
+    <label><input type="radio" name="kind" value="trip" checked><span>이 여행</span></label>
+    <label><input type="radio" name="kind" value="unused"><span>안 쓴 것</span></label>
+    <label><input type="radio" name="kind" value="photo"><span>사진</span></label>
+    <label><input type="radio" name="kind" value="all"><span>전부</span></label>
+  </div>
+  <div id="items"></div>
+</section>
+
+<section id="stage" aria-label="미리보기">
+  <div id="screen">
+    <div class="layer"><div class="zoom"><video playsinline preload="auto" tabindex="-1"></video><img alt=""><i class="hold" hidden></i></div></div>
+    <div class="layer"><div class="zoom"><video playsinline preload="auto" tabindex="-1"></video><img alt=""><i class="hold" hidden></i></div></div>
+    <div id="cap" aria-hidden="true"></div>
+    <p id="wait" hidden>불러오는 중</p>
+  </div>
+</section>
+
+<div id="transport">
+  <div class="left"><p class="clock"><b id="now">0:00.0</b> <span id="total"></span></p><button type="button" id="ai" class="ib" aria-label="AI에게 부탁하기"><span>AI</span></button></div>
+  <button type="button" id="play" class="ib" aria-label="재생" data-i="play"></button>
+  <span class="right">
+    <button type="button" id="hist" class="ib" aria-label="수정 기록" data-i="hist"></button>
+    <button type="button" id="undo" class="ib" aria-label="되돌리기" data-i="undo"></button>
+    <button type="button" id="redo" class="ib" aria-label="다시 하기" data-i="redo"></button>
+    <button type="button" id="full" class="ib" aria-label="전체화면" data-i="full"></button>
+  </span>
+</div>
+
+<main id="work">
+  <div id="tlbox">
+    <div id="tl" tabindex="0" role="application" aria-label="타임라인. 화살표로 이동, S로 자르기, Delete로 삭제">
+      <div id="track"><button type="button" class="handle" id="hl" aria-label="앞쪽 길이 조절"></button><button type="button" class="handle" id="hr" aria-label="뒤쪽 길이 조절"></button></div>
+    </div>
+    <i id="head" aria-hidden="true"></i>
+    <div id="sorter" hidden></div>
+    <div id="zooms"><button type="button" id="zout" class="ib" aria-label="축소" data-i="minus"></button><button type="button" id="zin" class="ib" aria-label="확대" data-i="plus"></button></div>
+  </div>
+  <div id="board" hidden></div>
+  <div id="script" hidden></div>
+</main>
+
+<section id="side" aria-label="세부 조절"></section>
+<nav id="tools" aria-label="편집 도구"></nav>
+
+<dialog id="source" aria-labelledby="h-source">
+  <h2 id="h-source"></h2>
+  <video id="sv" playsinline controls preload="auto"></video><img id="si" alt="" hidden>
+  <div id="range"><div id="rfilm"></div><div id="rbox"><button type="button" class="handle" id="ra" aria-label="시작"></button><button type="button" class="handle" id="rb" aria-label="끝"></button></div><i id="rnow"></i></div>
+  <p id="rtext"></p>
+  <div id="says"></div>
+  <label class="check" id="withsub"><input type="checkbox" checked> 말 자막도 같이 넣기</label>
+  <div class="acts"><button type="button" data-close>취소</button><button type="button" id="sadd" class="main">넣기</button></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="h-sheet"><h2 id="h-sheet"></h2><div id="sheetbody"></div></dialog>
+<script src="prompt.js"></script>
+<script src="relay.js"></script>
+<script type="module" src="editor.js"></script>
+</body>
+</html>
