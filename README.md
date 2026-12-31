@@ -19,6 +19,10 @@
 
 gromedit turns a folder of trip footage into a captioned vlog with music. [Claude Code](https://claude.com/claude-code) picks the scenes and writes the first edit, and you change it in a web editor that works on a phone. Both work on the same edit file, so you can go back and forth.
 
+<p align="center">
+  <img src="docs/screenshots/editor.webp" width="100%" alt="The editor on a computer: sources, preview, settings of the cut and the timeline">
+</p>
+
 > [!NOTE]
 > This is a personal project that runs on one Mac.
 
@@ -33,6 +37,16 @@ gromedit turns a folder of trip footage into a captioned vlog with music. [Claud
 - **Trip finder**: Claude looks through one year of Google Photos for trips, only when you ask.
 - **English and Korean**: English at first; change it in the settings. Requests to Claude are written in the same language.
 - **YouTube upload**: Claude uploads a finished film through your signed-in browser and saves the link.
+
+## Screenshots
+
+**Choose a trip and a style, and Claude makes the first cut**
+
+<img src="docs/screenshots/create.webp" width="100%" alt="The create page with trips, styles and a request box">
+
+**Edit on the phone, or ask Claude for a change**
+
+<img src="docs/screenshots/phone.webp" width="100%" alt="Three phone screens: the film list, the editor and a request to Claude">
 
 ## Quick start
 
@@ -149,6 +163,7 @@ Run `.venv/bin/python -m gromedit.library` once before the tests, because one of
 ## Credits
 
 - Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)), Gongu Madang and Internet Archive artists. `gromedit/bgm.py` lists the sources. **Credit each track you use when you publish a film.**
+- The screenshots show made-up trips, with photos from [Unsplash](https://unsplash.com) through [Lorem Picsum](https://picsum.photos)
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL
 - [FFmpeg](https://ffmpeg.org), [whisper.cpp](https://github.com/ggerganov/whisper.cpp), [Silero VAD](https://github.com/snakers4/silero-vad), and the Jua and Black Han Sans fonts
 
