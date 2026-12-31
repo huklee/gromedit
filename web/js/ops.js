@@ -12,26 +12,28 @@ export const starts = clips => { let n = 0; return [0, ...clips.map(c => (n += M
 export const newId = () => 'w' + Math.random().toString(36).slice(2, 9);
 export const set = (clips, i, patch) => each(clips, i, c => ({ ...c, ...patch }));
 
+// off: where in the song it starts. Without bgm_in a song used again goes on where it stopped; gromedit/render.py does the same
 export function music(clips) {
   const t = starts(clips), used = {}, parts = clips.flatMap((c, i) => c.bgm ? [{ i, key: c.bgm, a: t[i] }] : []);
-  parts.forEach((p, n) => { p.end = parts[n + 1]?.i ?? clips.length; p.b = t[p.end]; p.off = used[p.key] || 0; used[p.key] = p.off + p.b - p.a; });
+  parts.forEach((p, n) => { p.end = parts[n + 1]?.i ?? clips.length; p.b = t[p.end]; p.off = clips[p.i].bgm_in ?? used[p.key] ?? 0; used[p.key] = p.off + p.b - p.a; });
   return parts;
 }
 
+const mark = c => clean({ bgm: c.bgm, bgm_in: c.bgm_in }), unmark = c => without(c, 'bgm', 'bgm_in');
 // a music marker means "from here on", so it stays at its place in the film when the cut carrying it leaves
 export function remove(clips, i) {
   const rest = clips.filter((_, n) => n !== i);
-  if (clips[i].bgm && rest[i] && !rest[i].bgm) rest[i] = { ...rest[i], bgm: clips[i].bgm };
+  if (clips[i].bgm && rest[i] && !rest[i].bgm) rest[i] = { ...rest[i], ...mark(clips[i]) };
   return rest;
 }
 export function insert(clips, i, c) {
   const out = [...clips];
-  if (i === 0 && out[0]?.bgm && !c.bgm) { c = { ...c, bgm: out[0].bgm }; out[0] = without(out[0], 'bgm'); }
+  if (i === 0 && out[0]?.bgm && !c.bgm) { c = { ...c, ...mark(out[0]) }; out[0] = unmark(out[0]); }
   out.splice(i, 0, clean(c));
   return out;
 }
-export const move = (clips, i, to) => i === to ? clips : insert(remove(clips, i), to, without(clips[i], 'bgm'));
-export const duplicate = (clips, i) => insert(clips, i + 1, { ...without(clips[i], 'bgm'), id: newId() });
+export const move = (clips, i, to) => i === to ? clips : insert(remove(clips, i), to, unmark(clips[i]));
+export const duplicate = (clips, i) => insert(clips, i + 1, { ...unmark(clips[i]), id: newId() });
 
 // still: the cut holds one picture (a photo or a frozen frame), so its second half must start from the same picture
 export function split(clips, i, t, still) {
@@ -40,7 +42,7 @@ export function split(clips, i, t, still) {
   if (t < 3 / FPS || d - t < 3 / FPS) return clips;
   const mid = r3(c.in + t * s), back = still ? t * s : 0;
   const left = { ...c, out: mid, subs: c.subs?.filter(x => x[0] < mid), narr: c.narr?.filter(x => x[0] < t).map(([a, b, x]) => [a, Math.min(b, t), x]), sfx: c.sfx?.filter(x => x[0] < t) };
-  const right = { ...without(c, 'bgm', 'title', 'subtitle', 'title_color', 'pop'), id: newId(), in: still ? c.in : mid, out: still ? r3(c.out - back) : c.out,
+  const right = { ...without(c, 'bgm', 'bgm_in', 'title', 'subtitle', 'title_color', 'pop'), id: newId(), in: still ? c.in : mid, out: still ? r3(c.out - back) : c.out,
     subs: c.subs?.filter(x => x[1] > mid).map(([a, b, ...x]) => [r3(a - back), r3(b - back), ...x]),
     narr: c.narr?.filter(x => x[1] > t).map(([a, b, x]) => [r3(Math.max(0, a - t)), r3(b - t), x]), sfx: c.sfx?.filter(x => x[0] >= t).map(([a, x]) => [r3(a - t), x]) };
   return [...clips.slice(0, i), clean(left), clean(right), ...clips.slice(i + 1)];

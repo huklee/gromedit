@@ -110,6 +110,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--yellow); touc
 .warn { color: var(--cutred); font-size: .875rem; }
 .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pick button { min-height: 44px; padding: 0 14px; border-radius: var(--r); background: var(--key); font-size: .9375rem; }
+.pick button:has(svg) { display: flex; align-items: center; gap: 6px; }
 .pick button[aria-pressed=true] { background: var(--yellow); color: var(--on-yellow); font-weight: 600; }
 .pick .hue { width: 44px; padding: 0; background: var(--c); border-radius: 50%; border: 6px solid var(--desk); }
 .pick .hue[aria-pressed=true] { background: var(--c); box-shadow: 0 0 0 2px var(--yellow); }

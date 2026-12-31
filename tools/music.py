@@ -12,12 +12,12 @@ def go(id):
     cut=json.loads((samples.WORK/f'{id}.json').read_text()); C=cut['clips']
     T=[0]
     for c in C: T.append(T[-1]+R.length(cut,c))
-    parts=[[0,cut['bgm']]] if cut.get('bgm') else []
-    parts+=[[t,c['bgm']] for t,c in zip(T,C) if c.get('bgm')]
+    parts=[[0,cut['bgm'],None]] if cut.get('bgm') else []
+    parts+=[[t,c['bgm'],c.get('bgm_in')] for t,c in zip(T,C) if c.get('bgm')]
     if not parts: return id,'no music'
     bed=np.zeros(int(T[-1]*8000)+8000);used={}
-    for n,(a,b) in enumerate(parts):
-        sec=(parts[n+1][0] if n+1<len(parts) else T[-1])-a;off=used.get(b,0);used[b]=off+sec
+    for n,(a,b,start) in enumerate(parts):
+        sec=(parts[n+1][0] if n+1<len(parts) else T[-1])-a;off=used.get(b,0) if start is None else start;used[b]=off+sec
         if sec<=0: continue
         x,e=pcm(['-stream_loop','-1','-i',str(Path(b).expanduser()),'-ss',f'{off:.3f}','-t',f'{sec:.3f}'])
         if not len(x): return id,f'{Path(b).name}: {e}'
