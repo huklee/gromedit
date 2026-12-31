@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14130f">
+<meta name="robots" content="noindex">
+<meta name="description" content="여행 영상을 폰과 컴퓨터에서 편집하는 도구">
+<title>gromedit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Cpath%20d=%22M15%2039v5M33%2039v5%22%20stroke=%22%231f9e8f%22%20stroke-width=%225%22%20stroke-linecap=%22round%22/%3E%3Crect%20x=%225%22%20y=%2217%22%20width=%2238%22%20height=%2224%22%20rx=%228%22%20fill=%22%233fd0bd%22/%3E%3Cg%20transform=%22rotate(-13%207%2015)%22%3E%3Crect%20x=%225%22%20y=%227%22%20width=%2238%22%20height=%228%22%20rx=%223%22%20fill=%22%23ffe14d%22/%3E%3Cpath%20d=%22M12%207h6l-4%208H8zM24%207h6l-4%208h-6zM36%207h6l-4%208h-6z%22%20fill=%22%231b1800%22/%3E%3C/g%3E%3Ccircle%20cx=%2217%22%20cy=%2227%22%20r=%225%22%20fill=%22%23fff%22/%3E%3Ccircle%20cx=%2231%22%20cy=%2227%22%20r=%225%22%20fill=%22%23fff%22/%3E%3Ccircle%20cx=%2218.5%22%20cy=%2227.5%22%20r=%222.3%22%20fill=%22%231b1800%22/%3E%3Ccircle%20cx=%2232.5%22%20cy=%2227.5%22%20r=%222.3%22%20fill=%22%231b1800%22/%3E%3Cpath%20d=%22M20%2035q4%203%208%200%22%20fill=%22none%22%20stroke=%22%231b1800%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preload" href="title.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="list">
+<svg hidden>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 4l7 7-1.8 1.8-3.9-3.9V20h-2.6V8.9l-3.9 3.9L5 11z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9v2H4zM17 6h3v2h-3zM13 4h4v6h-4zM4 16h3v2H4zM11 16h9v2h-9zM7 14h4v6H7z"/></symbol>
+</svg>
+
+<header class="top">
+  <h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M15 39v5M33 39v5" stroke="#1f9e8f" stroke-width="5" stroke-linecap="round"/><rect x="5" y="17" width="38" height="24" rx="8" fill="#3fd0bd"/><g transform="rotate(-13 7 15)"><rect x="5" y="7" width="38" height="8" rx="3" fill="#ffe14d"/><path d="M12 7h6l-4 8H8zM24 7h6l-4 8h-6zM36 7h6l-4 8h-6z" fill="#1b1800"/></g><circle cx="17" cy="27" r="5" fill="#fff"/><circle cx="31" cy="27" r="5" fill="#fff"/><circle cx="18.5" cy="27.5" r="2.3" fill="#1b1800"/><circle cx="32.5" cy="27.5" r="2.3" fill="#1b1800"/><path d="M20 35q4 3 8 0" fill="none" stroke="#1b1800" stroke-width="2" stroke-linecap="round"/></svg>gromedit</h1>
+  <div class="seg" role="radiogroup" aria-label="할 일">
+    <label><input type="radio" name="mode" value="list" checked><span>내 영상</span></label>
+    <label><input type="radio" name="mode" value="new"><span>만들기</span></label>
+    <label><input type="radio" name="mode" value="find"><span>여행 찾기</span></label>
+    <label><input type="radio" name="mode" value="size"><span>용량</span></label>
+  </div>
+  <button type="button" id="queue" class="tap" aria-label="AI 대기열"></button>
+  <button type="button" id="setup" aria-label="설정"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+</header>
+
+<main id="shelf">
+  <section aria-labelledby="h-list"><div class="head"><h2 id="h-list">내 영상</h2><button type="button" id="pick" class="text" hidden>선택</button></div><p class="hint" id="listhint" role="status"></p><div id="list" class="shelf"></div></section>
+  <div id="pickbar" hidden><b id="picksum" role="status"></b><button type="button" id="pickdel" class="danger">지우기</button></div>
+</main>
+
+<main id="new" hidden>
+  <section aria-labelledby="h-trip"><h2 id="h-trip">어느 여행?</h2>
+    <button type="button" id="up"><svg aria-hidden="true"><use href="#i-send"/></svg>사진·영상 올리기</button>
+    <input type="file" id="files" accept="image/*,video/*,.heic,.heif,.mts,.mkv" multiple hidden>
+    <div id="trips" class="row" role="radiogroup" aria-labelledby="h-trip"></div>
+    <div id="newbox" hidden>
+      <div class="field"><label for="upname">여행 이름</label><input id="upname" type="text" maxlength="60" placeholder="2026 부산" autocomplete="off"></div>
+      <div id="uplist" role="status"></div>
+      <details id="ownpath"><summary>컴퓨터에 있는 폴더 쓰기</summary><div class="field"><label for="newpath">여행 폴더의 전체 경로</label><input id="newpath" type="text" placeholder="/Users/me/Pictures/2024 교토" autocomplete="off" spellcheck="false"></div></details>
+    </div>
+    <div id="facts"></div>
+  </section>
+  <section aria-labelledby="h-plan"><h2 id="h-plan">어떤 느낌?</h2><div id="plans" class="row" role="radiogroup" aria-labelledby="h-plan"></div></section>
+  <section aria-labelledby="h-len"><h2 id="h-len">길이</h2><div id="len"></div></section>
+  <section aria-labelledby="h-split"><h2 id="h-split">몇 편으로?</h2><div id="split" class="split"></div></section>
+  <section id="clipsec" aria-labelledby="h-clip">
+    <h2 id="h-clip">장면</h2>
+    <p id="cliphint"></p>
+    <details><summary>직접 고르기</summary>
+      <p class="hint">누를 때마다 자동, 꼭 넣기, 빼기로 바뀌어요.</p>
+      <div id="clips"></div>
+      <button type="button" id="reset" class="text">추천대로 되돌리기</button>
+    </details>
+  </section>
+  <section><details><summary>세부 설정</summary><div id="opts"></div></details></section>
+</main>
+
+<main id="find" hidden>
+  <section aria-labelledby="h-years"><h2 id="h-years">구글 포토에서 여행 찾기</h2>
+    <p class="hint">누른 해만 찾아요. 찾은 여행은 아래에 후보로 모아 둬요.</p>
+    <p class="hint" id="findmsg" role="status"></p>
+    <ul id="years"></ul>
+  </section>
+  <section aria-labelledby="h-found"><h2 id="h-found">여행 후보</h2><div id="found"></div></section>
+</main>
+
+<main id="size" hidden>
+  <section aria-labelledby="h-size">
+    <h2 id="h-size">완성 영상</h2>
+    <p class="big" id="sum"></p>
+    <div class="disk" id="disk"></div>
+    <ul class="key" id="key"></ul>
+  </section>
+  <section aria-labelledby="h-each"><h2 id="h-each">영상별 용량</h2><ul class="sizes" id="each"></ul></section>
+  <section aria-labelledby="h-org"><h2 id="h-org">원본 여행 폴더</h2><ul class="sizes" id="orig"></ul></section>
+</main>
+
+<form class="ask" id="ask" hidden aria-label="Claude에게 요청">
+  <div class="chips" id="chips"><div id="marks"></div><div id="asks"></div></div>
+  <div class="box">
+    <textarea id="memo" rows="1" aria-label="요청 내용" placeholder="바라는 점을 적어 주세요"></textarea>
+    <button id="send"><svg aria-hidden="true"><use href="#i-send"/></svg><span>만들기</span></button>
+  </div>
+  <p id="status" role="status"></p>
+</form>
+
+<dialog id="about" aria-labelledby="h-about">
+  <h2 id="h-about"></h2>
+  <div class="rows"><video playsinline controls preload="none"></video><div id="aboutbody"></div></div>
+  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="useplan" class="main">이 느낌으로 하기</button></div>
+</dialog>
+<dialog id="menu" aria-labelledby="h-menu">
+  <h2 id="h-menu"></h2>
+  <div class="acts col"><a id="menuedit" class="main">편집하기</a><button type="button" id="menuup"></button><button type="button" id="menudel">지우기</button><button type="button" data-close>닫기</button></div>
+</dialog>
+<dialog id="upload" aria-labelledby="h-upload">
+  <h2 id="h-upload"></h2>
+  <h3>누가 볼 수 있나요?</h3><div id="upwho"></div>
+  <p class="hint">Claude가 제목과 설명, 음악 출처를 적어 올리고 링크를 이 목록에 등록해요. 비공개는 나만, 일부 공개는 링크를 아는 사람만 볼 수 있어요.</p>
+  <p class="hint" id="upold">유튜브에 있는 예전 영상은 지우지 않아요. 목록의 링크만 새 영상으로 바뀌어요.</p>
+  <p class="hint said" role="status"></p>
+  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="upgo" class="main">올리기</button></div>
+</dialog>
+<dialog id="del" aria-labelledby="h-del">
+  <h2 id="h-del"></h2>
+  <div id="delbody"></div>
+  <p class="hint said" role="status"></p>
+  <div class="acts"><button type="button" data-close>취소</button><button type="button" id="delgo" class="danger">지우기</button></div>
+</dialog>
+<dialog id="scan" aria-labelledby="h-scan">
+  <h2 id="h-scan"></h2>
+  <p>Claude가 로그인된 브라우저로 구글 포토를 천천히 보면서 여행 같은 기간을 골라요. 사진은 보기만 하고, 지우거나 옮기지 않아요.</p>
+  <p class="hint said" role="status"></p>
+  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="scango" class="main">찾기 시작</button></div>
+</dialog>
+<dialog id="tripfilm" aria-labelledby="h-tripfilm">
+  <h2 id="h-tripfilm"></h2>
+  <p class="hint" id="tripfilmsub"></p>
+  <div class="rows"><h3>어떤 느낌?</h3><div id="tripplans"></div><p class="hint" id="tripplan"></p><h3>몇 편으로?</h3><div id="tripsplit" class="split"></div><h3 id="h-triplen">길이</h3><div id="triplen"></div>
+    <div class="field"><label for="tripmemo">바라는 점</label><textarea id="tripmemo" rows="3" maxlength="3000" placeholder="비워 둬도 돼요"></textarea></div></div>
+  <p class="hint">Claude가 이 기간의 사진과 영상을 골라 이 컴퓨터로 받은 뒤 끝까지 만들어요. 유튜브에는 올리지 않아요.</p>
+  <p class="hint said" role="status"></p>
+  <div class="acts"><button type="button" data-close>닫기</button><button type="button" id="tripgo" class="main">만들기 시작</button></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="h-sheet">
+  <h2 id="h-sheet"></h2>
+  <p id="sheetsub"></p>
+  <pre id="prompt" tabindex="0" aria-label="완성된 요청"></pre>
+  <div class="acts"><button type="button" id="relay" class="main">Claude에게 보내기</button></div>
+  <div class="acts"><button type="button" id="copy">다시 복사</button><button type="button" id="save">파일로 저장</button><button type="button" id="close">닫기</button></div>
+</dialog>
+<script src="prompt.js"></script>
+<script src="relay.js"></script>
+<script src="app.js"></script>
+<script src="find.js"></script>
+</body>
+</html>
