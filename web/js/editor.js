@@ -535,7 +535,7 @@ async function settle() { // render and Claude both read the saved file
 }
 const request = key => { const c = cur(); return buildEdit(P, { n: st.i + 1, id: c.id, at: clock(st.t), file: item(c).name, say: lines(c) }, $('#memo').value, key); };
 const newKey = () => Date.now().toString(36);
-const ASKS = [T('Add our trip photos'), T('Make it shorter'), T('Make the captions funnier'), T('Make the music more upbeat'), T('Make the first scene more fun'), T('Also make a 30-second vertical Short')];
+const ASKS = [T('Add our trip photos'), T('Make it shorter'), T('Make the captions funnier'), T('Make the music more upbeat'), T('Make the first scene more fun'), T('Show a photo of each place on the map'), T('Also make a 30-second vertical Short')];
 $('#ai').onclick = () => ask();
 function ask(again) { // again: go on writing where it was interrupted
   pl.pause(); done();

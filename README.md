@@ -43,7 +43,7 @@ Claude changes the same edit you have open, and a red dot tells you when it is d
 
 - **A first cut without editing**: pick a trip, a style and a length, and Claude does the rest.
 - **A real editor on your phone**: trim, reorder, caption and add music, on the sofa or at a desk.
-- **Maps that draw your day**: the route runs from stop to stop on a real map.
+- **Maps that draw your day**: the route runs from stop to stop on a real map, and a photo of each place can pop up in a speech bubble.
 - **Forgotten trips, found**: Claude looks through a year of Google Photos for trips, only when you ask.
 - **Change one cut, wait for one cut**: everything else comes from the cache.
 - **From cut to YouTube**: Claude uploads the film through your signed-in browser and saves the link.

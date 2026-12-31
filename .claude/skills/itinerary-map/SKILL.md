@@ -40,5 +40,7 @@ curl -sS -A 'mapcard/1' --data-urlencode "data@/tmp/q.txt" https://overpass-api.
 - `library.build()`로 id를 받고 `project.load`/`save`로 넣는다. `sfx`는 `[[0, "whoosh"], [핀 시각, "tick"], …]`.
 - 길이가 바뀌면 유튜브 문구의 챕터 시각과 컷 목록도 고친다.
 
+장소가 바뀔 때마다 지도에서 줌인하고 장소 사진을 말풍선으로 띄우는 카드는 [spot-photos](../spot-photos/SKILL.md)를 따른다.
+
 ## 확인
 마지막 장면을 한 장 뽑아 본다: 글자표끼리나 제목 상자와 겹치지 않는지, 핀이 모두 화면 안에 있는지, 강과 바다가 제대로 칠해졌는지, 순서가 맞는지. 겹치면 글자표 방향(`l r t b`)이나 `views`를 바꾼다.

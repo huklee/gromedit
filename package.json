@@ -5,6 +5,6 @@
   "description": "Turns a folder of trip videos and photos into short vlogs",
   "scripts": {
     "start": "node server/index.mjs",
-    "test": "node --test tests/*.test.mjs && .venv/bin/python -m tests.test_scan && .venv/bin/python -m tests.test_music"
+    "test": "node --test tests/*.test.mjs && .venv/bin/python -m tests.test_scan && .venv/bin/python -m tests.test_music && .venv/bin/python -m tests.test_spots"
   }
 }
