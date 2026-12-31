@@ -135,7 +135,7 @@ Footage is processed on your Mac. When Claude edits, the frames, transcripts and
 ## Documentation
 
 - [Reference](docs/reference.md): commands, data files, the request queue, deleting and restoring films
-- [Editing style](profile/vlog.md): the rules every film follows (Korean)
+- `profile/vlog.md`: your own editing rules, in any language. Write this file yourself; every request tells Claude to follow it. Git ignores it
 - [YouTube upload](profile/youtube.md) and [trip finder](profile/find-trips.md): the steps Claude follows (Korean)
 
 ## Development
