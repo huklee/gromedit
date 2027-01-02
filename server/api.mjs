@@ -40,7 +40,7 @@ export async function api(req, url) {
     return waiting();
   }
   if (kind !== 'projects') throw refuse(404, 'There is no such address');
-  if (!id) return Promise.all((await fs.readdir(PROJECTS).catch(() => [])).filter(f => /^\d+\.json$/.test(f)).map(async f => { const p = await read(path.join(PROJECTS, f)), { id, name, rev, saved, youtube } = p, l = await asks(id, p); return { id, name, rev, saved, youtube, exported: await exported(id), ai: ai(l) }; }));
+  if (!id) return Promise.all((await fs.readdir(PROJECTS).catch(() => [])).filter(f => /^\d+\.json$/.test(f)).map(async f => { const p = await read(path.join(PROJECTS, f)), { id, name, rev, saved, youtube, youtube_rev } = p, l = await asks(id, p); return { id, name, rev, saved, youtube, newer: !!youtube_rev && rev !== youtube_rev, exported: await exported(id), ai: ai(l) }; }));
   if (id === 'delete' && req.method === 'POST') return remove(await bodyOf(req));
   if (!/^\d{1,4}$/.test(id)) throw refuse(404, 'There is no such film');
   if (what === 'render' && req.method === 'POST') { await fs.access(file(id)); return render(id); }

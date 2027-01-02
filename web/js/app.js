@@ -18,7 +18,7 @@ async function drawList() {
   showList();
 }
 function showList() {
-  const html = [...list].reverse().map(d => { const p = edits?.find(p => p.id === d.id); return `${picking ? `<button type="button" class="card" data-id="${d.id}">` : `<div class="card" data-id="${d.id}"><a draggable="false" ${p?.youtube ? `href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener"` : `href="editor.html?v=${d.id}"`}>`}<img draggable="false" src="data/samples/${d.id}.jpg?v=${d.version}" alt="" loading="lazy"><b><span class="no">${d.id}</span>${esc(d.name)}</b><small>${esc(d.trip)}, ${at(d.seconds)}</small>${p && p.rev !== p.exported ? `<small class="new">${T('Has changes that are not in the finished film')}</small>` : ''}${p?.ai.run ? `<small><span class="spin"></span>${T('Claude is working')}</small>` : ''}${picking ? '' : `${p?.youtube ? `<svg class="yt" viewBox="0 0 28 20" role="img" aria-label="${T('Play on YouTube')}"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>` : ''}</a><button type="button" class="more" aria-label="${T('Menu of film {0}', d.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z"/></svg></button>`}${p?.ai.unseen ? `<span class="dot" role="img" aria-label="${T('Has new changes')}"></span>` : ''}${picking ? '<i class="tick"></i></button>' : '</div>'}`; }).join('') || `<p>${T('No films yet. Start one on the Create page.')}</p>`;
+  const html = [...list].reverse().map(d => { const p = edits?.find(p => p.id === d.id); return `${picking ? `<button type="button" class="card" data-id="${d.id}">` : `<div class="card" data-id="${d.id}"><a draggable="false" ${p?.youtube ? `href="https://youtu.be/${esc(p.youtube)}" target="_blank" rel="noopener"` : `href="editor.html?v=${d.id}"`}>`}<img draggable="false" src="data/samples/${d.id}.jpg?v=${d.version}" alt="" loading="lazy"><b><span class="no">${d.id}</span>${esc(d.name)}</b><small>${esc(d.trip)}, ${at(d.seconds)}</small>${p && p.rev !== p.exported ? `<small class="new">${T('Has changes that are not in the finished film')}</small>` : ''}${p?.ai.run ? `<small><span class="spin"></span>${T('Claude is working')}</small>` : ''}${picking ? '' : `${p?.youtube ? `${p.newer ? `<span class="newer" role="img" aria-label="${T('Edited after the upload')}">!</span>` : ''}<svg class="yt" viewBox="0 0 28 20" role="img" aria-label="${T('Play on YouTube')}"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>` : ''}</a><button type="button" class="more" aria-label="${T('Menu of film {0}', d.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z"/></svg></button>`}${p?.ai.unseen ? `<span class="dot" role="img" aria-label="${T('Has new changes')}"></span>` : ''}${picking ? '<i class="tick"></i></button>' : '</div>'}`; }).join('') || `<p>${T('No films yet. Start one on the Create page.')}</p>`;
   if (html !== listed) $('#list').innerHTML = listed = html;
   for (const id of picked) if (!list.some(d => d.id === id)) picked.delete(id);
   mark();
@@ -44,18 +44,22 @@ $('#list').addEventListener('click', e => {
   if (held) { held = false; return e.preventDefault(); } // letting go after holding is not a tap
   const c = e.target.closest('.card'); if (!c) return;
   if (!picking) {
-    if (!e.target.closest('.more')) return; // the card itself is a link
-    film1 = list.find(d => d.id === c.dataset.id); $('#h-menu').innerHTML = `<span class="no">${film1.id}</span>${esc(film1.name)}`;
+    const p = edits?.find(p => p.id === c.dataset.id), more = e.target.closest('.more');
+    if (!more && !(p?.youtube && p.newer && !p.ai.run)) return; // the card itself is a link
+    film1 = list.find(d => d.id === c.dataset.id);
+    if (!more) { e.preventDefault(); $('#h-newer').innerHTML = `<span class="no">${film1.id}</span>${esc(film1.name)}`; $('#newersee').href = `https://youtu.be/${p.youtube}`; return $('#newer').showModal(); }
+    $('#h-menu').innerHTML = `<span class="no">${film1.id}</span>${esc(film1.name)}`;
     $('#menuedit').href = `editor.html?v=${film1.id}`; $('#menukeep').href = `keep.html?v=${film1.id}`; $('#menuup').textContent = linked() ? T('Upload to YouTube again') : T('Upload to YouTube'); return $('#menu').showModal();
   }
   const { id } = c.dataset; if (!picked.delete(id)) picked.add(id); mark();
 });
-for (const b of [$('#menu'), $('#upload')]) b.addEventListener('click', e => { if (e.target === b || e.target.closest('[data-close]')) b.close(); });
+for (const b of [$('#menu'), $('#upload'), $('#newer')]) b.addEventListener('click', e => { if (e.target === b || e.target.closest('[data-close]')) b.close(); });
 $('#menudel').addEventListener('click', () => { $('#menu').close(); pickMode(true, film1.id); $('#pickdel').click(); });
 /* uploading: Claude does it in the signed-in browser and puts the link here */
 const upSaid = $('#upload .said'), upGo = $('#upgo'); let shown = 'Private';
-$('#menuup').addEventListener('click', () => {
-  $('#menu').close(); shown = 'Private'; upSaid.textContent = ''; upGo.disabled = false;
+$('#newersee').addEventListener('click', () => $('#newer').close());
+for (const b of [$('#menuup'), $('#newerup')]) b.addEventListener('click', () => {
+  $('#menu').close(); $('#newer').close(); shown = 'Private'; upSaid.textContent = ''; upGo.disabled = false;
   $('#h-upload').textContent = T(linked() ? 'Upload film {0} to YouTube again' : 'Upload film {0} to YouTube', film1.id); $('#upwho').innerHTML = radios('upwho', ['Private', 'Unlisted', 'Public'], shown);
   $('#upold').hidden = !linked(); $('#upload').showModal();
 });

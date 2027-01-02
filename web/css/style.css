@@ -99,6 +99,7 @@ button.card > .dot { display: none; }
 .shelf .card > a > b, .shelf .card > a > small { padding-right: 34px; }
 .more { position: absolute; top: calc(56.25cqw + 1px); right: -8px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); } /* beside the title, under the 16:9 picture */
 .yt { position: absolute; top: 8px; right: 8px; width: 34px; height: 24px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .5)); }
+.newer { position: absolute; top: 8px; right: 48px; width: 24px; height: 24px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); font: 700 1rem/24px var(--body); text-align: center; box-shadow: 0 1px 3px rgb(0 0 0 / .5); }
 #upload h3 { font-size: 1rem; }
 #pickbar { position: fixed; inset: auto 0 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: var(--desk); border-top: 1px solid var(--line); }
 #pickbar button { min-height: 44px; padding: 0 24px; border-radius: 99px; font-weight: 700; }
@@ -271,7 +272,7 @@ dialog pre { overflow: auto; min-height: 0; padding: 14px; border-radius: var(--
   .ask textarea { flex: none; width: 100%; min-height: 200px; max-height: 45dvh; padding: 10px 12px; }
   .ask .box button { width: 100%; min-height: 52px; justify-content: center; }
   #about { width: min(100% - 48px, 1040px); }
-  #menu { width: 360px; }
+  #menu, #newer { width: 360px; }
   #about .rows { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
   #aboutbody { margin-top: 0; }
 }
