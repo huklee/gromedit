@@ -1,22 +1,29 @@
 """Moves what the user confirmed on web/keep.html to the bin of Google Photos, in the user's signed-in browser (aside). Only the server starts it, after the user confirmed.
 
 usage: .venv/bin/python -m gromedit.bin <trip>
-It reads projects/trips/keep/<trip>.bin.json {want: [ids], ...} and writes there how far it is. It never takes a photo that is not in want, never empties the bin,
+It starts only when YouTube plays every film of the trip in 1080p, as long as the finished film here.
+It reads projects/trips/keep/<trip>.bin.json {want: [ids], films: {number: YouTube id}, ...} and writes there how far it is. It never takes a photo that is not in want, never empties the bin,
 and counts a photo as done only when the bin itself shows it. The first time it moves one photo and looks, before it goes on. A file <trip>.stop ends it before the next step.
 """
 import collections, json, os, re, shutil, subprocess, sys, time
+import imageio_ffmpeg
 from . import project
 from .keep import KEEP, items
 
 ASIDE, SITE = os.environ.get("TRIP_ASIDE") or shutil.which("aside") or os.path.expanduser("~/.local/bin/aside"), os.environ.get("TRIP_GOOGLE", "https://photos.google.com")
 MOST = 80  # at once. Each step is one search, and about 60 searches in a row once made every search empty
 
-# One step in the browser. ARG: {op: 'bin' | 'move', site, day, ids}. A step may take 120 s.
+# One step in the browser. ARG: {op: 'bin' | 'move' | 'film', site, day, ids}. A step may take 120 s.
 SCRIPT = r"""
 const until = Date.now() + 90000, want = new Set(ARG.ids), out = o => console.log('RESULT ' + JSON.stringify(o));
 const t = globalThis.binTab || (globalThis.binTab = await openTab('about:blank')), js = (f, ...a) => t.evaluate(`(${f})(${a.map(x => JSON.stringify(x)).join()})`);
 const [y, m, d] = (ARG.day || '').split('-').map(Number), kind = ARG.op === 'bin' ? 'trash' : 'photo';
 await t.setViewportSize({ width: 1300, height: 900 });
+if (ARG.op === 'film') { // a private film plays too, the browser is signed in
+  const films = {};
+  for (const id of ARG.ids) { await t.goto('https://www.youtube.com/watch?v=' + id, { waitUntil: 'domcontentloaded' }); await sleep(1500); films[id] = await js(() => { const r = window.ytInitialPlayerResponse || {}; return { ok: r.playabilityStatus?.status === 'OK', id: r.videoDetails?.videoId, seconds: +r.videoDetails?.lengthSeconds || 0, height: Math.max(0, ...(r.streamingData?.adaptiveFormats || []).map(f => f.height || 0)) }; }); }
+  return out({ films });
+}
 await t.goto(ARG.op === 'bin' ? ARG.site + '/trash' : ARG.site + '/search/' + encodeURIComponent(`${y}년 ${m}월 ${d}일`), { waitUntil: 'domcontentloaded' }); await sleep(ARG.wait);
 const seen = kind => [...document.querySelectorAll('[role=checkbox]')].map(c => c.parentElement.querySelector(`:scope > a[href*="${kind}/"]`)?.href.split(kind + '/').pop().split(/[?/]/)[0]).filter(Boolean);
 const down = kind => { const l = [...document.querySelectorAll(`a[href*="${kind}/"]`)].filter(a => a.parentElement.querySelector('[role=checkbox]')); l.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top); l.at(-1)?.scrollIntoView({ block: 'start' }); };
@@ -93,7 +100,18 @@ def clear(trip):
         d["done"].update({g: time.strftime("%Y-%m-%dT%H:%M:%S") for g in new}); project.write(path, d)
         return set(new)
 
+    def on_youtube():
+        got = web.step("film", list(d["films"].values())).get("films", {})
+        for n, v in d["films"].items():
+            x, mine = got.get(v) or {}, project.OUT / f"{n}.mp4"
+            long = next(imageio_ffmpeg.read_frames(mine))["duration"] if mine.exists() else x.get("seconds")
+            if not x.get("ok") or x.get("id") != v or x.get("height", 0) < 1080 or abs(x["seconds"] - long) > 2:
+                print(n, v, x, long, file=sys.stderr); return False
+        return bool(d["films"])
+
     try:
+        if not on_youtube():
+            raise Halt("youtube")
         todo = [g for g in d["want"] if g not in d["done"] and g in day]
         if todo:
             binned(todo)  # an earlier run may have ended between moving and looking
@@ -125,7 +143,7 @@ def clear(trip):
     finally:
         if d["state"] == "run":
             d.update(state="fail", error="aside")
-        project.write(path, d); stop.unlink(missing_ok=True); web.close()
+        stop.unlink(missing_ok=True); project.write(path, d); web.close()
 
 
 if __name__ == "__main__":

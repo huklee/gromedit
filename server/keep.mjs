@@ -1,6 +1,6 @@
 // What stays of a trip in Google Photos: projects/trips/keep/<trip>.json { picks: { day: { id: why } }, keep: { id: true | false } }.
 // gromedit/keep.py writes picks (the suggestion), the page writes keep (what the user changed).
-// <trip>.bin.json { want: [ids], done: { id: time }, left: [ids], state, error, pid }: what the user confirmed. gromedit/bin.py moves it to the bin of Google Photos.
+// <trip>.bin.json { want: [ids], films: { number: YouTube id }, done: { id: time }, left: [ids], state, error, pid }: what the user confirmed. gromedit/bin.py moves it to the bin of Google Photos.
 import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -33,7 +33,7 @@ export async function look(id) {
   const { years, partner } = await trips(), trip = years.flatMap(y => y.trips || []).find(t => DAY.test(id) ? t.id === id : t.films.includes(id)), items = trip ? await list(trip.id) : [];
   if (!items.length) throw refuse(404, 'There is no list of the Google Photos of this trip yet. Look for the trips of that year first.', { find: true });
   const { picks, keep } = await saved(trip.id), b = await binned(trip.id), pics = new Set(await fs.readdir(PICS).catch(() => []));
-  const films = await Promise.all(trip.films.map(async id => { const p = await read(file(id)), rev = await there(path.join(OUT, `${id}.mp4`)) ? await exported(id) : 0; return { id, name: p.name, made: !rev ? 'none' : rev === p.rev ? 'yes' : 'old' }; }));
+  const films = await Promise.all(trip.films.map(async id => { const p = await read(file(id)), rev = await there(path.join(OUT, `${id}.mp4`)) ? await exported(id) : 0; return { id, name: p.name, made: !rev ? 'none' : rev === p.rev ? 'yes' : 'old', youtube: !!p.youtube }; }));
   const missing = new Set(Object.values(await read(path.join(PICS, 'sheets', trip.id, 'missing.json')).catch(() => ({}))).flat()), todo = items.some(([id]) => !pics.has(`${id}s.jpg`) && !missing.has(id));
   const asked = (await waiting()).open.some(a => a.id === 'free' && !a.late && a.key.startsWith(`k${trip.id.replaceAll('-', '')}`));
   return { id: trip.id, title: trip.title, partner: trip.partner?.length || 0, google: partner, films, run: asked, bin: b.want.length ? { run: b.run, done: b.want.filter(x => b.done[x]).length, total: b.want.length, left: b.left.length, error: b.lost ? 'aside' : b.error || '' } : null, ...(todo || making.get(trip.id)) && make(trip.id), items: items.map(([id, at, video]) => {
@@ -56,14 +56,17 @@ export const choose = (trip, { id, keep, day } = {}) => inLine(async () => {
 export const clear = (trip, { ids } = {}) => inLine(async () => {
   if (!DAY.test(trip) || !Array.isArray(ids)) throw refuse(404, 'There is no such trip');
   for (const f of await fs.readdir(path.join(TRIPS, 'keep')).catch(() => [])) if (f.endsWith('.bin.json') && (await binned(f.slice(0, -9))).run) throw refuse(409, 'Photos are being moved already. Wait until that is done');
+  const found = (await trips()).years.flatMap(y => y.trips || []).find(t => t.id === trip), films = {};
+  for (const id of found?.films || []) films[id] = (await read(file(id))).youtube;
+  if (!Object.keys(films).length || !Object.values(films).every(Boolean)) throw refuse(409, 'Every film of the trip has to be on YouTube first');
   const { picks, keep } = await saved(trip), b = await binned(trip);
   const want = (await list(trip)).filter(([id, at]) => { const d = at.slice(0, 10), first = picks[d] ? Object.hasOwn(picks[d], id) : null; return ids.includes(id) && (keep[id] ?? first) === false && !b.done[id]; }).map(x => x[0]);
   if (!want.length || want.length !== ids.length) throw refuse(409, 'The choice has changed. Open this page again and look once more');
-  const f = place(`${trip}.bin`), d = { want, done: b.done, left: [], state: 'run', error: '', pid: process.pid, at: stamp(Date.now()) };
+  const f = place(`${trip}.bin`), d = { want, films, done: b.done, left: [], state: 'run', error: '', pid: process.pid, key: String(process.hrtime.bigint()), at: stamp(Date.now()) };
   await fs.rm(place(trip).replace(/json$/, 'stop'), { force: true }); await write(f, d);
   const log = await fs.open(place(trip).replace(/json$/, 'bin.log'), 'a'), child = spawn(PYTHON, ['-m', 'gromedit.bin', trip], { cwd: DIR, detached: true, stdio: ['ignore', log.fd, log.fd] });
   child.on('error', () => write(f, { ...d, state: 'fail', error: 'aside' }));
-  child.on('exit', async () => { const now = await read(f); if (now.state === 'run') await write(f, { ...now, state: 'fail', error: 'aside' }); }); child.unref(); await log.close();
+  child.on('exit', async () => { const now = await read(f); if (now.state === 'run' && now.key === d.key) await write(f, { ...now, state: 'fail', error: 'aside' }); }); child.unref(); await log.close();
   return { ok: true };
 });
 export async function halt(trip) { // before its next step, never in the middle of one

@@ -111,6 +111,7 @@ After a film is finished, open its ⋯ menu and choose **Sort the trip photos**.
 
 **Delete what goes** asks which days, then moves those photos to the bin of Google Photos, where you can restore them for 30 days. It runs in the background in your signed-in browser ([`gromedit/bin.py`](../gromedit/bin.py)), so the page can be closed.
 
+- It starts only when every film of the trip is on YouTube: the link is saved in gromedit, and YouTube plays it in 1080p and as long as the finished film here.
 - It moves one photo first and looks for it in the bin before it goes on. A photo counts as done only when the bin shows it.
 - It stops without moving anything in that step when Google Photos selects something else than asked, looks different than expected or asks to sign in. Confirm again to go on with the rest.
 - It never empties the bin and never deletes for good.

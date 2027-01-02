@@ -89,6 +89,7 @@ function fresh(d) { // what just arrived. While previews load only their places 
 
 /* ---------- to the bin of Google Photos, after a confirmation ---------- */
 const WHY = {
+  youtube: T('YouTube does not play every film of the trip in 1080p yet, or another version of it. Nothing was moved. Try again when YouTube is done.'),
   login: T('Google Photos asked to sign in. Sign in in the browser on your Mac, then continue.'), search: T('Google Photos showed no photos for that day. Try again in a few hours.'),
   count: T('Google Photos selected something else than asked, so nothing was moved in that step.'), dialog: T('Google Photos looks different than expected, so nothing was moved in that step.'),
   bin: T('The photos could not be found in the bin, so it stopped there. Look into the bin of Google Photos.'), aside: T('The browser on your Mac did not answer.'), stop: T('You stopped it.') };
@@ -100,12 +101,12 @@ function moved() { // how far it is, or how it ended
   if (box.innerHTML !== html) box.innerHTML = html;
 }
 function sure() { // which days. Those where nothing was changed say so: they may not have been looked at
-  const days = [...new Set(goes(trip.items).map(x => x.at.slice(0, 10)))], not = trip.films.filter(f => f.made !== 'yes');
+  const days = [...new Set(goes(trip.items).map(x => x.at.slice(0, 10)))], not = trip.films.filter(f => !f.youtube);
   $('#which').innerHTML = `${days.length > 1 ? `<label><input type="checkbox" id="every">${T('All days')}<small>${amount(goes(trip.items))}</small></label>` : ''}${days.map(d => `<label><input type="checkbox" value="${d}" checked>${new Date(d + 'T00:00').toLocaleDateString(LANG, { month: 'long', day: 'numeric', weekday: 'short' })}<small>${items(d).every(x => x.keep === x.first) ? `${T('as suggested')} · ` : ''}${amount(goes(items(d)))}</small></label>`).join('')}`;
-  $('#unmade').textContent = not.length ? T('Not finished yet: {0}. Without the originals it cannot be made again in full quality.', not.map(f => f.name).join(', ')) : ''; ticked(); $('#sure').showModal();
+  $('#unmade').textContent = not.length || !trip.films.length ? T('Every film of the trip has to be on YouTube first') + (not.length ? `: ${not.map(f => `${f.id} ${f.name}`).join(', ')}` : '') : ''; ticked(); $('#sure').showModal();
 }
 const ticks = () => { const days = $$('#which input:not(#every)').filter(i => i.checked).map(i => i.value); return goes(trip.items.filter(x => days.includes(x.at.slice(0, 10)))); };
-function ticked() { const n = ticks().length, all = $('#every'); $('#go').textContent = T('Move {0} to the bin', n); $('#go').disabled = !n; if (all) all.checked = $$('#which input:not(#every)').every(i => i.checked); }
+function ticked() { const n = ticks().length, all = $('#every'); $('#go').textContent = T('Move {0} to the bin', n); $('#go').disabled = !n || !trip.films.length || trip.films.some(f => !f.youtube); if (all) all.checked = $$('#which input:not(#every)').every(i => i.checked); }
 $('#which').addEventListener('change', e => { if (e.target.id === 'every') for (const i of $$('#which input')) i.checked = e.target.checked; ticked(); });
 async function clear() {
   const ids = ticks().map(x => x.id); $('#go').disabled = true;
