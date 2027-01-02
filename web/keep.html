@@ -22,9 +22,11 @@
     <div class="seg" id="views" role="group" aria-label="View"><button type="button" data-view="moments">Moments</button><button type="button" data-view="wall">At a glance</button></div>
     <div class="seg" id="only" role="group" aria-label="Photos shown"><button type="button" data-only="all">All</button><button type="button" data-only="keep">Only what stays</button></div>
     <button type="button" id="undo" class="text">Back to the suggestion</button>
+    <button type="button" id="clear" class="main">Delete what goes</button>
   </div>
   <p id="sum" role="status"></p>
   <p id="load" hidden></p>
+  <div id="bin" role="status" hidden></div>
 </header>
 <main id="main"></main>
 <dialog id="big" aria-label="Large view"></dialog>
@@ -33,6 +35,14 @@
   <p>Without the original photos and videos a film cannot be made again in full quality. Export these films first, then sort the photos.</p>
   <ul id="films"></ul>
   <div class="acts"><a href="./">Back to my films</a><button type="button" id="anyway">Look anyway</button></div>
+</dialog>
+<dialog id="sure" aria-labelledby="h-sure">
+  <h2 id="h-sure">Move to the bin of Google Photos?</h2>
+  <div id="which" role="group" aria-label="Day"></div>
+  <p id="unmade"></p>
+  <p>You can restore them from the bin for 30 days. After that they are gone for good. They also disappear from phones that sync with Google Photos and from shared albums.</p>
+  <p class="hint">It runs in the background in the browser on your Mac. You can close this page.</p>
+  <div class="acts"><button type="button" id="notyet">Cancel</button><button type="button" id="go"></button></div>
 </dialog>
 <p id="say" role="status"></p>
 <script>translatePage()</script>
