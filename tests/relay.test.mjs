@@ -6,18 +6,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 test('a request goes to the saved thread, and every failure says why', async t => {
-  let answer = [200, '{"ok":true}'], got = null;
+  let answer = [200, '{"ok":true}'], got = null, chat = { state: 'working', perms: 0 };
   const stub = http.createServer(async (q, s) => {
+    if (q.method === 'GET') return s.end(JSON.stringify(q.url === '/api/projects' ? [{ id: 'other' }, { id: 'proj' }] : q.url.endsWith('=proj') ? [{ id: 'ab-12', ...chat }] : []));
     let b = ''; for await (const x of q) b += x;
     if (q.headers.origin || q.headers['sec-fetch-site']) return s.writeHead(403).end('browser');
     got = JSON.parse(b); s.writeHead(answer[0]).end(answer[1]);
   }).listen(0, '127.0.0.1');
   await once(stub, 'listening');
   const dir = mkdtempSync(path.join(os.tmpdir(), 'trip-')), port = 20000 + process.pid % 20000, base = `http://127.0.0.1:${port}`;
-  const app = spawn(process.execPath, [path.join(import.meta.dirname, '../server/index.mjs')], { env: { ...process.env, PORT: port, TRIP_PROJECTS: dir, TRIP_RELAY: `http://127.0.0.1:${stub.address().port}/relay` } });
+  const app = spawn(process.execPath, [path.join(import.meta.dirname, '../server/index.mjs')], { env: { ...process.env, PORT: port, TRIP_PROJECTS: dir, HOME: dir, TRIP_BRIDGE: `http://127.0.0.1:${stub.address().port}`, TRIP_RELAY: `http://127.0.0.1:${stub.address().port}/relay` } });
   t.after(() => { app.kill(); stub.close(); rmSync(dir, { recursive: true }); });
   await once(app.stdout, 'data');
   const call = async (p, method, body, origin = base) => { const r = await fetch(`${base}/api/${p}`, { method, headers: { origin, 'content-type': 'application/json' }, body: method === "GET" ? undefined : JSON.stringify(body) }); return [r.status, await r.json()]; };
@@ -75,6 +76,25 @@ test('a request goes to the saved thread, and every failure says why', async t =
   assert.deepEqual((await call('queue', 'GET'))[1].open.map(a => [a.id, a.name]).slice(0, 2), [['free', 'Free request'], ['free', 'Free request']]);
   py('free', 'f1', '답'); py('free', 'f2', '고침', '7');
   assert.deepEqual((await call('queue/done', 'GET'))[1].slice(0, 2).map(a => [a.id, a.summary]).sort(), [['7', '고침'], ['free', '답']]);
+
+  // Claude waits for the user: a prompt, or a turn that ended with a question
+  await call('relay', 'POST', { text: 'x', ask: { ...ask, key: 'w1' } }); await call('relay', 'POST', { text: 'x', ask: { ...ask, key: 'w2' } });
+  const waits = async () => (await call('queue', 'GET'))[1].open.filter(a => a.key[0] === 'w').map(a => a.wait && [a.wait.for, a.wait.text]), log = path.join(dir, '.claude/projects/proj/ab-12.jsonl');
+  const says = (...l) => writeFileSync(log, l.map(([type, text]) => JSON.stringify({ type, message: { content: [{ type: 'text', text }] } })).join('\n') + '\n' + JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', content: 'x' }] } }) + '\n');
+  mkdirSync(path.dirname(log), { recursive: true }); says(['assistant', '다 했어요.\n\n**공개할까요?**']);
+  assert.deepEqual(await waits(), [undefined, undefined]);
+  chat = { state: 'waiting', perms: 1 }; assert.deepEqual(await waits(), [['approval', undefined], undefined]);
+  chat = { state: 'waiting', perms: 1, skip: true }; assert.deepEqual(await waits(), [['answer', undefined], undefined]);
+  chat = { state: 'idle', perms: 0 }; assert.deepEqual(await waits(), [['answer', '공개할까요?'], undefined]);
+  says(['assistant', '"merge"라고 하시면 올릴게요.']); assert.equal((await waits())[0]?.[0], 'answer'); says(['assistant', '자막 "봤어?"는 그대로 뒀어요.']); assert.deepEqual(await waits(), [undefined, undefined]);
+  says(['assistant', '공개할까요?'], ['user', '응']); assert.deepEqual(await waits(), [undefined, undefined]);
+  says(['assistant', '만드는 중이에요. 끝나면 알려줄게요.\nhttp://x/editor.html?v=7']); assert.deepEqual(await waits(), [undefined, undefined]);
+  // hours without an answer: still waiting for the user, not late
+  const old = path.join(dir, 'asks/7.json'), l = JSON.parse(readFileSync(old)), at = new Date(Date.now() - 3 * 36e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+  writeFileSync(old, JSON.stringify([...l.filter(a => a.end).map(a => ({ ...a, at: '2026-01-01T00:00:00', end: '2026-01-01T00:00:01' })), { key: 'w1', at, text: 't' }])); rmSync(path.join(dir, 'asks/free.json'));
+  const first = async () => { const a = (await call('queue', 'GET'))[1].open.find(a => a.key === 'w1'); return [a.late, a.working, a.wait?.for]; };
+  assert.deepEqual(await first(), [true, false, undefined]); says(['assistant', '올릴까요?']); assert.deepEqual(await first(), [false, true, 'answer']);
+  writeFileSync(old, JSON.stringify([{ key: 'w1', at, text: 't' }, row('later', '00:00', '00:01')].map(a => a.key === 'later' ? { ...a, at: at.slice(0, 11) + '23:59:59', end: at.slice(0, 11) + '23:59:59' } : a))); assert.deepEqual(await first(), [false, true, 'answer']); // a later one was finished first
 
   answer = [404, 'unknown thread']; assert.match((await send())[1].error, /thread was not found/);
   answer = [404, '404 page not found']; assert.match((await send())[1].error, /has no relay/);

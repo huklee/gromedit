@@ -77,7 +77,7 @@ The code is written in English, and `web/js/ko.js` holds the Korean for each sen
 
 ## Sending requests to Claude
 
-The create page and the editor send requests to a Claude Code thread through a local relay, slk-bridge, at `127.0.0.1:47833/relay`. Set `TRIP_RELAY` to use another address. Enter the thread ID in the page settings. It is saved in `projects/relay-thread.txt`.
+The create page and the editor send requests to a Claude Code thread through a local relay, slk-bridge, at `127.0.0.1:47833/relay`. Set `TRIP_RELAY` to use another address, and `TRIP_BRIDGE` (`https://127.0.0.1:8001`) for the chat itself. Enter the thread ID in the page settings. It is saved in `projects/relay-thread.txt`.
 
 Claude reports the end of a request with `.venv/bin/python -m gromedit.project done`. A red dot then appears on the film until you open it, and the summary stays in its history.
 
@@ -88,7 +88,7 @@ Claude reports the end of a request with `.venv/bin/python -m gromedit.project d
 | Free request from the queue | `free.json` | `.venv/bin/python -m gromedit.project done free <key> "<summary>" [<changed id>]` |
 | Trip search | `scan.json` | `.venv/bin/python -m gromedit.project done scan <key> "<summary>"` |
 
-**Queue.** The queue button at the upper right lists running and waiting requests for all films, then everything Claude has finished, by day. Finished requests show how long they took, counted from when they were sent or when the one before them ended. Changes made without a request have no time. Tap a finished item to open its film. The box at the bottom sends any request.
+**Queue.** The queue button at the upper right lists running and waiting requests for all films, then everything Claude has finished, by day. Finished requests show how long they took, counted from when they were sent or when the one before them ended. Changes made without a request have no time. When Claude waits for your approval or ends its turn with a question, the button shows a red "!" and the request shows the question and a link to the thread. Tap a finished item to open its film. The box at the bottom sends any request.
 
 ## Trip finder
 
