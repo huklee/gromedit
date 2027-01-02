@@ -4,11 +4,11 @@ usage: .venv/bin/python -m gromedit.bin <trip>
 It reads projects/trips/keep/<trip>.bin.json {want: [ids], ...} and writes there how far it is. It never takes a photo that is not in want, never empties the bin,
 and counts a photo as done only when the bin itself shows it. The first time it moves one photo and looks, before it goes on. A file <trip>.stop ends it before the next step.
 """
-import collections, json, os, re, subprocess, sys, time
+import collections, json, os, re, shutil, subprocess, sys, time
 from . import project
 from .keep import KEEP, items
 
-ASIDE, SITE = os.environ.get("TRIP_ASIDE", "aside"), os.environ.get("TRIP_GOOGLE", "https://photos.google.com")
+ASIDE, SITE = os.environ.get("TRIP_ASIDE") or shutil.which("aside") or os.path.expanduser("~/.local/bin/aside"), os.environ.get("TRIP_GOOGLE", "https://photos.google.com")
 MOST = 80  # at once. Each step is one search, and about 60 searches in a row once made every search empty
 
 # One step in the browser. ARG: {op: 'bin' | 'move', site, day, ids}. A step may take 120 s.
