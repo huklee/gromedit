@@ -106,8 +106,9 @@ def youtube(id, link=""):
     m = re.search(r"(?:^|youtu\.be/|[?&]v=|/video/|/shorts/)([\w-]{11})(?![\w-])", link)
     if link and not m:
         sys.exit(f"no video id in {link}")
-    p = load(id); p.pop("youtube", None)  # not an edit: the revision stays
-    write(PROJECTS / f"{id}.json", {**p, **({"youtube": m[1]} if m else {})})
+    p, film = load(id), OUT / f"{id}.done.json"; p.pop("youtube", None); p.pop("youtube_rev", None)  # not an edit: the revision stays
+    # youtube_rev: the edit that is in the uploaded file, so the list can tell when the film has changed since
+    write(PROJECTS / f"{id}.json", {**p, **({"youtube": m[1], "youtube_rev": json.loads(film.read_text())["rev"] if film.exists() else p["rev"]} if m else {})})
 
 
 def finish(id):

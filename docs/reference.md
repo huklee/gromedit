@@ -17,7 +17,7 @@ Run these in the repository. The ones that start with `gromedit.` are Python mod
 | `gromedit.project show <id>` | Prints a film's timeline as text. |
 | `gromedit.project render <id>` | Renders a film. |
 | `gromedit.project index` | Rebuilds the list of films. |
-| `gromedit.project youtube <id> <link>` | Saves a film's YouTube link. |
+| `gromedit.project youtube <id> <link>` | Saves a film's YouTube link, and which edit was uploaded. |
 | `gromedit.project done <id> <key> "<summary>"` | Marks a request as finished. |
 | `gromedit.spots find "<place>"` | Finds free photos of a place on Wikimedia Commons, for the map cards. Only the words you type are sent. |
 | `gromedit.spots take <film> <key> <number or path>` | Saves one of them, or your own photo, for the map card of a film. |
@@ -67,7 +67,7 @@ To rebuild a film defined in `samples.py`, run `.venv/bin/python -m gromedit.mus
 
 **Preview.** Opening a film loads the parts it uses, its music and its sounds in playing order. The play button turns on when enough has loaded to play without stopping.
 
-**Film list.** Tapping a film with a YouTube link opens YouTube. Tapping any other film opens the editor. The ⋯ menu has edit, upload to YouTube and delete.
+**Film list.** Tapping a film with a YouTube link opens YouTube. If the film was edited after the upload, a "!" is next to the YouTube icon and the tap first asks whether to upload it again. Tapping any other film opens the editor. The ⋯ menu has edit, upload to YouTube and delete.
 
 ## Languages
 
