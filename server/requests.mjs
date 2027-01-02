@@ -1,6 +1,7 @@
 // What Claude was asked to do, one after another: the queue and what is finished.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { asking } from './asking.mjs';
 import { OUT, PROJECTS } from './config.mjs';
 import { exported, file } from './projects.mjs';
 import { inLine, read, write } from './util.mjs';
@@ -28,8 +29,10 @@ const known = id => project(id).catch(e => { if (e.code === 'ENOENT') return nul
 export async function waiting() {
   const every = await everyAsk(), free = lastEnd(every), since = t => Math.max(0, Math.round((Date.now() - Date.parse(t)) / 1000));
   const open = (await Promise.all(every.filter(([, l]) => l.some(a => !a.end)).map(async ([id]) => { const p = await known(id); return p ? (await asks(id, p)).filter(a => !a.end).map(a => ({ id, name: p.name, ...a })) : []; }))).flat().sort((a, b) => !!a.late - !!b.late || (a.at < b.at ? -1 : 1));
-  const now = open.find(a => !a.late);
-  return { open: open.map(({ id, name, key, at, text, late }) => ({ id, name, key, text, late, working: key === now?.key, seconds: since(key === now?.key && free > at ? free : at) })) };
+  // a request that waits for the user is not late, however long the answer takes and whatever was finished before it
+  const wait = open.length ? await asking().catch(() => null) : null, now = open.find(a => !a.late) || (wait && open[0]);
+  if (now) now.late = false;
+  return { open: open.map(({ id, name, key, at, text, late }) => ({ id, name, key, text, late, working: key === now?.key, seconds: since(key === now?.key && free > at ? free : at), ...(wait && key === now?.key && { wait }) })) };
 }
 // everything Claude ever finished, newest first: requests, and its edits that no request covers (asked in the thread, or older than the queue)
 export async function finished() {

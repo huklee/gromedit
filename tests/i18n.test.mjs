@@ -17,7 +17,7 @@ test('nothing is left without its Korean, and no Korean is left over', () => {
   assert.deepEqual([...new Set([...said, ...refused, ...labels, ...shown])].filter(s => !Object.hasOwn(KO, s)), []);
   const all = code + pages.join('\n');
   assert.deepEqual(Object.keys(KO).filter(s => !literals.has(s) && !all.includes(s) && s !== 'First edit'), []);
-  assert.deepEqual([...pages, code].flatMap(s => s.split('\n')).filter(l => KOREAN.test(l) && !l.includes('주제:')), []);
+  assert.deepEqual([...pages, code].flatMap(s => s.split('\n')).filter(l => KOREAN.test(l) && !l.includes('주제:') && !l.includes('(알려|말해')), []);
 });
 test('what goes into a sentence goes into its Korean too', () => {
   const holes = s => [...new Set(s.match(/\{\d\}/g))].sort();

@@ -53,6 +53,9 @@ small, .hint, .where { font-size: .875rem; color: var(--soft); }
 #waiting .ended a:hover b { text-decoration: underline; }
 #waiting li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid var(--line); overflow-wrap: anywhere; }
 #waiting li.working { border-color: var(--yellow); }
+#waiting li.asks { border-color: var(--cutred); } #waiting li.asks small { color: var(--cutred); font-weight: 600; }
+#waiting li .open { justify-self: start; display: flex; align-items: center; min-height: 44px; color: var(--yellow); font-weight: 600; }
+#queue b.asks { background: var(--cutred); color: #230500; }
 #waiting li p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #waiting li a { color: inherit; }
 #waiting .ended a[href^="./"] p { -webkit-line-clamp: none; } /* an answer, there is no video to open for the rest */

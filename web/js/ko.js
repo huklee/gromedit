@@ -49,7 +49,7 @@ var KO = {
 
   /* ---------- settings and queue ---------- */
   'Language': '언어', 'Claude thread ID': 'Claude 스레드 아이디', '"Send to Claude" goes to this thread. You can also paste the whole link of the thread.': "'Claude에게 보내기'를 누르면 이 스레드로 가요. 스레드 링크를 통째로 붙여 넣어도 돼요.", 'Save': '저장', 'Saved.': '저장했어요.', 'Left empty.': '비워 뒀어요.',
-  'Ask AI for something now': 'AI에게 바로 부탁하기', 'Ask AI for anything': 'AI에게 무엇이든 부탁하세요', 'AI queue, {0} left': 'AI 대기열, {0}개 남음', '1 in progress, {0} waiting': '1개 작업 중, {0}개 대기', 'None in progress, {0} waiting': '작업 중인 것 없음, {0}개 대기', 'Nothing is waiting.': '밀린 부탁이 없어요.', 'No word that it is done': '완료 알림이 없어요', 'In progress': '작업 중', 'Waiting': '대기 중', 'Remove from the queue': '대기열에서 지우기',
+  'Waiting for your approval': '승인을 기다리는 중', 'Waiting for your answer': '답을 기다리는 중', 'Open the thread to answer': '스레드에서 답하기', 'Ask AI for something now': 'AI에게 바로 부탁하기', 'Ask AI for anything': 'AI에게 무엇이든 부탁하세요', 'AI queue, {0} left': 'AI 대기열, {0}개 남음', '1 in progress, {0} waiting': '1개 작업 중, {0}개 대기', 'None in progress, {0} waiting': '작업 중인 것 없음, {0}개 대기', 'Nothing is waiting.': '밀린 부탁이 없어요.', 'No word that it is done': '완료 알림이 없어요', 'In progress': '작업 중', 'Waiting': '대기 중', 'Remove from the queue': '대기열에서 지우기',
   'Finished: {0}': '완료 {0}개', 'Request: {0}': '부탁: {0}', 'done {0}': '{0} 완료', 'took {0}': '{0} 걸림', 'Sent.': '보냈어요.', 'Make a new film': '새 영상 만들기', 'Free request': '바로 부탁', 'Removed from the queue without an answer': '답이 없어 대기열에서 지움',
 
   /* ---------- editor ---------- */
