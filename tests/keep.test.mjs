@@ -8,7 +8,7 @@ import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 
 test('pictures, suggestion, choices and the warning', async t => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'keep-')), port = 21000 + (process.pid + 7) % 20000, base = `http://127.0.0.1:${port}`, root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(dir, ...p);
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'keep-')), port = 62000 + process.pid % 1000, base = `http://127.0.0.1:${port}`, root = path.join(import.meta.dirname, '..'), at = (...p) => path.join(dir, ...p);
   const put = (f, d) => writeFileSync(at(f), JSON.stringify(d)), env = { ...process.env, PORT: port, TRIP_PROJECTS: dir, TRIP_OUT: at('data/samples'), TRIP_LIBRARY: at('library.json'), TRIP_FILES: at('files') };
   for (const d of ['trips', 'asks', 'data/samples', 'files/a trip']) mkdirSync(at(d), { recursive: true });
   // twelve photos on the first day, the last two in the same second; one on the second day that was never downloaded

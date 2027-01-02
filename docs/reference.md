@@ -36,6 +36,7 @@ The cut format is described at the top of `gromedit/render.py`.
 | `projects/asks/` | Requests to Claude and their summaries |
 | `projects/trips/<year>.json` | Trips found in Google Photos |
 | `projects/trips/keep/<trip>.json` | Photos to keep: Claude's suggestion and your changes |
+| `projects/trips/keep/<trip>.bin.json` | What you confirmed to delete and what the bin of Google Photos has shown |
 | `web/data/library.json` | Source files with their notes and transcripts |
 | `web/data/<trip>/notes.json` | Clip notes and ratings |
 | `web/data/media/` | 540p previews, film strips, and the music, sounds and fonts for the editor |
@@ -100,7 +101,7 @@ Making a film from a found trip asks Claude to download that period to `out/trip
 
 ## Sorting the photos of a trip
 
-After a film is finished, open its ⋯ menu and choose **Sort the trip photos**. The page shows every photo and video of that trip in Google Photos, day by day, and what stays and what goes. **Nothing is deleted**: the page only saves your choice.
+After a film is finished, open its ⋯ menu and choose **Sort the trip photos**. The page shows every photo and video of that trip in Google Photos, day by day, and what stays and what goes. Nothing is deleted until you confirm.
 
 - **Moments** puts photos taken less than 90 seconds apart side by side. **At a glance** fits a whole day on one screen. **Only what stays** gathers the photos to keep. Tap a photo to see it over the whole screen.
 - Claude suggests up to 10 photos and 3 videos a day. You can keep as many as you like. A day without a suggestion counts nothing as going.
@@ -108,7 +109,13 @@ After a film is finished, open its ⋯ menu and choose **Sort the trip photos**.
 - The first time you open a trip, its previews are made from the files already on this computer, and they fill in as they are ready. Claude gets the ones that are not here when you ask for a suggestion.
 - The trip must be in the trip finder, because the list of its photos comes from there. Photos that only your partner has are not included.
 
-The steps Claude follows are in [`profile/keep-photos.md`](../profile/keep-photos.md). They use `gromedit/keep.py`.
+**Delete what goes** asks which days, then moves those photos to the bin of Google Photos, where you can restore them for 30 days. It runs in the background in your signed-in browser ([`gromedit/bin.py`](../gromedit/bin.py)), so the page can be closed.
+
+- It moves one photo first and looks for it in the bin before it goes on. A photo counts as done only when the bin shows it.
+- It stops without moving anything in that step when Google Photos selects something else than asked, looks different than expected or asks to sign in. Confirm again to go on with the rest.
+- It never empties the bin and never deletes for good.
+
+The steps Claude follows for a suggestion are in [`profile/keep-photos.md`](../profile/keep-photos.md). They use `gromedit/keep.py`.
 
 ## YouTube upload
 

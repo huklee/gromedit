@@ -45,7 +45,7 @@ Claude changes the same edit you have open, and a red dot tells you when it is d
 - **A real editor on your phone**: trim, reorder, caption and add music, on the sofa or at a desk.
 - **Maps that draw your day**: the route runs from stop to stop on a real map, and a photo of each place can pop up in a speech bubble.
 - **Forgotten trips, found**: Claude looks through a year of Google Photos for trips, only when you ask.
-- **Tidy up afterwards**: go through a trip's Google Photos day by day and choose what stays. Nothing is deleted.
+- **Tidy up afterwards**: go through a trip's Google Photos day by day and choose what stays. Only after you confirm, the rest moves to the Google Photos bin.
 - **Change one cut, wait for one cut**: everything else comes from the cache.
 - **From cut to YouTube**: Claude uploads the film through your signed-in browser and saves the link.
 - **Your originals are safe**: trip folders are only ever read, never changed.
